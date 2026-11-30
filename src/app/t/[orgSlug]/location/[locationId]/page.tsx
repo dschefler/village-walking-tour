@@ -16,6 +16,7 @@ import { ListenToAudioButton } from '@/components/audio/ListenToAudioButton';
 import { LocationArrivalTracker } from '@/components/location/LocationArrivalTracker';
 import { SiteHoursCard } from '@/components/location/SiteHoursCard';
 import { AddToTourButton } from '@/components/location/AddToTourButton';
+import { WebsiteLink } from '@/components/location/WebsiteLink';
 import type { Media, SiteHours } from '@/types';
 
 interface LocationWithMedia {
@@ -35,6 +36,7 @@ interface LocationWithMedia {
   is_area?: boolean;
   area_radius_m?: number;
   start_point?: string | null;
+  website_url?: string | null;
   category?: string | null;
   categories?: string[] | null;
   created_at: string;
@@ -202,8 +204,17 @@ export default async function TenantLocationPage({
                   <div className="prose prose-sm max-w-none">
                     <p className="whitespace-pre-wrap">{location.description}</p>
                   </div>
+                  {location.website_url && (
+                    <div className="mt-4">
+                      <WebsiteLink url={location.website_url} />
+                    </div>
+                  )}
                 </CardContent>
               </Card>
+            )}
+
+            {!location.description && location.website_url && (
+              <WebsiteLink url={location.website_url} />
             )}
 
             {funFacts.length > 0 && (

@@ -63,18 +63,32 @@ export const SITE_CATEGORIES: CategoryDef[] = ([
   { key: 'historic_building', label: 'Historic / Cultural / Landmark', description: 'Historic and cultural sites, landmark buildings and landmark status plaques', color: '#B91C1C', icon: Landmark },
   { key: 'public_art', label: 'Public Art & Murals', description: 'Art installations, sculptures, murals and notable public works', color: '#7C3AED', icon: Palette },
   { key: 'family', label: 'Family & Kids', description: 'Family and kid-friendly activities and stores', color: '#16A34A', icon: FamilyIcon },
-  { key: 'indigenous', label: 'Indigenous Art & Cultural History', description: 'Indigenous art and cultural history', color: '#8B5A2B', icon: Feather },
-  { key: 'plaza', label: 'Plaza / Arcade', description: 'Plazas, paseos and arcades', color: '#0891B2', icon: Columns3 },
+  { key: 'plaza', label: 'Plazas', description: 'Plazas, paseos and arcades', color: '#0891B2', icon: Columns3 },
   { key: 'photo_ops', label: 'Iconic Photo Opportunity', description: 'Iconic, picture-perfect spots for photos', color: '#D4AF37', icon: Camera },
   { key: 'women_of_vision', label: 'Women of Vision', description: 'Women of Vision', color: '#1E3A8A', icon: Sparkles, inMenu: false },
   { key: 'art_galleries', label: 'Art Gallery', description: 'Art galleries', color: '#DB2777', icon: Paintbrush },
   { key: 'coffee_shops', label: 'Coffee Shop', description: 'Coffee shops', color: '#EA580C', icon: Coffee },
-  { key: 'music_cocktails', label: 'Music & Cocktails', description: 'Live music and cocktail bars', color: '#86198F', icon: Martini },
+  { key: 'music_cocktails', label: 'Live Music', description: 'Live music and cocktail bars', color: '#86198F', icon: Martini },
   { key: 'neighborhoods', label: 'Neighborhoods', description: 'Neighborhoods and districts, outlined on the map', color: '#475569', icon: LandPlot },
   { key: 'pubs', label: 'Pubs', description: 'Pubs, taverns and taprooms', color: '#14532D', icon: Beer },
   { key: 'parking', label: 'Parking, EV & Bikes', description: 'Parking, electric vehicle charging and bike parking', color: '#2563EB', icon: SquareParking },
   { key: 'street_names', label: 'Street Names', description: 'Cross streets and the meaning of their names', color: '#0D9488', icon: Signpost },
 ] satisfies CategoryDef[]).sort((a, b) => a.label.localeCompare(b.label));
+
+/**
+ * Categories on hold: hidden from visitors and the editor, but stops keep the
+ * stored key (the editor carries it through saves). To bring one back, move it
+ * into SITE_CATEGORIES above.
+ */
+const HELD_CATEGORIES: CategoryDef[] = [
+  { key: 'indigenous', label: 'Indigenous Art & Cultural History', description: 'Indigenous art and cultural history', color: '#8B5A2B', icon: Feather },
+];
+
+/** A stop's stored keys that belong to held categories, so saves don't drop them */
+export function heldCategoryKeys(site: { category?: string | null; categories?: string[] | null }): SiteCategory[] {
+  const raw = site.categories?.length ? site.categories : [site.category];
+  return HELD_CATEGORIES.filter((c) => raw.includes(c.key)).map((c) => c.key);
+}
 
 /** Marker color and icon for stops without a category (the previous default look) */
 export const UNCATEGORIZED = { color: '#000000', icon: MapPin };

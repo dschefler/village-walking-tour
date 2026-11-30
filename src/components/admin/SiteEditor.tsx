@@ -14,7 +14,7 @@ import { MediaUploader } from './MediaUploader';
 import { TTSGenerator } from './TTSGenerator';
 import { AddressInput } from './AddressInput';
 import { AreaCircles } from '@/components/map/AreaCircles';
-import { SITE_CATEGORIES, siteCategoryKeys, type SiteCategory } from '@/lib/site-categories';
+import { SITE_CATEGORIES, siteCategoryKeys, heldCategoryKeys, type SiteCategory } from '@/lib/site-categories';
 import { MAPBOX_CONFIG } from '@/lib/mapbox/config';
 import { useToast } from '@/hooks/use-toast';
 import { slugify } from '@/lib/utils';
@@ -71,6 +71,14 @@ interface SiteEditorProps {
   orgDefaultLocation?: { latitude: number; longitude: number };
 }
 
+
+/** A typed website as a full https:// URL, or null when blank */
+function normalizeWebsite(raw: string): string | null {
+  const url = raw.trim();
+  if (!url) return null;
+  return /^https?:\/\//i.test(url) ? url : `https://${url}`;
+}
+
 export function SiteEditor({ tourId, site, displayOrder, onClose, organizationId, lockedVoiceId, defaultVoiceId, orgDefaultLocation }: SiteEditorProps) {
   const { toast } = useToast();
   const mapRef = useRef<MapRef>(null);
@@ -110,6 +118,7 @@ export function SiteEditor({ tourId, site, displayOrder, onClose, organizationId
     is_area: false,
     area_radius_m: 150,
     start_point: '',
+    website_url: '',
     categories: [] as SiteCategory[],
   });
 
@@ -129,6 +138,7 @@ export function SiteEditor({ tourId, site, displayOrder, onClose, organizationId
         is_area: site.is_area ?? false,
         area_radius_m: site.area_radius_m ?? 150,
         start_point: site.start_point || '',
+        website_url: site.website_url || '',
         categories: siteCategoryKeys(site),
       });
 
@@ -468,8 +478,9 @@ export function SiteEditor({ tourId, site, displayOrder, onClose, organizationId
             is_area: formData.is_area,
             area_radius_m: formData.area_radius_m,
             start_point: formData.is_area ? formData.start_point.trim() || null : null,
+            website_url: normalizeWebsite(formData.website_url),
             category: formData.categories[0] ?? null,
-            categories: formData.categories,
+            categories: [...formData.categories, ...heldCategoryKeys(site)],
             hours: hoursPayload,
             ...(organizationId ? { organization_id: organizationId } : {}),
           })
@@ -511,6 +522,7 @@ export function SiteEditor({ tourId, site, displayOrder, onClose, organizationId
             is_area: formData.is_area,
             area_radius_m: formData.area_radius_m,
             start_point: formData.is_area ? formData.start_point.trim() || null : null,
+            website_url: normalizeWebsite(formData.website_url),
             category: formData.categories[0] ?? null,
             categories: formData.categories,
             display_order: displayOrder,
@@ -644,6 +656,22 @@ export function SiteEditor({ tourId, site, displayOrder, onClose, organizationId
           placeholder="Tell visitors about this site..."
           rows={3}
         />
+      </div>
+
+      {/* Website */}
+      <div className="space-y-2">
+        <Label htmlFor="site-website">Website (optional)</Label>
+        <Input
+          id="site-website"
+          inputMode="url"
+          value={formData.website_url}
+          onChange={(e) => setFormData((prev) => ({ ...prev, website_url: e.target.value }))}
+          placeholder="e.g. www.example.com"
+        />
+        <p className="text-xs text-muted-foreground">
+          Adds a &quot;Visit website for more information&quot; button under the description. It opens in a new
+          window, so visitors can close it and pick up the tour where they left off.
+        </p>
       </div>
 
       {/* Address Input */}

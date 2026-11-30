@@ -43,6 +43,8 @@ export interface Site {
   area_radius_m?: number;
   /** Where visitors should begin exploring an area, e.g. "Corner of State & Haley" */
   start_point?: string | null;
+  /** Optional outside website, shown as a "Visit website" link (migration 021) */
+  website_url?: string | null;
   /** Kind of stop, e.g. 'public_art' — keys in src/lib/site-categories.ts (migration 018) */
   category?: string | null;
   /** Every category the stop belongs to, primary first (migration 019) */

@@ -43,6 +43,14 @@ const AREA_SHAPES: Record<string, [number, number][]> = {
     [-119.7030824, 34.4225252], // State at Figueroa
     [-119.7032996, 34.422324],
   ],
+  // Old Town — the 400, 500 and 600 blocks of State Street, Gutierrez to
+  // Ortega, about 40 m either side of the street to take in the storefronts
+  '433cbf0c-60b5-4859-9395-5068e71a69a5': [
+    [-119.6939311, 34.4161216], // State & Gutierrez, Anacapa side
+    [-119.6977731, 34.4189495], // State & Ortega, Anacapa side
+    [-119.6983509, 34.4184081], // State & Ortega, Chapala side
+    [-119.6945089, 34.4155802], // State & Gutierrez, Chapala side
+  ],
   // Stearns Wharf — the whole pier, traced from OpenStreetMap way 37312248
   '52f42fc1-f5c9-47c3-8216-83ab207cee2b': [
     [-119.6870921, 34.4107032],
@@ -90,6 +98,7 @@ const AREA_TINT_BY_ID: Record<string, string> = {
   'ee7f7fde-82c9-45c9-974a-34266f67a27e': '#8B5CF6', // The Funk Zone — violet
   'b014dc05-c5d1-4a16-a7a3-c5394db28712': '#EC4899', // Farmers Market — pink
   '52f42fc1-f5c9-47c3-8216-83ab207cee2b': '#06B6D4', // Stearns Wharf — cyan
+  '433cbf0c-60b5-4859-9395-5068e71a69a5': '#EF4444', // Old Town — red
 };
 
 export function getAreaTint(siteId: string): string {
