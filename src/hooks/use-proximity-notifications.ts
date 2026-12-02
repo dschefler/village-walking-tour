@@ -8,6 +8,7 @@ import { calculateDistance, getStorageMediaUrl } from '@/lib/utils';
 import { speakSequence } from '@/lib/speech';
 import { useLocale } from '@/lib/i18n/client';
 import type { Site, ProximityAlert } from '@/types';
+import { siteThumbnail } from '@/lib/site-images';
 
 interface UseProximityNotificationsOptions {
   sites: Site[];
@@ -68,7 +69,7 @@ export function useProximityNotifications({
       if (distance <= alertRadius && canAlertForSite(site.id)) {
         // Extract primary image URL from site media if present (SiteItem passes media[])
         const siteWithMedia = site as Site & { media?: { storage_path: string; is_primary: boolean }[] };
-        const primaryMedia = siteWithMedia.media?.find(m => m.is_primary) ?? siteWithMedia.media?.[0];
+        const primaryMedia = siteThumbnail(siteWithMedia);
         const imageUrl = primaryMedia?.storage_path
           ? getStorageMediaUrl(primaryMedia.storage_path)
           : null;

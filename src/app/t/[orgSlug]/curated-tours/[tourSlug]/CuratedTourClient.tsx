@@ -18,6 +18,7 @@ import { TourCompletePromptContainer } from '@/components/pwa/TourCompletePrompt
 import { cn, getStorageMediaUrl } from '@/lib/utils';
 import { matchesLocation } from '@/lib/curated-tours';
 import type { OrgCuratedTour } from '@/types';
+import { siteThumbnail } from '@/lib/site-images';
 
 interface SiteItem {
   id: string;
@@ -312,7 +313,7 @@ export function CuratedTourClient({ orgSlug, tour }: CuratedTourClientProps) {
 
             <div className="space-y-3">
               {curatedSites.map((site) => {
-                const primaryImage = site.media?.find((m) => m.is_primary) || site.media?.[0];
+                const primaryImage = siteThumbnail(site);
                 const isSelected = selectedIds.has(site.id);
                 return (
                   <div

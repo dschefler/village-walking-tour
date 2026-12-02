@@ -20,6 +20,7 @@ import { ProximityNotification } from '@/components/pwa/ProximityNotification';
 import type { ProximityAlert } from '@/types';
 import { TourCompletePromptContainer } from '@/components/pwa/TourCompletePrompt';
 import { cn, getStorageMediaUrl } from '@/lib/utils';
+import { siteThumbnail } from '@/lib/site-images';
 
 interface SiteItem {
   id: string;
@@ -453,7 +454,7 @@ export default function TenantCreateYourTourPage() {
 
             <div className="space-y-3">
               {sites.map((site) => {
-                const primaryImage = site.media?.find((m) => m.is_primary) || site.media?.[0];
+                const primaryImage = siteThumbnail(site);
                 const isSelected = selectedIds.has(site.id);
                 return (
                   <div

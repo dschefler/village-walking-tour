@@ -11,6 +11,7 @@ import { AreaCircles } from './AreaCircles';
 import { siteMarkerStyle } from '@/lib/site-categories';
 import { useLocale } from '@/lib/i18n/client';
 import 'mapbox-gl/dist/mapbox-gl.css';
+import { siteThumbnail } from '@/lib/site-images';
 
 interface SiteItem {
   id: string;
@@ -278,7 +279,7 @@ export function TourRouteMap({
               <div className="relative w-full h-24 -mt-3 -mx-3 mb-2">
                 <Image
                   src={getImageUrl(
-                    (popupSite.media.find((m) => m.is_primary) || popupSite.media[0]).storage_path
+                    siteThumbnail(popupSite)!.storage_path
                   )}
                   alt={popupSite.name}
                   fill

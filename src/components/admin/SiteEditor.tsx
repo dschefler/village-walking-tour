@@ -139,6 +139,7 @@ export function SiteEditor({ tourId, site, displayOrder, onClose, organizationId
     website_url: '',
     description_es: '',
     audio_url_es: '',
+    thumbnail_media_id: '',
     categories: [] as SiteCategory[],
   });
 
@@ -161,6 +162,7 @@ export function SiteEditor({ tourId, site, displayOrder, onClose, organizationId
         website_url: site.website_url || '',
         description_es: site.translations?.es?.description || '',
         audio_url_es: site.translations?.es?.audio_url || '',
+        thumbnail_media_id: site.thumbnail_media_id || '',
         categories: siteCategoryKeys(site),
       });
 
@@ -501,6 +503,7 @@ export function SiteEditor({ tourId, site, displayOrder, onClose, organizationId
             area_radius_m: formData.area_radius_m,
             start_point: formData.is_area ? formData.start_point.trim() || null : null,
             website_url: normalizeWebsite(formData.website_url),
+            thumbnail_media_id: allImages.some((img) => img.mediaId === formData.thumbnail_media_id) ? formData.thumbnail_media_id : null,
             ...(spanishEnabled ? { translations: withSpanish(site?.translations, formData.description_es, formData.audio_url_es) } : {}),
             category: formData.categories[0] ?? null,
             categories: [...formData.categories, ...heldCategoryKeys(site)],
@@ -546,6 +549,7 @@ export function SiteEditor({ tourId, site, displayOrder, onClose, organizationId
             area_radius_m: formData.area_radius_m,
             start_point: formData.is_area ? formData.start_point.trim() || null : null,
             website_url: normalizeWebsite(formData.website_url),
+            thumbnail_media_id: allImages.some((img) => img.mediaId === formData.thumbnail_media_id) ? formData.thumbnail_media_id : null,
             ...(spanishEnabled ? { translations: withSpanish(null, formData.description_es, formData.audio_url_es) } : {}),
             category: formData.categories[0] ?? null,
             categories: formData.categories,
@@ -972,7 +976,9 @@ export function SiteEditor({ tourId, site, displayOrder, onClose, organizationId
       <div className="space-y-2">
         <Label>Images</Label>
         <p className="text-xs text-muted-foreground">
-          Drag to reorder. First image is the <strong>Cover Photo</strong>. Add up to 6 additional gallery photos.
+          Drag to reorder. First image is the <strong>Cover Photo</strong>, the wide banner at the top of the location
+          page. Add up to 6 additional gallery photos. If the cover is wide and gets cropped in lists, mark a square
+          photo as the <strong>Thumbnail</strong>; lists, cards and map popups will show it instead.
         </p>
 
         {allImages.length > 0 && (
@@ -999,15 +1005,35 @@ export function SiteEditor({ tourId, site, displayOrder, onClose, organizationId
                             <img src={img.url} alt="" className="w-full h-full object-cover" />
                           </div>
                           <div className="flex-1 min-w-0">
-                            {index === 0 ? (
-                              <span className="inline-block text-[10px] font-semibold uppercase tracking-wide bg-primary text-primary-foreground px-1.5 py-0.5 rounded">
-                                Cover Photo
-                              </span>
-                            ) : (
-                              <span className="inline-block text-[10px] font-medium uppercase tracking-wide text-muted-foreground border px-1.5 py-0.5 rounded">
-                                Gallery
-                              </span>
-                            )}
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              {index === 0 ? (
+                                <span className="inline-block text-[10px] font-semibold uppercase tracking-wide bg-primary text-primary-foreground px-1.5 py-0.5 rounded">
+                                  Cover Photo
+                                </span>
+                              ) : (
+                                <span className="inline-block text-[10px] font-medium uppercase tracking-wide text-muted-foreground border px-1.5 py-0.5 rounded">
+                                  Gallery
+                                </span>
+                              )}
+                              {formData.thumbnail_media_id === img.mediaId ? (
+                                <button
+                                  type="button"
+                                  onClick={() => setFormData((prev) => ({ ...prev, thumbnail_media_id: '' }))}
+                                  className="inline-block text-[10px] font-semibold uppercase tracking-wide bg-amber-500 text-white px-1.5 py-0.5 rounded"
+                                  title="Click to go back to using the cover photo as the thumbnail"
+                                >
+                                  Thumbnail ✓
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => setFormData((prev) => ({ ...prev, thumbnail_media_id: img.mediaId }))}
+                                  className="inline-block text-[10px] font-medium uppercase tracking-wide text-muted-foreground hover:text-foreground border border-dashed px-1.5 py-0.5 rounded"
+                                >
+                                  Use as thumbnail
+                                </button>
+                              )}
+                            </div>
                             <input
                               type="text"
                               value={img.photoCredit}

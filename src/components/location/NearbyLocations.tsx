@@ -11,6 +11,7 @@ import type { Site, Media } from '@/types';
 import { useTenantOptional } from '@/lib/context/tenant-context';
 import { useLocale } from '@/lib/i18n/client';
 import { localizeRow, type Translations } from '@/lib/i18n';
+import { siteThumbnail } from '@/lib/site-images';
 
 interface LocationWithMedia extends Site {
   media?: (Media & { is_primary: boolean; display_order: number })[];
@@ -99,7 +100,7 @@ export function NearbyLocations({
       <h2 className="text-xl font-semibold">{t('Nearby Locations')}</h2>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {locations.map((location) => {
-          const primaryImage = location.media?.find((m) => m.is_primary) || location.media?.[0];
+          const primaryImage = siteThumbnail(location);
           const distanceFromUser = userLocation
             ? calculateDistance(
                 userLocation.latitude,

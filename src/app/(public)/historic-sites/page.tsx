@@ -13,6 +13,7 @@ import { useTourBuilderStore } from '@/stores/tour-builder-store';
 import { AudioPlayer } from '@/components/audio/AudioPlayer';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { getStorageMediaUrl } from '@/lib/utils';
+import { siteThumbnail } from '@/lib/site-images';
 
 interface SiteItem {
   id: string;
@@ -124,7 +125,7 @@ export default function HistoricSitesPage() {
                   <div className="flex items-start gap-3 p-4">
                     {/* Image */}
                     {(() => {
-                      const img = popupSite.media?.find(m => m.is_primary) ?? popupSite.media?.[0];
+                      const img = siteThumbnail(popupSite);
                       return img ? (
                         <div className="w-16 h-16 flex-shrink-0 relative rounded-lg overflow-hidden bg-gray-100">
                           <Image src={getImageUrl(img.storage_path)} alt={popupSite.name} fill className="object-cover" sizes="64px" />
@@ -169,7 +170,7 @@ export default function HistoricSitesPage() {
             <h2 className="text-xl font-semibold text-gray-900">All Historic Sites</h2>
             <div className="space-y-3">
               {sites.map((site) => {
-                const primaryImage = site.media?.find((m) => m.is_primary) || site.media?.[0];
+                const primaryImage = siteThumbnail(site);
                 const isSelected = selectedIds.has(site.id);
 
                 return (

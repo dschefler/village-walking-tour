@@ -19,6 +19,7 @@ import { CategoryBadges } from '@/components/location/CategoryBadge';
 import { SITE_CATEGORIES, normalizeCategory, siteCategoryKeys, type SiteCategory } from '@/lib/site-categories';
 import { useLocale } from '@/lib/i18n/client';
 import { localizeRow, SITE_TEXT_FIELDS, type Translations } from '@/lib/i18n';
+import { siteThumbnail } from '@/lib/site-images';
 
 // Case- and accent-insensitive, so "banos" finds "Baños"
 const foldText = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -255,7 +256,7 @@ export default function TenantHistoricSitesPage() {
                 <div className="absolute bottom-0 left-0 right-0 bg-white shadow-2xl rounded-t-2xl overflow-hidden animate-in slide-in-from-bottom-4 duration-200">
                   <div className="flex items-start gap-3 p-4">
                     {(() => {
-                      const img = popupSite.media?.find(m => m.is_primary) ?? popupSite.media?.[0];
+                      const img = siteThumbnail(popupSite);
                       return img ? (
                         <div className="w-16 h-16 flex-shrink-0 relative rounded-lg overflow-hidden bg-gray-100">
                           <Image src={getImageUrl(img.storage_path)} alt={popupSite.name} fill className="object-cover" sizes="64px" />
@@ -312,7 +313,7 @@ export default function TenantHistoricSitesPage() {
                 </div>
               )}
               {visibleSites.map((site) => {
-                const primaryImage = site.media?.find((m) => m.is_primary) || site.media?.[0];
+                const primaryImage = siteThumbnail(site);
                 const isSelected = selectedIds.has(site.id);
 
                 return (

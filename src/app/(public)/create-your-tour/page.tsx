@@ -20,6 +20,7 @@ import { useTourBuilderStore } from '@/stores/tour-builder-store';
 import { ProximityNotification } from '@/components/pwa/ProximityNotification';
 import type { ProximityAlert } from '@/types';
 import { TourCompletePromptContainer } from '@/components/pwa/TourCompletePrompt';
+import { siteThumbnail } from '@/lib/site-images';
 
 interface SiteItem {
   id: string;
@@ -577,7 +578,7 @@ export default function CreateYourTourPage() {
 
             <div className="space-y-3">
               {filteredSites.map((site) => {
-                const primaryImage = site.media?.find((m) => m.is_primary) || site.media?.[0];
+                const primaryImage = siteThumbnail(site);
                 const isSelected = selectedIds.has(site.id);
 
                 return (
