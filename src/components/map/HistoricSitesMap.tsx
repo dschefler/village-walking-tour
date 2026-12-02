@@ -9,6 +9,7 @@ import { AmenityMarkers } from './AmenityMarkers';
 import { getOrgAmenities } from '@/lib/map-amenities';
 import { useTenantOptional } from '@/lib/context/tenant-context';
 import { siteMarkerStyle } from '@/lib/site-categories';
+import { getSiteLogo } from '@/lib/site-logos';
 import 'mapbox-gl/dist/mapbox-gl.css';
 
 interface SiteItem {
@@ -127,6 +128,7 @@ export function HistoricSitesMap({
         const isHovered = site.id === hoveredSiteId;
         const isSelected = selectedIds?.has(site.id) ?? false;
         const { color, background, icon: CategoryIcon } = siteMarkerStyle(site);
+        const logo = isSelected ? null : getSiteLogo(site.id);
 
         return (
           <Marker
@@ -151,11 +153,14 @@ export function HistoricSitesMap({
                   flex items-center justify-center w-8 h-8 rounded-full shadow-lg border-2
                   ${isSelected ? 'border-primary ring-2 ring-white' : 'border-white'}
                 `}
-                style={{ background }}
+                style={{ background: logo ? '#FFFFFF' : background }}
               >
                 {isSelected
                   ? <Check className="w-4 h-4 text-white" />
-                  : <CategoryIcon className="w-4 h-4 text-white" />
+                  : logo
+                    // eslint-disable-next-line @next/next/no-img-element
+                    ? <img src={logo.src} alt={logo.alt} className="w-full h-full rounded-full object-contain p-0.5" />
+                    : <CategoryIcon className="w-4 h-4 text-white" />
                 }
               </div>
 

@@ -51,6 +51,15 @@ const AREA_SHAPES: Record<string, [number, number][]> = {
     [-119.6983509, 34.4184081], // State & Ortega, Chapala side
     [-119.6945089, 34.4155802], // State & Gutierrez, Chapala side
   ],
+  // ARTS District — the six blocks bounded by Sola (north), Anacapa (east),
+  // Figueroa (south) and Chapala (west). Sola & Anacapa is completed from the
+  // other three corners; OpenStreetMap was unreachable for that one.
+  '772b4346-a2b0-4a77-aa81-ee176791bce8': [
+    [-119.7081684, 34.4241589], // Sola & Chapala
+    [-119.7058813, 34.4263074], // Sola & Anacapa
+    [-119.7020498, 34.4234991], // Figueroa & Anacapa
+    [-119.7043369, 34.4213506], // Figueroa & Chapala
+  ],
   // Stearns Wharf — the whole pier, traced from OpenStreetMap way 37312248
   '52f42fc1-f5c9-47c3-8216-83ab207cee2b': [
     [-119.6870921, 34.4107032],
@@ -98,6 +107,7 @@ const AREA_TINT_BY_ID: Record<string, string> = {
   'ee7f7fde-82c9-45c9-974a-34266f67a27e': '#8B5CF6', // The Funk Zone — violet
   'b014dc05-c5d1-4a16-a7a3-c5394db28712': '#EC4899', // Farmers Market — pink
   '52f42fc1-f5c9-47c3-8216-83ab207cee2b': '#06B6D4', // Stearns Wharf — cyan
+  '772b4346-a2b0-4a77-aa81-ee176791bce8': '#B79B5C', // ARTS District — the gold from its logo
   '433cbf0c-60b5-4859-9395-5068e71a69a5': '#EF4444', // Old Town — red
 };
 

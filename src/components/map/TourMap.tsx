@@ -9,6 +9,7 @@ import { AmenityMarkers } from './AmenityMarkers';
 import { getOrgAmenities } from '@/lib/map-amenities';
 import { useTenantOptional } from '@/lib/context/tenant-context';
 import { siteCategoryKeys, siteMarkerStyle } from '@/lib/site-categories';
+import { getSiteLogo } from '@/lib/site-logos';
 import { useTourStore } from '@/stores/tour-store';
 import { useGeolocation } from '@/hooks/use-geolocation';
 import { cn, calculateDistance, formatDistance } from '@/lib/utils';
@@ -161,6 +162,8 @@ export function TourMap({ sites, onSiteClick, showRoute = true, className }: Tou
           const style = categorized ? siteMarkerStyle(site) : null;
           const visited = visitedSiteIds.includes(site.id);
           const PinIcon = style ? (visited ? Check : style.icon) : MapPin;
+          // A stop with its own logo shows it until visited, then the usual check
+          const logo = visited ? null : getSiteLogo(site.id);
 
           return (
           <Marker
@@ -184,12 +187,15 @@ export function TourMap({ sites, onSiteClick, showRoute = true, className }: Tou
               <div
                 className={cn(
                   'relative flex items-center justify-center w-8 h-8 rounded-full shadow-lg',
-                  style && 'border-2 border-white',
-                  style && selectedSite?.id === site.id && 'ring-2 ring-primary'
+                  (style || logo) && 'border-2 border-white',
+                  (style || logo) && selectedSite?.id === site.id && 'ring-2 ring-primary'
                 )}
-                style={style ? { background: style.background } : { backgroundColor: getMarkerColor(site) }}
+                style={logo ? { backgroundColor: '#FFFFFF' } : style ? { background: style.background } : { backgroundColor: getMarkerColor(site) }}
               >
-                <PinIcon className={cn('text-white', style ? 'w-4 h-4' : 'w-5 h-5')} />
+                {logo
+                  // eslint-disable-next-line @next/next/no-img-element
+                  ? <img src={logo.src} alt={logo.alt} className="w-full h-full rounded-full object-contain p-0.5" />
+                  : <PinIcon className={cn('text-white', style ? 'w-4 h-4' : 'w-5 h-5')} />}
                 {/* Stop numbers only matter when the tour is walked in order */}
                 {showRoute && (
                   <span className="absolute -top-1 -right-1 flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-gray-800 rounded-full">
