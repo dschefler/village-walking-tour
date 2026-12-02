@@ -11,6 +11,8 @@ import { HistoricSitesDropdown } from './HistoricSitesDropdown';
 import { CuratedToursDropdown } from './CuratedToursDropdown';
 import { useOrgSites } from '@/hooks/use-org-sites';
 import { useTenantOptional } from '@/lib/context/tenant-context';
+import { useLocale } from '@/lib/i18n/client';
+import { LanguageToggle } from './LanguageToggle';
 
 async function refreshApp() {
   if ('serviceWorker' in navigator) {
@@ -32,6 +34,7 @@ interface NavigationHeaderProps {
 export function NavigationHeader({ transparent = false, orgSlug }: NavigationHeaderProps) {
   const tenant = useTenantOptional();
   const org = tenant?.organization;
+  const { t } = useLocale();
 
   // If orgSlug is provided, prefix tenant links with /t/{orgSlug}
   const prefix = orgSlug ? `/t/${orgSlug}` : '';
@@ -96,32 +99,33 @@ export function NavigationHeader({ transparent = false, orgSlug }: NavigationHea
             <Button variant="ghost" asChild className={`${hoverClass} ${activeClass('/about')}`}>
               <Link href={`${prefix}/about`} className={`flex items-center gap-2 ${textClass}`}>
                 <Info className={`w-4 h-4 ${iconAccent}`} />
-                About
+                {t('About')}
               </Link>
             </Button>
             <Button variant="ghost" asChild className={`${hoverClass} ${activeClass('/how-to-use')}`}>
               <Link href={`${prefix}/how-to-use`} className={`flex items-center gap-2 ${textClass}`}>
                 <HelpCircle className={`w-4 h-4 ${iconAccent}`} />
-                How to Use
+                {t('How to Use')}
               </Link>
             </Button>
             <HistoricSitesDropdown transparent={transparent} orgSlug={orgSlug} />
             <Button variant="ghost" asChild className={`${hoverClass} ${activeClass('/create-your-tour')}`}>
               <Link href={`${prefix}/create-your-tour`} className={`flex items-center gap-2 ${textClass}`}>
                 <Route className={`w-4 h-4 ${iconAccent}`} />
-                Create Your Tour
+                {t('Create Your Tour')}
               </Link>
             </Button>
             <CuratedToursDropdown transparent={transparent} orgSlug={orgSlug} tours={curatedTours} />
             <Button variant="ghost" asChild className={`${hoverClass} ${activeClass('/contact')}`}>
               <Link href={`${prefix}/contact`} className={`flex items-center gap-2 ${textClass}`}>
                 <Mail className={`w-4 h-4 ${iconAccent}`} />
-                Contact
+                {t('Contact')}
               </Link>
             </Button>
+            <LanguageToggle transparent={transparent} />
             {isTenant && (
               <Button variant="ghost" size="icon" asChild className={`${hoverClass} ${textClass}`}>
-                <Link href={`${prefix}/historic-sites?search=1`} title="Search" aria-label="Search">
+                <Link href={`${prefix}/historic-sites?search=1`} title={t('Search')} aria-label={t('Search')}>
                   <Search className="w-4 h-4" />
                 </Link>
               </Button>
@@ -131,8 +135,8 @@ export function NavigationHeader({ transparent = false, orgSlug }: NavigationHea
               size="icon"
               className={`${hoverClass} ${textClass}`}
               onClick={refreshApp}
-              title="Refresh app content"
-              aria-label="Refresh app content"
+              title={t('Refresh app content')}
+              aria-label={t('Refresh app content')}
             >
               <RefreshCw className="w-4 h-4" />
             </Button>
@@ -142,18 +146,19 @@ export function NavigationHeader({ transparent = false, orgSlug }: NavigationHea
           <div className="md:hidden flex items-center gap-1">
             {isTenant && (
               <Button variant="ghost" size="icon" asChild className={`${textClass} ${hoverClass}`}>
-                <Link href={`${prefix}/historic-sites?search=1`} title="Search" aria-label="Search">
+                <Link href={`${prefix}/historic-sites?search=1`} title={t('Search')} aria-label={t('Search')}>
                   <Search className="w-5 h-5" />
                 </Link>
               </Button>
             )}
+            <LanguageToggle transparent={transparent} />
             <Button
               variant="ghost"
               size="icon"
               className={`${textClass} ${hoverClass}`}
               onClick={refreshApp}
-              title="Refresh app content"
-              aria-label="Refresh app content"
+              title={t('Refresh app content')}
+              aria-label={t('Refresh app content')}
             >
               <RefreshCw className="w-5 h-5" />
             </Button>
@@ -162,7 +167,7 @@ export function NavigationHeader({ transparent = false, orgSlug }: NavigationHea
               size="icon"
               className={`${textClass} ${hoverClass}`}
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-label={mobileMenuOpen ? t('Close menu') : t('Open menu')}
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </Button>
@@ -178,7 +183,7 @@ export function NavigationHeader({ transparent = false, orgSlug }: NavigationHea
               onClick={() => setMobileMenuOpen(false)}
             >
               <Info className={`w-5 h-5 ${iconAccent}`} />
-              <span>About</span>
+              <span>{t('About')}</span>
             </Link>
             <Link
               href={`${prefix}/how-to-use`}
@@ -186,7 +191,7 @@ export function NavigationHeader({ transparent = false, orgSlug }: NavigationHea
               onClick={() => setMobileMenuOpen(false)}
             >
               <HelpCircle className={`w-5 h-5 ${iconAccent}`} />
-              <span>How to Use</span>
+              <span>{t('How to Use')}</span>
             </Link>
             <Link
               href={`${prefix}/historic-sites`}
@@ -194,7 +199,7 @@ export function NavigationHeader({ transparent = false, orgSlug }: NavigationHea
               onClick={() => setMobileMenuOpen(false)}
             >
               <MapPin className={`w-5 h-5 ${iconAccent}`} />
-              <span>{siteCategories.length > 0 ? 'All Sites' : 'Historic Sites'}</span>
+              <span>{t(siteCategories.length > 0 ? 'All Sites' : 'Historic Sites')}</span>
             </Link>
             {siteCategories.map(({ key, label, color, icon: Icon }) => (
               <Link
@@ -215,7 +220,7 @@ export function NavigationHeader({ transparent = false, orgSlug }: NavigationHea
               onClick={() => setMobileMenuOpen(false)}
             >
               <Route className={`w-5 h-5 ${iconAccent}`} />
-              <span>Create Your Tour</span>
+              <span>{t('Create Your Tour')}</span>
             </Link>
             {curatedTours.length > 0 && (
               <Link
@@ -224,7 +229,7 @@ export function NavigationHeader({ transparent = false, orgSlug }: NavigationHea
                 onClick={() => setMobileMenuOpen(false)}
               >
                 <Bookmark className={`w-5 h-5 ${iconAccent}`} />
-                <span>Curated Tours</span>
+                <span>{t('Curated Tours')}</span>
               </Link>
             )}
             <Link
@@ -233,14 +238,14 @@ export function NavigationHeader({ transparent = false, orgSlug }: NavigationHea
               onClick={() => setMobileMenuOpen(false)}
             >
               <Mail className={`w-5 h-5 ${iconAccent}`} />
-              <span>Contact</span>
+              <span>{t('Contact')}</span>
             </Link>
             <button
               className={`flex items-center gap-3 px-2 py-2 rounded-lg w-full text-left ${hoverClass} ${textClass}`}
               onClick={() => { setMobileMenuOpen(false); refreshApp(); }}
             >
               <RefreshCw className="w-5 h-5" />
-              <span>Refresh Content</span>
+              <span>{t('Refresh Content')}</span>
             </button>
           </nav>
         )}

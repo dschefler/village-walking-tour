@@ -9,6 +9,8 @@ import { useNotificationStore } from '@/stores/notification-store';
 import { useAudioPlayer } from '@/hooks/use-audio-player';
 import { speak } from '@/lib/speech';
 import type { ProximityAlert } from '@/types';
+import { useTenantOptional } from '@/lib/context/tenant-context';
+import { useLocale } from '@/lib/i18n/client';
 
 interface ProximityNotificationProps {
   alert: ProximityAlert;
@@ -31,6 +33,8 @@ export function ProximityNotification({
 }: ProximityNotificationProps) {
   const { dismissAlert } = useNotificationStore();
   const [visible, setVisible] = useState(true);
+  const { t } = useLocale();
+  const orgSlug = useTenantOptional()?.organization.slug;
 
   const { isPlaying, currentSiteId, progress, duration, isLoading, progressPercent, load, toggle, stop } =
     useAudioPlayer();
@@ -83,7 +87,7 @@ export function ProximityNotification({
             <div className="absolute bottom-0 left-0 right-0 px-4 pb-3">
               <div className="flex items-center gap-1.5 mb-0.5">
                 <MapPin className="w-3.5 h-3.5 text-primary" />
-                <span className="text-xs text-white/80 font-medium uppercase tracking-wide">You&apos;ve Arrived</span>
+                <span className="text-xs text-white/80 font-medium uppercase tracking-wide">{t("You've Arrived")}</span>
               </div>
               <h4 className="font-bold text-white text-base leading-snug">{alert.siteName}</h4>
             </div>
@@ -97,7 +101,7 @@ export function ProximityNotification({
               <MapPin className="w-5 h-5 text-primary" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-xs text-primary font-semibold uppercase tracking-wide">You&apos;ve Arrived</p>
+              <p className="text-xs text-primary font-semibold uppercase tracking-wide">{t("You've Arrived")}</p>
               <h4 className="font-bold text-base leading-snug">{alert.siteName}</h4>
             </div>
             <button onClick={handleDismiss} className="flex-shrink-0 p-1.5 text-gray-400 hover:text-gray-600 rounded-full">
@@ -127,7 +131,7 @@ export function ProximityNotification({
               </button>
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-medium text-gray-500 mb-1">
-                  {isLoading ? 'Loading…' : isPlaying ? 'Playing audio tour' : 'Tap to hear audio'}
+                  {isLoading ? t('Loading…') : isPlaying ? t('Playing audio tour') : t('Tap to hear audio')}
                 </p>
                 <div className="h-1.5 bg-gray-200 rounded-full overflow-hidden">
                   <div className="h-full bg-primary transition-all" style={{ width: `${progressPercent}%` }} />
@@ -150,21 +154,21 @@ export function ProximityNotification({
           {/* Actions */}
           <div className="flex gap-2 pt-1">
             <Link
-              href={`/location/${alert.siteId}`}
+              href={`${orgSlug ? `/t/${orgSlug}` : ''}/location/${alert.siteId}`}
               className="flex-1 flex items-center justify-center gap-1.5 border border-gray-200 rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
             >
               <BookOpen className="w-4 h-4" />
-              Full Details
+              {t('Full Details')}
             </Link>
             {nextStop ? (
               <button
                 onClick={() => {
-                  speak(`Now heading to ${nextStop.name}.`);
+                  speak(t('Now heading to {name}.', { name: nextStop.name }));
                   handleDismiss();
                 }}
                 className="flex-1 flex items-center justify-center gap-1.5 bg-gray-900 hover:bg-black text-white rounded-lg px-3 py-2 text-sm font-semibold"
               >
-                Next Stop
+                {t('Next Stop')}
                 <ChevronRight className="w-4 h-4" />
               </button>
             ) : isFinalStop ? (
@@ -172,7 +176,7 @@ export function ProximityNotification({
                 onClick={handleDismiss}
                 className="flex-1 flex items-center justify-center gap-1.5 bg-primary hover:bg-primary/80 text-white rounded-lg px-3 py-2 text-sm font-semibold"
               >
-                Tour Complete
+                {t('Tour Complete')}
                 <ChevronRight className="w-4 h-4" />
               </button>
             ) : (
@@ -180,14 +184,14 @@ export function ProximityNotification({
                 onClick={handleDismiss}
                 className="flex-1 flex items-center justify-center gap-1.5 bg-primary hover:bg-primary/80 text-white rounded-lg px-3 py-2 text-sm font-semibold"
               >
-                Continue
+                {t('Continue')}
               </button>
             )}
           </div>
 
           {/* Next stop distance label */}
           {nextStop && (
-            <p className="text-xs text-center text-gray-400">{nextStop.name} · {formatFt(nextStop.distanceMeters)} away</p>
+            <p className="text-xs text-center text-gray-400">{nextStop.name} · {t('{distance} away', { distance: formatFt(nextStop.distanceMeters) })}</p>
           )}
         </div>
       </div>

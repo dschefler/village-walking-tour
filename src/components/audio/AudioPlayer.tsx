@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { useAudioPlayer } from '@/hooks/use-audio-player';
 import { cn } from '@/lib/utils';
+import { useLocale } from '@/lib/i18n/client';
 import { useTenantOptional } from '@/lib/context/tenant-context';
 
 // Tenant tour sites show audio controls in their secondary (accent) color.
@@ -33,6 +34,7 @@ export function AudioPlayer({
   autoPlay = false,
 }: AudioPlayerProps) {
   const accent = !!useTenantOptional();
+  const { t } = useLocale();
   const {
     isPlaying,
     currentSiteId,
@@ -85,7 +87,7 @@ export function AudioPlayer({
     <div className={cn('bg-card border rounded-lg p-4', className)}>
       {siteName && (
         <div className="mb-3 text-sm font-medium text-muted-foreground">
-          Now Playing: {siteName}
+          {t('Now Playing: {name}', { name: siteName })}
         </div>
       )}
 
@@ -112,7 +114,7 @@ export function AudioPlayer({
           size="icon"
           onClick={skipBackward}
           disabled={isLoading}
-          aria-label="Skip backward 10 seconds"
+          aria-label={t('Skip backward 10 seconds')}
         >
           <SkipBack className="w-5 h-5" />
         </Button>
@@ -123,7 +125,7 @@ export function AudioPlayer({
           className={cn('w-12 h-12', accent && ACCENT_BUTTON)}
           onClick={toggle}
           disabled={isLoading}
-          aria-label={isPlaying ? 'Pause' : 'Play'}
+          aria-label={isPlaying ? t('Pause') : t('Play')}
         >
           {isLoading ? (
             <Loader2 className="w-6 h-6 animate-spin" />
@@ -139,7 +141,7 @@ export function AudioPlayer({
           size="icon"
           onClick={skipForward}
           disabled={isLoading}
-          aria-label="Skip forward 10 seconds"
+          aria-label={t('Skip forward 10 seconds')}
         >
           <SkipForward className="w-5 h-5" />
         </Button>

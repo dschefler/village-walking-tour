@@ -9,6 +9,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { MAPBOX_CONFIG } from '@/lib/mapbox/config';
 import { useGeolocation } from '@/hooks/use-geolocation';
 import { useNotificationStore } from '@/stores/notification-store';
+import { useLocale } from '@/lib/i18n/client';
 import { calculateDistance, calculateWalkingTime, formatWalkingTime, formatDistance } from '@/lib/utils';
 import 'mapbox-gl/dist/mapbox-gl.css';
 
@@ -41,6 +42,7 @@ export function DirectionsButton({
   const mapRef = useRef<MapRef>(null);
   const { userLocation, getCurrentPosition } = useGeolocation();
   const { setEnabled } = useNotificationStore();
+  const { locale, t } = useLocale();
 
   const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   const [routeFeature, setRouteFeature] = useState<GeoJSON.Feature<GeoJSON.LineString> | null>(null);
@@ -90,13 +92,13 @@ export function DirectionsButton({
       const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
       const origin = `${location.longitude},${location.latitude}`;
       const dest = `${longitude},${latitude}`;
-      const url = `https://api.mapbox.com/directions/v5/mapbox/walking/${origin};${dest}?steps=true&geometries=geojson&overview=full&access_token=${token}`;
+      const url = `https://api.mapbox.com/directions/v5/mapbox/walking/${origin};${dest}?steps=true&geometries=geojson&overview=full&language=${locale}&access_token=${token}`;
       const res = await fetch(url);
       const data = await res.json();
 
       if (!data.routes?.length) {
         setStatus('error');
-        setErrorMsg('No walking route found.');
+        setErrorMsg(t('No walking route found.'));
         return;
       }
 
@@ -107,7 +109,7 @@ export function DirectionsButton({
       setStatus('ready');
     } catch {
       setStatus('error');
-      setErrorMsg('Could not load route — check your connection.');
+      setErrorMsg(t('Could not load route — check your connection.'));
     }
   };
 
@@ -176,7 +178,7 @@ export function DirectionsButton({
             >
               <span className="font-semibold truncate mr-3">{name}</span>
               <span className="flex-shrink-0 opacity-90">
-                {fmtMeters(summary.distance)} · {Math.ceil(summary.duration / 60)} min walk
+                {fmtMeters(summary.distance)} · {t('{n} min walk', { n: Math.ceil(summary.duration / 60) })}
               </span>
             </div>
           )}
@@ -202,7 +204,7 @@ export function DirectionsButton({
           <div className="px-4 py-3 border-t">
             <Button onClick={handleClose} variant="outline" className="w-full" size="sm">
               <X className="w-4 h-4 mr-2" />
-              Close Directions
+              {t('Close Directions')}
             </Button>
           </div>
         </CardContent>
@@ -222,15 +224,15 @@ export function DirectionsButton({
           {status === 'loading' ? (
             <>
               <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-              Loading route…
+              {t('Loading route…')}
             </>
           ) : (
             <>
               <Navigation className="w-5 h-5 mr-2" />
-              Get Directions
+              {t('Get Directions')}
               {distance !== null && walkingTime !== null && (
                 <span className="ml-2 text-sm opacity-80">
-                  ({formatDistance(distance)} · {formatWalkingTime(walkingTime)})
+                  ({formatDistance(distance)} · {formatWalkingTime(walkingTime, t)})
                 </span>
               )}
             </>
@@ -243,14 +245,14 @@ export function DirectionsButton({
 
         <p className="text-xs text-muted-foreground text-center">
           {userLocation
-            ? 'Shows walking route within the app'
-            : 'Enable location for in-app directions'}
+            ? t('Shows walking route within the app')
+            : t('Enable location for in-app directions')}
         </p>
 
         <Button asChild variant="outline" className="w-full" size="lg">
           <Link href={backHref}>
             <ArrowLeft className="w-5 h-5 mr-2" />
-            Back to Locations
+            {t('Back to Locations')}
           </Link>
         </Button>
       </CardContent>

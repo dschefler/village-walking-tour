@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getRequesterMembership } from '@/lib/auth/membership';
-import { elevenLabsKeyFor, lockedVoiceFor } from '@/lib/elevenlabs';
+import { elevenLabsKeyFor, lockedVoiceFor, usesOwnElevenLabsAccount } from '@/lib/elevenlabs';
 
 const DEFAULT_VOICE_ID = '21m00Tcm4TlvDq8ikWAM'; // Rachel — fallback for tenants with no default set
 
@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
 
   const { data, error } = await supabase
     .from('sites')
-    .select('id, name, description, organization_id, audio_url')
+    .select('id, name, description, organization_id, audio_url, translations')
     .eq('tour_id', tourId)
     .eq('organization_id', membership.organization_id)
     .order('display_order');
@@ -37,13 +37,15 @@ export async function GET(request: NextRequest) {
   return NextResponse.json(data ?? []);
 }
 
-// POST: generate audio for a single site (called in a loop by the admin page)
+// POST: generate audio for a single site (called in a loop by the admin page).
+// language 'es' narrates the Spanish text and saves it as translations.es.audio_url.
 export async function POST(request: NextRequest) {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const { siteId, text, voiceId: requestedVoiceId } = await request.json();
+  const { siteId, text, voiceId: requestedVoiceId, language } = await request.json();
+  const narrationLanguage = language === 'es' ? 'es' : 'en';
   if (!siteId || !text?.trim()) return NextResponse.json({ error: 'siteId and text required' }, { status: 400 });
 
   // Previously trusted a client-supplied `orgId` for billing/quota/voice
@@ -57,7 +59,7 @@ export async function POST(request: NextRequest) {
 
   const { data: siteRow, error: siteError } = await supabase
     .from('sites')
-    .select('id, organization_id')
+    .select('id, organization_id, translations')
     .eq('id', siteId)
     .single();
 
@@ -82,8 +84,8 @@ export async function POST(request: NextRequest) {
   const apiKey = elevenLabsKeyFor(org?.slug);
   if (!apiKey) return NextResponse.json({ error: 'ELEVENLABS_API_KEY not configured' }, { status: 503 });
 
-  // Check monthly usage limit
-  if (resolvedOrgId) {
+  // Check monthly usage limit (not for tenants paying ElevenLabs on their own account)
+  if (resolvedOrgId && !usesOwnElevenLabsAccount(org?.slug)) {
     const monthStart = new Date();
     monthStart.setDate(1);
     monthStart.setHours(0, 0, 0, 0);
@@ -112,7 +114,7 @@ export async function POST(request: NextRequest) {
   // Determine which voice to use:
   // 1. Tenants with their own voice (Southampton: Chuck Newsworthy) always use it
   // 2. Otherwise use: caller-provided voiceId → org default → Rachel fallback
-  const voiceId = lockedVoiceFor(org?.slug) ?? (requestedVoiceId || orgVoiceId || DEFAULT_VOICE_ID);
+  const voiceId = lockedVoiceFor(org?.slug, narrationLanguage) ?? (requestedVoiceId || orgVoiceId || DEFAULT_VOICE_ID);
 
   const ttsRes = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
     method: 'POST',
@@ -130,7 +132,7 @@ export async function POST(request: NextRequest) {
   }
 
   const audioBuffer = await ttsRes.arrayBuffer();
-  const filename = `tts/${resolvedOrgId ?? user.id}/${siteId}-${Date.now()}.mp3`;
+  const filename = `tts/${resolvedOrgId ?? user.id}/${siteId}${narrationLanguage === 'es' ? '-es' : ''}-${Date.now()}.mp3`;
 
   const { error: uploadError } = await supabase.storage
     .from('tour-media')
@@ -142,7 +144,16 @@ export async function POST(request: NextRequest) {
 
   const { error: updateError } = await supabase
     .from('sites')
-    .update({ audio_url: urlData.publicUrl })
+    .update(
+      narrationLanguage === 'es'
+        ? {
+            translations: {
+              ...(siteRow.translations ?? {}),
+              es: { ...(siteRow.translations?.es ?? {}), audio_url: urlData.publicUrl },
+            },
+          }
+        : { audio_url: urlData.publicUrl }
+    )
     .eq('id', siteId)
     .eq('organization_id', resolvedOrgId);
 

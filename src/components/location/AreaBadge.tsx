@@ -1,7 +1,11 @@
+'use client';
+
 import { cn } from '@/lib/utils';
+import { useLocale } from '@/lib/i18n/client';
 
 /** Small "Neighborhood" tag for stops that cover an area rather than one building */
 export function AreaBadge({ className }: { className?: string }) {
+  const { t } = useLocale();
   return (
     <span
       className={cn(
@@ -9,7 +13,7 @@ export function AreaBadge({ className }: { className?: string }) {
         className
       )}
     >
-      Neighborhood
+      {t('Neighborhood')}
     </span>
   );
 }

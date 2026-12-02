@@ -8,12 +8,14 @@ import { Footer } from '@/components/layout/Footer';
 import { HideWhenInstalled } from '@/components/pwa/HideWhenInstalled';
 import { WalkingPerson } from '@/components/WalkingPerson';
 import type { Tour } from '@/types';
+import { getT } from '@/lib/i18n/server';
+import { localized } from '@/lib/i18n';
 
 async function getOrgAndTour(orgSlug: string) {
   const supabase = createClient();
   const { data: org } = await supabase
     .from('organizations')
-    .select('id, primary_color, custom_domain, curated_tours_enabled, app_name, app_description')
+    .select('id, primary_color, custom_domain, curated_tours_enabled, app_name, app_description, translations')
     .eq('slug', orgSlug)
     .single();
 
@@ -44,9 +46,12 @@ export default async function TenantHomePage({
   params: { orgSlug: string };
 }) {
   const { org, tour, usesCategories } = await getOrgAndTour(params.orgSlug);
+  const { locale, t } = await getT(params.orgSlug);
+  const tourName = localized(tour, 'name', locale);
+  const tourDescription = localized(tour, 'description', locale);
   // The app name and description set in Settings lead the page; the tour's own text is the fallback
-  const heading = org?.app_name || tour?.name;
-  const intro = org?.app_description || tour?.description;
+  const heading = localized(org, 'app_name', locale) || tourName;
+  const intro = localized(org, 'app_description', locale) || tourDescription;
   const primaryColor = org?.primary_color || '#0B6E69';
   const curatedToursEnabled = org?.curated_tours_enabled ?? true;
 
@@ -78,7 +83,7 @@ export default async function TenantHomePage({
         {tour?.cover_image_url ? (
           <Image
             src={tour.cover_image_url}
-            alt={tour.name || 'Walking Tour'}
+            alt={tourName || t('Walking Tour')}
             fill
             className="object-cover"
             priority
@@ -92,7 +97,7 @@ export default async function TenantHomePage({
 
         <div className="relative z-10 container mx-auto px-4 text-center text-white">
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold mb-6 drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]">
-            {heading || 'Welcome to the Walking Tour'}
+            {heading || t('Welcome to the Walking Tour')}
           </h1>
           {intro && (
             <p className="whitespace-pre-line text-lg md:text-xl font-semibold mb-8 max-w-2xl mx-auto drop-shadow-[0_1px_4px_rgba(0,0,0,0.7)]">
@@ -113,19 +118,19 @@ export default async function TenantHomePage({
             <div className="grid grid-cols-2 auto-rows-fr gap-2 max-w-sm mx-auto w-full mt-2">
               <Link href={`/t/${params.orgSlug}/how-to-use`} className={cardClass}>
                 <HelpCircle className="w-4 h-4 flex-shrink-0 text-secondary" />
-                <span className="text-sm font-semibold leading-tight">How to Use</span>
+                <span className="text-sm font-semibold leading-tight">{t('How to Use')}</span>
               </Link>
               <Link href={`/t/${params.orgSlug}/historic-sites`} className={cardClass}>
                 <MapPin className="w-4 h-4 flex-shrink-0 text-secondary" />
-                <span className="text-sm font-semibold leading-tight">Historic Sites</span>
+                <span className="text-sm font-semibold leading-tight">{t('Historic Sites')}</span>
               </Link>
               <Link href={`/t/${params.orgSlug}/create-your-tour`} className={cardClass}>
                 <Route className="w-4 h-4 flex-shrink-0 text-secondary" />
-                <span className="text-sm font-semibold leading-tight">Create Your Tour</span>
+                <span className="text-sm font-semibold leading-tight">{t('Create Your Tour')}</span>
               </Link>
               <Link href={`/t/${params.orgSlug}/curated-tours`} className={cardClass}>
                 <Bookmark className="w-4 h-4 flex-shrink-0 text-secondary" />
-                <span className="text-sm font-semibold leading-tight">Curated Tours</span>
+                <span className="text-sm font-semibold leading-tight">{t('Curated Tours')}</span>
               </Link>
             </div>
           ) : (
@@ -133,15 +138,15 @@ export default async function TenantHomePage({
             <div className="flex flex-wrap justify-center gap-2 mt-2">
               <Link href={`/t/${params.orgSlug}/how-to-use`} className={cardClass}>
                 <HelpCircle className="w-4 h-4 flex-shrink-0 text-secondary" />
-                <span className="text-sm font-semibold leading-tight">How to Use</span>
+                <span className="text-sm font-semibold leading-tight">{t('How to Use')}</span>
               </Link>
               <Link href={`/t/${params.orgSlug}/historic-sites`} className={cardClass}>
                 <MapPin className="w-4 h-4 flex-shrink-0 text-secondary" />
-                <span className="text-sm font-semibold leading-tight">Historic Sites</span>
+                <span className="text-sm font-semibold leading-tight">{t('Historic Sites')}</span>
               </Link>
               <Link href={`/t/${params.orgSlug}/create-your-tour`} className={cardClass}>
                 <Route className="w-4 h-4 flex-shrink-0 text-secondary" />
-                <span className="text-sm font-semibold leading-tight">Create Your Tour</span>
+                <span className="text-sm font-semibold leading-tight">{t('Create Your Tour')}</span>
               </Link>
             </div>
           )}
@@ -153,10 +158,10 @@ export default async function TenantHomePage({
           <div className="container mx-auto px-4 text-center">
             <Smartphone className="w-10 h-10 mx-auto mb-4" style={{ color: primaryColor }} />
             <h2 className="text-2xl md:text-3xl font-bold mb-3 text-gray-900">
-              Get the App on Your Phone
+              {t('Get the App on Your Phone')}
             </h2>
             <p className="text-gray-600 mb-8 max-w-md mx-auto">
-              Scan the QR code with your phone camera to open the tour. Then tap &ldquo;Add to Home Screen&rdquo; to install it as an app.
+              {t('Scan the QR code with your phone camera to open the tour. Then tap “Add to Home Screen” to install it as an app.')}
             </p>
 
             {qrSvg && (
@@ -165,15 +170,15 @@ export default async function TenantHomePage({
                   className="inline-block p-4 bg-white rounded-xl shadow-lg border"
                   dangerouslySetInnerHTML={{ __html: qrSvg }}
                 />
-                <p className="text-sm text-gray-500">Scan with your phone camera</p>
+                <p className="text-sm text-gray-500">{t('Scan with your phone camera')}</p>
               </div>
             )}
 
             <div className="md:hidden">
               <p className="text-sm text-gray-500">
-                On iPhone: tap the Share button, then &ldquo;Add to Home Screen.&rdquo;
+                {t('On iPhone: tap the Share button, then “Add to Home Screen.”')}
                 <br />
-                On Android: tap the menu, then &ldquo;Install app.&rdquo;
+                {t('On Android: tap the menu, then “Install app.”')}
               </p>
             </div>
           </div>

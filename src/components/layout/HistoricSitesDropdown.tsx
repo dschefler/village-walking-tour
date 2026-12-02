@@ -12,6 +12,16 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { useOrgSites } from '@/hooks/use-org-sites';
+import { useLocale } from '@/lib/i18n/client';
+import { localized, type Translations } from '@/lib/i18n';
+
+interface LocationItem {
+  id: string;
+  name: string;
+  slug: string | null;
+  address: string | null;
+  translations?: Translations;
+}
 
 interface HistoricSitesDropdownProps {
   transparent?: boolean;
@@ -19,9 +29,11 @@ interface HistoricSitesDropdownProps {
 }
 
 export function HistoricSitesDropdown({ transparent = false, orgSlug }: HistoricSitesDropdownProps) {
-  const { sites: locations, categories, loading } = useOrgSites(orgSlug);
+  const { sites, categories, loading } = useOrgSites(orgSlug);
+  const locations = sites as LocationItem[];
   // Tours that tag their stops by category list categories here instead of every stop
   const byCategory = categories.length > 0;
+  const { locale, t } = useLocale();
   const prefix = orgSlug ? `/t/${orgSlug}` : '';
   const pathname = usePathname();
   const isActive = !!orgSlug && !!pathname?.startsWith(`${prefix}/historic-sites`);
@@ -35,7 +47,7 @@ export function HistoricSitesDropdown({ transparent = false, orgSlug }: Historic
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className={`flex items-center gap-1 ${buttonClass} ${isActive ? 'rounded-b-none shadow-[inset_0_-2px_0_0_hsl(var(--secondary))]' : ''}`}>
           <MapPin className={`w-4 h-4 ${orgSlug ? 'text-secondary' : ''}`} />
-          {byCategory ? 'All Sites' : 'Historic Sites'}
+          {t(byCategory ? 'All Sites' : 'Historic Sites')}
           <ChevronDown className="w-4 h-4" />
         </Button>
       </DropdownMenuTrigger>
@@ -72,7 +84,7 @@ export function HistoricSitesDropdown({ transparent = false, orgSlug }: Historic
             className="flex items-center gap-2 cursor-pointer font-medium text-primary"
           >
             <Map className="w-4 h-4" />
-            View All Sites & Map
+            {t('View All Sites & Map')}
           </Link>
         </DropdownMenuItem>
 
@@ -84,7 +96,7 @@ export function HistoricSitesDropdown({ transparent = false, orgSlug }: Historic
           </div>
         ) : locations.length === 0 ? (
           <div className="px-2 py-4 text-sm text-muted-foreground text-center">
-            No historic sites available
+            {t('No historic sites available')}
           </div>
         ) : (
           locations.map((location) => (
@@ -93,7 +105,7 @@ export function HistoricSitesDropdown({ transparent = false, orgSlug }: Historic
                 href={`${prefix}/location/${location.slug || location.id}`}
                 className="flex flex-col items-start gap-0.5 cursor-pointer text-left w-full"
               >
-                <span className="font-medium text-left">{location.name}</span>
+                <span className="font-medium text-left">{localized(location, 'name', locale)}</span>
                 {location.address && (
                   <span className="text-xs text-secondary line-clamp-1 text-left">
                     {location.address}

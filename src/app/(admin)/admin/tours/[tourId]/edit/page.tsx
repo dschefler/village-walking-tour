@@ -62,7 +62,7 @@ export default function EditTourPage() {
     cover_image_url: '',
   });
 
-  const [org, setOrg] = useState<{ slug: string; custom_domain: string | null; primary_color: string; default_tts_voice: string | null; default_lat: number | null; default_lng: number | null } | null>(null);
+  const [org, setOrg] = useState<{ slug: string; custom_domain: string | null; primary_color: string; default_tts_voice: string | null; default_lat: number | null; default_lng: number | null; languages?: string[] | null } | null>(null);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [showSiteEditor, setShowSiteEditor] = useState(false);
   const [editingSite, setEditingSite] = useState<Site | null>(null);
@@ -124,7 +124,7 @@ export default function EditTourPage() {
     if (tourData.organization_id) {
       const { data: orgData } = await supabase
         .from('organizations')
-        .select('slug, custom_domain, primary_color, default_tts_voice, default_lat, default_lng')
+        .select('slug, custom_domain, primary_color, default_tts_voice, default_lat, default_lng, languages')
         .eq('id', tourData.organization_id)
         .single();
       setOrg(orgData ?? null);
@@ -322,12 +322,19 @@ export default function EditTourPage() {
     }
   };
 
-  const handleRegenAllAudio = async () => {
+  // Narrates every location that has text but no audio yet. 'es' uses the
+  // Spanish descriptions and voice and saves to each site's Spanish audio.
+  const handleRegenAllAudio = async (language: 'en' | 'es' = 'en') => {
+    const label = language === 'es' ? 'Spanish narrations' : 'narrations';
     setRegenStatus({ running: true, message: 'Loading locations…' });
     try {
       const sitesRes = await fetch(`/api/admin/bulk-regen-audio?tourId=${tourId}`);
       if (!sitesRes.ok) throw new Error((await sitesRes.json()).error || 'Failed to load sites');
-      const allSites: { id: string; name: string; description: string | null; organization_id: string | null; audio_url: string | null }[] = await sitesRes.json();
+      const rawSites: { id: string; name: string; description: string | null; organization_id: string | null; audio_url: string | null; translations?: { es?: { description?: string; audio_url?: string } } | null }[] = await sitesRes.json();
+      // The text and audio for the language being narrated
+      const allSites = rawSites.map((s) => language === 'es'
+        ? { ...s, description: s.translations?.es?.description ?? null, audio_url: s.translations?.es?.audio_url ?? null }
+        : s);
 
       const toProcess = allSites.filter((s) => s.description?.trim() && !s.audio_url);
       const skipped = allSites.filter((s) => !s.description?.trim()).length;
@@ -337,7 +344,7 @@ export default function EditTourPage() {
       const errors: string[] = [];
 
       if (toProcess.length === 0) {
-        setRegenStatus({ running: false, message: `All ${alreadyDone} narrations already generated — nothing to do.` });
+        setRegenStatus({ running: false, message: `All ${alreadyDone} ${label} already generated — nothing to do.` });
         return;
       }
 
@@ -353,6 +360,7 @@ export default function EditTourPage() {
             text: site.description,
             orgId: site.organization_id,
             voiceId: org?.default_tts_voice ?? undefined,
+            language,
           }),
         });
         const data = await res.json();
@@ -372,7 +380,7 @@ export default function EditTourPage() {
       const firstError = errors.length > 0 ? ` First error: ${errors[0]}` : '';
       setRegenStatus({
         running: false,
-        message: `Done — ${success} generated, ${alreadyDone} already had audio, ${skipped} skipped (no description), ${failed} failed.${firstError}`,
+        message: `Done — ${success} ${label} generated, ${alreadyDone} already had audio, ${skipped} skipped (no ${language === 'es' ? 'Spanish ' : ''}description), ${failed} failed.${firstError}`,
       });
       if (success > 0) loadTour();
     } catch (err) {
@@ -660,12 +668,23 @@ export default function EditTourPage() {
               <Button
                 variant="outline"
                 className="w-full gap-2"
-                onClick={handleRegenAllAudio}
+                onClick={() => handleRegenAllAudio('en')}
                 disabled={regenStatus?.running}
               >
                 <Volume2 className="w-4 h-4" />
                 {regenStatus?.running ? 'Generating…' : 'Generate All Narrations'}
               </Button>
+              {org?.languages?.includes('es') && (
+                <Button
+                  variant="outline"
+                  className="w-full gap-2"
+                  onClick={() => handleRegenAllAudio('es')}
+                  disabled={regenStatus?.running}
+                >
+                  <Volume2 className="w-4 h-4" />
+                  {regenStatus?.running ? 'Generating…' : 'Generate All Spanish Narrations'}
+                </Button>
+              )}
               <Button
                 variant="outline"
                 className="w-full gap-2 text-destructive border-destructive/40 hover:bg-destructive/10"
@@ -740,6 +759,8 @@ export default function EditTourPage() {
             onClose={handleSiteEditorClose}
             organizationId={tour?.organization_id ?? undefined}
             lockedVoiceId={lockedVoiceFor(org?.slug)}
+            lockedVoiceIdEs={lockedVoiceFor(org?.slug, 'es')}
+            spanishEnabled={org?.languages?.includes('es') ?? false}
             defaultVoiceId={org?.default_tts_voice ?? undefined}
             orgDefaultLocation={
               org?.default_lat != null && org?.default_lng != null

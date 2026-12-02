@@ -4,10 +4,12 @@ import Link from 'next/link';
 import { MapPin, HelpCircle, Mail, Heart, Info, Route, Bookmark } from 'lucide-react';
 import { ShareAppButton } from '@/components/ShareAppButton';
 import { useTenantOptional } from '@/lib/context/tenant-context';
+import { useLocale } from '@/lib/i18n/client';
 
 export function Footer() {
   const tenant = useTenantOptional();
   const org = tenant?.organization;
+  const { t } = useLocale();
   const currentYear = new Date().getFullYear();
 
   const p = (path: string) => org ? `/t/${org.slug}${path}` : path;
@@ -15,35 +17,35 @@ export function Footer() {
   return (
     <footer className="border-t border-gray-200 bg-white">
       <div className="container mx-auto px-4 py-8">
-        <p className="text-xs font-semibold uppercase tracking-widest text-gray-400 mb-4">Quick Links</p>
+        <p className="text-xs font-semibold uppercase tracking-widest text-gray-400 mb-4">{t('Quick Links')}</p>
         <div className="grid grid-cols-2 gap-x-6 gap-y-3">
           <Link href={p('/about')} className="flex items-center gap-2 text-sm text-gray-700 hover:text-primary transition-colors">
             <Info className="w-4 h-4 text-primary shrink-0" />
-            About
+            {t('About')}
           </Link>
           <Link href={p('/how-to-use')} className="flex items-center gap-2 text-sm text-gray-700 hover:text-primary transition-colors">
             <HelpCircle className="w-4 h-4 text-primary shrink-0" />
-            How to Use
+            {t('How to Use')}
           </Link>
           <Link href={p('/historic-sites')} className="flex items-center gap-2 text-sm text-gray-700 hover:text-primary transition-colors">
             <MapPin className="w-4 h-4 text-primary shrink-0" />
-            Historic Sites
+            {t('Historic Sites')}
           </Link>
           <Link href={p('/create-your-tour')} className="flex items-center gap-2 text-sm text-gray-700 hover:text-primary transition-colors">
             <Route className="w-4 h-4 text-primary shrink-0" />
-            Create Your Tour
+            {t('Create Your Tour')}
           </Link>
           <Link href={p('/curated-tours')} className="flex items-center gap-2 text-sm text-gray-700 hover:text-primary transition-colors">
             <Bookmark className="w-4 h-4 text-primary shrink-0" />
-            Curated Tours
+            {t('Curated Tours')}
           </Link>
           <Link href={p('/contact')} className="flex items-center gap-2 text-sm text-gray-700 hover:text-primary transition-colors">
             <Mail className="w-4 h-4 text-primary shrink-0" />
-            Contact
+            {t('Contact')}
           </Link>
           <Link href={p('/contact')} className="flex items-center gap-2 text-sm text-gray-700 hover:text-primary transition-colors">
             <Heart className="w-4 h-4 text-primary shrink-0" />
-            Support Us
+            {t('Support Us')}
           </Link>
           <ShareAppButton />
         </div>
@@ -55,7 +57,7 @@ export function Footer() {
             <p className="text-sm text-white whitespace-nowrap">
               &copy; {currentYear} {org ? org.name : 'Southampton Village Walking Tour'}.
             </p>
-            <p className="text-sm text-white whitespace-nowrap">All rights reserved.</p>
+            <p className="text-sm text-white whitespace-nowrap">{t('All rights reserved.')}</p>
             {!org && (
               <p className="text-xs text-white/75">
                 Designed and Developed by{' '}

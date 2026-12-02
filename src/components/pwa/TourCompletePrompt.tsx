@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { X, MapPin, Route, PartyPopper } from 'lucide-react';
 import { useNotificationStore } from '@/stores/notification-store';
+import { useTenantOptional } from '@/lib/context/tenant-context';
+import { useLocale } from '@/lib/i18n/client';
 
 interface TourCompletePromptProps {
   onDismiss?: () => void;
@@ -16,6 +18,9 @@ export function TourCompletePrompt({
 }: TourCompletePromptProps) {
   const { showTourCompletePrompt, completedSiteName, dismissTourComplete } = useNotificationStore();
   const [visible, setVisible] = useState(false);
+  const { t } = useLocale();
+  const orgSlug = useTenantOptional()?.organization.slug;
+  const prefix = orgSlug ? `/t/${orgSlug}` : '';
 
   useEffect(() => {
     if (showTourCompletePrompt) {
@@ -52,14 +57,14 @@ export function TourCompletePrompt({
             <PartyPopper className="w-6 h-6 text-white" />
           </div>
           <div className="flex-1 min-w-0">
-            <h4 className="font-bold text-lg">You&apos;ve Arrived!</h4>
+            <h4 className="font-bold text-lg">{t("You've Arrived!")}</h4>
             {completedSiteName && (
               <p className="text-sm text-white/90 mt-1">
-                Welcome to {completedSiteName}
+                {t('Welcome to {name}', { name: completedSiteName })}
               </p>
             )}
             <p className="text-sm text-white/80 mt-2">
-              Would you like to explore more historical sites?
+              {t('Would you like to explore more historical sites?')}
             </p>
           </div>
           <button
@@ -71,25 +76,25 @@ export function TourCompletePrompt({
         </div>
         <div className="mt-4 flex gap-2">
           <Link
-            href="/historic-sites"
+            href={`${prefix}/historic-sites`}
             className="flex-1 flex items-center justify-center gap-1.5 bg-white text-primary rounded-md px-3 py-2 text-sm font-semibold hover:bg-white/90"
           >
             <MapPin className="w-4 h-4" />
-            Browse Sites
+            {t('Browse Sites')}
           </Link>
           <Link
-            href="/create-your-tour"
+            href={`${prefix}/create-your-tour`}
             className="flex-1 flex items-center justify-center gap-1.5 border border-white text-white rounded-md px-3 py-2 text-sm font-semibold hover:bg-white/20"
           >
             <Route className="w-4 h-4" />
-            New Tour
+            {t('New Tour')}
           </Link>
         </div>
         <button
           onClick={handleDismiss}
           className="mt-3 text-xs text-white/60 hover:text-white/80 w-full text-center"
         >
-          No thanks, I&apos;m done for today
+          {t("No thanks, I'm done for today")}
         </button>
       </div>
     </div>

@@ -65,12 +65,30 @@ interface SiteEditorProps {
   onClose: () => void;
   organizationId?: string;
   lockedVoiceId?: string;
+  /** The tenant's Spanish narration voice, when it has its own */
+  lockedVoiceIdEs?: string;
+  /** Show the Spanish (Español) fields — the tour offers a Spanish version */
+  spanishEnabled?: boolean;
   defaultVoiceId?: string;
   /** Org's default_lat/default_lng — biases address geocoding toward the
    *  org's own city instead of the hardcoded Southampton, NY default. */
   orgDefaultLocation?: { latitude: number; longitude: number };
 }
 
+
+/** A row's translations with its Spanish description and audio set; blank values are dropped */
+function withSpanish(
+  existing: Site['translations'],
+  description: string,
+  audioUrl: string
+): NonNullable<Site['translations']> {
+  const es: Record<string, string | undefined> = { ...(existing?.es ?? {}) };
+  delete es.description;
+  delete es.audio_url;
+  if (description.trim()) es.description = description.trim();
+  if (audioUrl) es.audio_url = audioUrl;
+  return { ...(existing ?? {}), es };
+}
 
 /** A typed website as a full https:// URL, or null when blank */
 function normalizeWebsite(raw: string): string | null {
@@ -79,7 +97,7 @@ function normalizeWebsite(raw: string): string | null {
   return /^https?:\/\//i.test(url) ? url : `https://${url}`;
 }
 
-export function SiteEditor({ tourId, site, displayOrder, onClose, organizationId, lockedVoiceId, defaultVoiceId, orgDefaultLocation }: SiteEditorProps) {
+export function SiteEditor({ tourId, site, displayOrder, onClose, organizationId, lockedVoiceId, lockedVoiceIdEs, spanishEnabled, defaultVoiceId, orgDefaultLocation }: SiteEditorProps) {
   const { toast } = useToast();
   const mapRef = useRef<MapRef>(null);
   const supabase = createClient();
@@ -119,6 +137,8 @@ export function SiteEditor({ tourId, site, displayOrder, onClose, organizationId
     area_radius_m: 150,
     start_point: '',
     website_url: '',
+    description_es: '',
+    audio_url_es: '',
     categories: [] as SiteCategory[],
   });
 
@@ -139,6 +159,8 @@ export function SiteEditor({ tourId, site, displayOrder, onClose, organizationId
         area_radius_m: site.area_radius_m ?? 150,
         start_point: site.start_point || '',
         website_url: site.website_url || '',
+        description_es: site.translations?.es?.description || '',
+        audio_url_es: site.translations?.es?.audio_url || '',
         categories: siteCategoryKeys(site),
       });
 
@@ -479,6 +501,7 @@ export function SiteEditor({ tourId, site, displayOrder, onClose, organizationId
             area_radius_m: formData.area_radius_m,
             start_point: formData.is_area ? formData.start_point.trim() || null : null,
             website_url: normalizeWebsite(formData.website_url),
+            ...(spanishEnabled ? { translations: withSpanish(site?.translations, formData.description_es, formData.audio_url_es) } : {}),
             category: formData.categories[0] ?? null,
             categories: [...formData.categories, ...heldCategoryKeys(site)],
             hours: hoursPayload,
@@ -523,6 +546,7 @@ export function SiteEditor({ tourId, site, displayOrder, onClose, organizationId
             area_radius_m: formData.area_radius_m,
             start_point: formData.is_area ? formData.start_point.trim() || null : null,
             website_url: normalizeWebsite(formData.website_url),
+            ...(spanishEnabled ? { translations: withSpanish(null, formData.description_es, formData.audio_url_es) } : {}),
             category: formData.categories[0] ?? null,
             categories: formData.categories,
             display_order: displayOrder,
@@ -892,6 +916,57 @@ export function SiteEditor({ tourId, site, displayOrder, onClose, organizationId
           </div>
         )}
       </div>
+
+      {/* Spanish version */}
+      {spanishEnabled && (
+        <div className="space-y-3 rounded-lg border p-4">
+          <div>
+            <Label className="text-base font-medium">Spanish (Español)</Label>
+            <p className="text-xs text-muted-foreground">
+              Shown when a visitor switches the tour to Español. Leave blank to show the English text.
+            </p>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="site-description-es">Description in Spanish</Label>
+            <Textarea
+              id="site-description-es"
+              value={formData.description_es}
+              onChange={(e) => setFormData((prev) => ({ ...prev, description_es: e.target.value }))}
+              placeholder="Descripción en español…"
+              rows={3}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>Spanish Audio Narration</Label>
+            {formData.audio_url_es ? (
+              <div className="space-y-2">
+                <audio controls className="w-full" key={formData.audio_url_es}>
+                  <source src={formData.audio_url_es} />
+                </audio>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setFormData((prev) => ({ ...prev, audio_url_es: '' }))}
+                >
+                  Remove Spanish Audio
+                </Button>
+              </div>
+            ) : formData.description_es.trim() ? (
+              <TTSGenerator
+                text={formData.description_es}
+                onGenerated={(url) => setFormData((prev) => ({ ...prev, audio_url_es: url }))}
+                orgId={organizationId}
+                lockedVoiceId={lockedVoiceIdEs}
+                defaultVoiceId={defaultVoiceId}
+                language="es"
+              />
+            ) : (
+              <p className="text-xs text-muted-foreground">Add the Spanish description to generate its narration.</p>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Images */}
       <div className="space-y-2">

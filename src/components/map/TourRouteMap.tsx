@@ -9,6 +9,7 @@ import { useTenantOptional } from '@/lib/context/tenant-context';
 import { getStorageMediaUrl, siteAddressLabel } from '@/lib/utils';
 import { AreaCircles } from './AreaCircles';
 import { siteMarkerStyle } from '@/lib/site-categories';
+import { useLocale } from '@/lib/i18n/client';
 import 'mapbox-gl/dist/mapbox-gl.css';
 
 interface SiteItem {
@@ -58,13 +59,14 @@ export function TourRouteMap({
   const [popupSite, setPopupSite] = useState<SiteItem | null>(null);
 
   const tenant = useTenantOptional();
+  const { t } = useLocale();
   const primaryColor = tenant?.organization?.primary_color || '#0064b0';
 
   // Don't render if no sites
   if (sites.length === 0) {
     return (
       <div className="w-full h-full flex items-center justify-center bg-gray-100">
-        <p className="text-gray-500">No sites to display</p>
+        <p className="text-gray-500">{t('No sites to display')}</p>
       </div>
     );
   }
@@ -289,10 +291,10 @@ export function TourRouteMap({
               <h4 className="font-semibold text-gray-900 text-sm mb-1">
                 {popupSite.name}
               </h4>
-              {siteAddressLabel(popupSite, true) && (
+              {siteAddressLabel(popupSite, true, t) && (
                 <p className="text-xs text-[#014487] flex items-center gap-1">
                   <MapPin className="w-3 h-3 flex-shrink-0" />
-                  <span className="line-clamp-1">{siteAddressLabel(popupSite, true)}</span>
+                  <span className="line-clamp-1">{siteAddressLabel(popupSite, true, t)}</span>
                 </p>
               )}
             </div>

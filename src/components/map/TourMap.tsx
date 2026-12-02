@@ -14,6 +14,7 @@ import { useTourStore } from '@/stores/tour-store';
 import { useGeolocation } from '@/hooks/use-geolocation';
 import { cn, calculateDistance, formatDistance } from '@/lib/utils';
 import type { Site, SiteWithMedia, Coordinates } from '@/types';
+import { useLocale } from '@/lib/i18n/client';
 import 'mapbox-gl/dist/mapbox-gl.css';
 
 interface TourMapProps {
@@ -40,6 +41,7 @@ export function TourMap({ sites, onSiteClick, showRoute = true, className }: Tou
   const [mapLoaded, setMapLoaded] = useState(false);
   const [hoveredSite, setHoveredSite] = useState<(Site | SiteWithMedia) | null>(null);
   const amenities = getOrgAmenities(useTenantOptional()?.organization.slug);
+  const { t } = useLocale();
 
   const visitedSiteIds = currentTour
     ? tourProgress[currentTour.id]?.visitedSites || []
@@ -256,7 +258,7 @@ export function TourMap({ sites, onSiteClick, showRoute = true, className }: Tou
             className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-primary text-primary-foreground rounded-lg shadow-lg hover:bg-primary/90 transition-colors"
           >
             <Navigation className="w-5 h-5" />
-            <span>Navigate to {selectedSite.name}</span>
+            <span>{t('Navigate to {name}', { name: selectedSite.name })}</span>
             <span className="text-sm opacity-80">
               ({formatDistance(getDistanceToSite(selectedSite, userLocation))})
             </span>

@@ -7,6 +7,7 @@ import { getStorageMediaUrl } from '@/lib/utils';
 import { AreaBadge } from './AreaBadge';
 import { CategoryBadges } from './CategoryBadge';
 import { siteCategoryKeys } from '@/lib/site-categories';
+import { useLocale } from '@/lib/i18n/client';
 
 interface LocationHeroProps {
   name: string;
@@ -24,6 +25,7 @@ const hidesAddress = (site: { category?: string | null; categories?: string[] | 
   siteCategoryKeys(site).includes('street_names');
 
 export function LocationHero({ name, primaryImage, address, isArea, category, categories }: LocationHeroProps) {
+  const { t } = useLocale();
   return (
     <div className="relative">
       {primaryImage ? (
@@ -40,7 +42,7 @@ export function LocationHero({ name, primaryImage, address, isArea, category, ca
           {primaryImage.photo_credit && (
             <div className="absolute bottom-2 right-3 z-10">
               <span className="text-white/70 text-[10px]">
-                Photo: {primaryImage.photo_credit}
+                {t('Photo: {credit}', { credit: primaryImage.photo_credit })}
               </span>
             </div>
           )}

@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { MapPin, Route, Lightbulb } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import { getStorageMediaUrl, siteAddressLabel } from '@/lib/utils';
+import { getT } from '@/lib/i18n/server';
+import { localized, localizeRow, SITE_TEXT_FIELDS, type Translations } from '@/lib/i18n';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { NavigationHeader } from '@/components/layout/NavigationHeader';
 import { Footer } from '@/components/layout/Footer';
@@ -39,10 +41,12 @@ interface LocationWithMedia {
   website_url?: string | null;
   category?: string | null;
   categories?: string[] | null;
+  translations?: Translations;
   created_at: string;
   updated_at: string;
   tour_name?: string;
   tour_slug?: string;
+  tour_translations?: Translations;
   media: (Media & { is_primary: boolean; display_order: number })[];
 }
 
@@ -64,7 +68,7 @@ async function getLocation(locationId: string, orgSlug: string): Promise<Locatio
     .from('sites')
     .select(`
       *,
-      tour:tours(id, name, slug, is_published),
+      tour:tours(id, name, slug, is_published, translations),
       site_media(
         display_order,
         is_primary,
@@ -87,6 +91,7 @@ async function getLocation(locationId: string, orgSlug: string): Promise<Locatio
   return {
     ...site,
     tour_name: site.tour?.name,
+    tour_translations: site.tour?.translations,
     tour_slug: site.tour?.slug,
     media: site.site_media
       ?.map((sm: { media: Media; is_primary: boolean; display_order: number }) => ({
@@ -104,7 +109,7 @@ async function getFunFacts(siteId: string) {
   const supabase = createClient();
   const { data } = await supabase
     .from('fun_facts')
-    .select('id, fact_text, display_order')
+    .select('id, fact_text, display_order, translations')
     .eq('site_id', siteId)
     .order('display_order');
   return data || [];
@@ -160,15 +165,18 @@ export default async function TenantLocationPage({
 }: {
   params: { orgSlug: string; locationId: string };
 }) {
-  const location = await getLocation(params.locationId, params.orgSlug);
+  const original = await getLocation(params.locationId, params.orgSlug);
 
-  if (!location) {
+  if (!original) {
     notFound();
   }
 
+  const { locale, t } = await getT(params.orgSlug);
+  const location = localizeRow(original, [...SITE_TEXT_FIELDS], locale);
+  const tourName = localized({ name: location.tour_name, translations: location.tour_translations }, 'name', locale);
   const primaryImage = location.media?.find((m) => m.is_primary) || location.media?.[0];
   const images = location.media?.filter((m) => m.file_type === 'image' && m.id !== primaryImage?.id) || [];
-  const funFacts = await getFunFacts(location.id);
+  const funFacts = (await getFunFacts(location.id)).map((f) => ({ ...f, fact_text: localized(f, 'fact_text', locale) ?? f.fact_text }));
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -177,7 +185,7 @@ export default async function TenantLocationPage({
       <LocationHero
         name={location.name}
         primaryImage={primaryImage}
-        address={siteAddressLabel(location)}
+        address={siteAddressLabel(location, false, t)}
         isArea={location.is_area}
         category={location.category}
         categories={location.categories}
@@ -198,7 +206,7 @@ export default async function TenantLocationPage({
             {location.description && (
               <Card>
                 <CardHeader>
-                  <CardTitle>About this Location</CardTitle>
+                  <CardTitle>{t('About this Location')}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="prose prose-sm max-w-none">
@@ -206,7 +214,7 @@ export default async function TenantLocationPage({
                   </div>
                   {location.website_url && (
                     <div className="mt-4">
-                      <WebsiteLink url={location.website_url} />
+                      <WebsiteLink url={location.website_url} t={t} />
                     </div>
                   )}
                 </CardContent>
@@ -214,7 +222,7 @@ export default async function TenantLocationPage({
             )}
 
             {!location.description && location.website_url && (
-              <WebsiteLink url={location.website_url} />
+              <WebsiteLink url={location.website_url} t={t} />
             )}
 
             {funFacts.length > 0 && (
@@ -222,7 +230,7 @@ export default async function TenantLocationPage({
                 <CardHeader className="pb-3">
                   <CardTitle className="flex items-center gap-2 text-amber-700 dark:text-amber-400">
                     <Lightbulb className="w-5 h-5" />
-                    Did You Know?
+                    {t('Did You Know?')}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -241,7 +249,7 @@ export default async function TenantLocationPage({
             {images.length > 0 && (
               <Card>
                 <CardHeader>
-                  <CardTitle>Photos</CardTitle>
+                  <CardTitle>{t('Photos')}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <ImageGallery images={images} />
@@ -255,7 +263,7 @@ export default async function TenantLocationPage({
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <MapPin className="w-5 h-5" />
-                  Location
+                  {t('Location')}
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -271,13 +279,13 @@ export default async function TenantLocationPage({
               </CardContent>
             </Card>
 
-            {siteAddressLabel(location) && (
+            {siteAddressLabel(location, false, t) && (
               <Card>
                 <CardContent className="py-4">
                   <div className="flex items-start gap-3">
                     <MapPin className="w-5 h-5 text-muted-foreground mt-0.5" />
                     <div>
-                      <p className="font-medium">{location.is_area ? 'Where to start' : 'Address'}</p>
+                      <p className="font-medium">{location.is_area ? t('Where to start') : t('Address')}</p>
                       <p className="text-sm text-muted-foreground">
                         {location.is_area
                           ? location.start_point?.trim() || location.address_formatted || location.address
@@ -285,7 +293,7 @@ export default async function TenantLocationPage({
                       </p>
                       {location.is_area && (
                         <p className="text-sm text-muted-foreground mt-1">
-                          This stop is a neighborhood. Start at this spot and explore the surrounding blocks.
+                          {t('This stop is a neighborhood. Start at this spot and explore the surrounding blocks.')}
                         </p>
                       )}
                     </div>
@@ -312,18 +320,18 @@ export default async function TenantLocationPage({
               backHref={`/t/${params.orgSlug}/historic-sites`}
             />
 
-            {location.tour_slug && location.tour_name && (
+            {location.tour_slug && tourName && (
               <Card>
                 <CardContent className="py-4">
                   <div className="flex items-start gap-3">
                     <Route className="w-5 h-5 text-primary mt-0.5" />
                     <div className="flex-1">
-                      <p className="font-medium">Part of Tour</p>
+                      <p className="font-medium">{t('Part of Tour')}</p>
                       <Link
                         href={`/t/${params.orgSlug}/tour/${location.tour_slug}`}
                         className="text-sm text-primary hover:underline"
                       >
-                        {location.tour_name}
+                        {tourName}
                       </Link>
                     </div>
                   </div>

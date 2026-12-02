@@ -1,3 +1,4 @@
+import type { Translations } from '@/lib/i18n';
 export interface Tour {
   id: string;
   organization_id: string | null;
@@ -8,6 +9,7 @@ export interface Tour {
   estimated_time: number | null; // minutes
   distance_km: number | null;
   is_published: boolean;
+  translations?: Translations;
   created_at: string;
   updated_at: string;
 }
@@ -49,6 +51,8 @@ export interface Site {
   category?: string | null;
   /** Every category the stop belongs to, primary first (migration 019) */
   categories?: string[] | null;
+  /** Translated content, e.g. { es: { name, description } } */
+  translations?: Translations;
   created_at: string;
   updated_at: string;
 }
@@ -204,6 +208,7 @@ export interface OrgCuratedTour {
   /** When set, stops are every location in this category instead of site_names (migration 020) */
   category?: string | null;
   display_order: number;
+  translations?: Translations;
   created_at: string;
   updated_at: string;
 }
@@ -236,6 +241,10 @@ export interface Organization {
   about_gallery: AboutPhoto[];
   about_gallery_title: string | null;
   about_gallery_layout: AboutGalleryLayout;
+  /** Visitor languages offered, e.g. ['en', 'es'] (see migration 018) */
+  languages?: string[] | null;
+  /** Translated org text, e.g. { es: { app_description, about_gallery_title } } */
+  translations?: Translations;
   background_color: string;
   text_color: string;
   app_name: string | null;
@@ -282,6 +291,7 @@ export interface FunFact {
   fact_text: string;
   audio_url: string | null;
   display_order: number;
+  translations?: Translations;
   created_at: string;
 }
 

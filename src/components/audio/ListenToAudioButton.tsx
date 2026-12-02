@@ -5,6 +5,7 @@ import { Volume2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AudioPlayer } from './AudioPlayer';
 import { useTenantOptional } from '@/lib/context/tenant-context';
+import { useLocale } from '@/lib/i18n/client';
 import {
   Dialog,
   DialogContent,
@@ -27,6 +28,7 @@ export function ListenToAudioButton({
 }: ListenToAudioButtonProps) {
   const accent = !!useTenantOptional();
   const [isOpen, setIsOpen] = useState(false);
+  const { t } = useLocale();
 
   const hasAudio = !!audioUrl;
 
@@ -39,7 +41,7 @@ export function ListenToAudioButton({
         disabled={!hasAudio}
       >
         <Volume2 className="w-5 h-5 mr-2" />
-        <span>{hasAudio ? 'Listen to Audio' : 'Audio Coming Soon'}</span>
+        <span>{hasAudio ? t('Listen to Audio') : t('Audio Coming Soon')}</span>
       </Button>
 
       {hasAudio && (
@@ -48,7 +50,7 @@ export function ListenToAudioButton({
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <Volume2 className="w-5 h-5" />
-                Audio Guide
+                {t('Audio Guide')}
               </DialogTitle>
             </DialogHeader>
             <AudioPlayer

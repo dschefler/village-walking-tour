@@ -11,6 +11,8 @@ interface VoiceOption {
 }
 
 interface TTSGeneratorProps {
+  /** Narration language; 'es' uses the tenant's Spanish voice */
+  language?: 'en' | 'es';
   text: string;
   onGenerated: (audioUrl: string) => void;
   orgId?: string;
@@ -19,7 +21,7 @@ interface TTSGeneratorProps {
   className?: string;
 }
 
-export function TTSGenerator({ text, onGenerated, orgId, defaultVoiceId, lockedVoiceId, className = '' }: TTSGeneratorProps) {
+export function TTSGenerator({ text, onGenerated, orgId, defaultVoiceId, lockedVoiceId, language = 'en', className = '' }: TTSGeneratorProps) {
   const [voices, setVoices] = useState<VoiceOption[]>([]);
   const [selectedVoiceId, setSelectedVoiceId] = useState<string>(lockedVoiceId || defaultVoiceId || '');
   const [generating, setGenerating] = useState(false);
@@ -96,7 +98,7 @@ export function TTSGenerator({ text, onGenerated, orgId, defaultVoiceId, lockedV
       const res = await fetch('/api/tts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text, voice_id: selectedVoiceId, org_id: orgId }),
+        body: JSON.stringify({ text, voice_id: selectedVoiceId, org_id: orgId, language }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Generation failed');

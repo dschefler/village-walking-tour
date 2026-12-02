@@ -23,6 +23,8 @@ import { Button } from '@/components/ui/button';
 import { NavigationHeader } from '@/components/layout/NavigationHeader';
 import { Footer } from '@/components/layout/Footer';
 import { createClient } from '@/lib/supabase/server';
+import { getT } from '@/lib/i18n/server';
+import { rich } from '@/lib/i18n/rich';
 
 async function getOrg(slug: string) {
   const supabase = createClient();
@@ -40,8 +42,9 @@ export default async function TenantHowToUsePage({
   params: { orgSlug: string };
 }) {
   const org = await getOrg(params.orgSlug);
+  const { t } = await getT(params.orgSlug);
   const curatedToursEnabled = org?.curated_tours_enabled ?? true;
-  const orgName = org?.app_name || org?.name || 'the walking tour';
+  const orgName = org?.app_name || org?.name || t('the walking tour');
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -49,10 +52,9 @@ export default async function TenantHowToUsePage({
 
       <header className="bg-gradient-to-br from-primary to-primary/80 text-primary-foreground py-12">
         <div className="container mx-auto px-4">
-          <h1 className="text-3xl md:text-4xl font-bold mb-4">How to Use</h1>
+          <h1 className="text-3xl md:text-4xl font-bold mb-4">{t('How to Use')}</h1>
           <p className="text-lg opacity-90 max-w-2xl">
-            Everything you need to get started — from installing the app and enabling GPS
-            to building your own route and collecting stamps at each stop.
+            {t('Everything you need to get started — from installing the app and enabling GPS to building your own route and collecting stamps at each stop.')}
           </p>
         </div>
       </header>
@@ -63,7 +65,7 @@ export default async function TenantHowToUsePage({
         <section>
           <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
             <span className="w-8 h-8 rounded-full bg-primary text-primary-foreground text-sm font-bold flex items-center justify-center">1</span>
-            Install the App on Your Phone
+            {t("Install the App on Your Phone")}
           </h2>
           <Card>
             <CardHeader>
@@ -71,38 +73,37 @@ export default async function TenantHowToUsePage({
                 <div className="p-2 bg-primary/10 rounded-lg">
                   <Smartphone className="w-5 h-5 text-primary" />
                 </div>
-                Add to Home Screen
-              </CardTitle>
+                  {t("Add to Home Screen")}
+                </CardTitle>
               <CardDescription>
-                No app store required. Open {orgName} in your phone&apos;s browser, then follow
-                the steps for your device to install it as a full-screen app.
+                {t("No app store required. Open {name} in your phone's browser, then follow the steps for your device to install it as a full-screen app.", { name: orgName })}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="rounded-lg bg-muted/50 p-4 space-y-1">
                 <p className="text-sm font-semibold">iPhone · Safari</p>
                 <ol className="list-decimal list-inside text-sm text-muted-foreground space-y-1">
-                  <li>Tap the <strong>Share</strong> button (the box with an upward arrow at the bottom of the screen)</li>
-                  <li>Scroll down and tap <strong>&ldquo;Add to Home Screen&rdquo;</strong></li>
-                  <li>Tap <strong>&ldquo;Add&rdquo;</strong> in the top-right corner</li>
+                  <li>{rich(t("Tap the **Share** button (the box with an upward arrow at the bottom of the screen)"))}</li>
+                  <li>{rich(t("Scroll down and tap **“Add to Home Screen”**"))}</li>
+                  <li>{rich(t("Tap **“Add”** in the top-right corner"))}</li>
                 </ol>
               </div>
               <div className="rounded-lg bg-muted/50 p-4 space-y-1">
                 <p className="text-sm font-semibold">iPhone · Chrome</p>
                 <ol className="list-decimal list-inside text-sm text-muted-foreground space-y-1">
-                  <li>Tap the <strong>Share</strong> button (box with arrow) at the bottom</li>
-                  <li>Tap <strong>&ldquo;Add to Home Screen&rdquo;</strong></li>
+                  <li>{rich(t("Tap the **Share** button (box with arrow) at the bottom"))}</li>
+                  <li>{rich(t("Tap **“Add to Home Screen”**"))}</li>
                 </ol>
               </div>
               <div className="rounded-lg bg-muted/50 p-4 space-y-1">
                 <p className="text-sm font-semibold">Android · Chrome</p>
                 <ol className="list-decimal list-inside text-sm text-muted-foreground space-y-1">
-                  <li>Tap the <strong>three-dot menu (⋮)</strong> in the top-right corner</li>
-                  <li>Tap <strong>&ldquo;Add to Home screen&rdquo;</strong> or <strong>&ldquo;Install app&rdquo;</strong></li>
+                  <li>{rich(t("Tap the **three-dot menu (⋮)** in the top-right corner"))}</li>
+                  <li>{rich(t("Tap **“Add to Home screen”** or **“Install app”**"))}</li>
                 </ol>
               </div>
               <p className="text-xs text-muted-foreground pt-1">
-                Once installed, the tour opens like a regular app — full screen, no browser bar.
+                {t('Once installed, the tour opens like a regular app — full screen, no browser bar.')}
               </p>
             </CardContent>
           </Card>
@@ -112,7 +113,7 @@ export default async function TenantHowToUsePage({
         <section>
           <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
             <span className="w-8 h-8 rounded-full bg-primary text-primary-foreground text-sm font-bold flex items-center justify-center">2</span>
-            Enable GPS &amp; Location Access
+            {t("Enable GPS & Location Access")}
           </h2>
           <Card>
             <CardHeader>
@@ -120,33 +121,31 @@ export default async function TenantHowToUsePage({
                 <div className="p-2 bg-primary/10 rounded-lg">
                   <Locate className="w-5 h-5 text-primary" />
                 </div>
-                Why Location Access Matters
-              </CardTitle>
+                  {t("Why Location Access Matters")}
+                </CardTitle>
               <CardDescription>
-                GPS powers the best features of the tour. When you allow location access,
-                the app can show how far you are from each site, auto-optimize your route
-                starting from your current position, and alert you when you arrive at a stop.
-              </CardDescription>
+                  {t("GPS powers the best features of the tour. When you allow location access, the app can show how far you are from each site, auto-optimize your route starting from your current position, and alert you when you arrive at a stop.")}
+                </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="rounded-lg bg-muted/50 p-4 space-y-1">
                 <p className="text-sm font-semibold">iPhone</p>
                 <ol className="list-decimal list-inside text-sm text-muted-foreground space-y-1">
-                  <li>When the app prompts you, tap <strong>&ldquo;Allow While Using App&rdquo;</strong></li>
-                  <li>If you dismissed it, go to <strong>Settings → Privacy &amp; Security → Location Services</strong></li>
-                  <li>Find your browser (Safari or Chrome) and set it to <strong>&ldquo;While Using&rdquo;</strong></li>
+                  <li>{rich(t("When the app prompts you, tap **“Allow While Using App”**"))}</li>
+                  <li>{rich(t("If you dismissed it, go to **Settings → Privacy & Security → Location Services**"))}</li>
+                  <li>{rich(t("Find your browser (Safari or Chrome) and set it to **“While Using”**"))}</li>
                 </ol>
               </div>
               <div className="rounded-lg bg-muted/50 p-4 space-y-1">
                 <p className="text-sm font-semibold">Android</p>
                 <ol className="list-decimal list-inside text-sm text-muted-foreground space-y-1">
-                  <li>When prompted, tap <strong>&ldquo;Allow&rdquo;</strong> or <strong>&ldquo;Allow only while using the app&rdquo;</strong></li>
-                  <li>If you dismissed it, go to <strong>Settings → Apps → Chrome → Permissions → Location</strong></li>
+                  <li>{rich(t("When prompted, tap **“Allow”** or **“Allow only while using the app”**"))}</li>
+                  <li>{rich(t("If you dismissed it, go to **Settings → Apps → Chrome → Permissions → Location**"))}</li>
                 </ol>
               </div>
               <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
                 <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
-                <p>If you deny location access, the app still works — you just won&apos;t see your distance to sites, arrival alerts, or GPS-optimized route ordering.</p>
+                <p>{t("If you deny location access, the app still works — you just won't see your distance to sites, arrival alerts, or GPS-optimized route ordering.")}</p>
               </div>
             </CardContent>
           </Card>
@@ -156,7 +155,7 @@ export default async function TenantHowToUsePage({
         <section>
           <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
             <span className="w-8 h-8 rounded-full bg-primary text-primary-foreground text-sm font-bold flex items-center justify-center">3</span>
-            Features Guide
+            {t("Features Guide")}
           </h2>
           <div className="space-y-4">
 
@@ -165,21 +164,20 @@ export default async function TenantHowToUsePage({
               <CardHeader>
                 <CardTitle className="flex items-center gap-3">
                   <div className="p-2 bg-primary/10 rounded-lg"><MapPin className="w-5 h-5 text-primary" /></div>
-                  Browse Historic Sites
+                  {t("Browse Historic Sites")}
                 </CardTitle>
                 <CardDescription>
-                  View all available locations on an interactive map and scrollable list.
-                  Each site shows a photo, address, description, and audio guide if available.
+                  {t("View all available locations on an interactive map and scrollable list. Each site shows a photo, address, description, and audio guide if available.")}
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <ol className="list-decimal list-inside space-y-2 text-sm text-muted-foreground">
-                  <li>Tap <strong>&ldquo;Historic Sites&rdquo;</strong> in the navigation menu</li>
-                  <li>Browse the list on the right or explore the map on the left</li>
-                  <li>Tap any map marker to see a popup with photo and quick actions</li>
-                  <li>Tap <strong>&ldquo;Details&rdquo;</strong> in the popup to visit the full location page</li>
-                  <li>Tap <strong>&ldquo;Add to Tour&rdquo;</strong> to include a site in your custom tour</li>
-                  <li>Tap the <strong>Audio</strong> button on any site card to listen to its narration</li>
+                  <li>{rich(t("Tap **“Historic Sites”** in the navigation menu"))}</li>
+                  <li>{t("Browse the list on the right or explore the map on the left")}</li>
+                  <li>{t("Tap any map marker to see a popup with photo and quick actions")}</li>
+                  <li>{rich(t("Tap **“Details”** in the popup to visit the full location page"))}</li>
+                  <li>{rich(t("Tap **“Add to Tour”** to include a site in your custom tour"))}</li>
+                  <li>{rich(t("Tap the **Audio** button on any site card to listen to its narration"))}</li>
                 </ol>
               </CardContent>
             </Card>
@@ -189,22 +187,21 @@ export default async function TenantHowToUsePage({
               <CardHeader>
                 <CardTitle className="flex items-center gap-3">
                   <div className="p-2 bg-primary/10 rounded-lg"><Route className="w-5 h-5 text-primary" /></div>
-                  Create Your Tour
+                  {t("Create Your Tour")}
                 </CardTitle>
                 <CardDescription>
-                  Build a personalized walking or driving route. Select as many or as few stops
-                  as you like — the app optimizes the order starting from your location.
+                  {t("Build a personalized walking or driving route. Select as many or as few stops as you like — the app optimizes the order starting from your location.")}
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <ol className="list-decimal list-inside space-y-2 text-sm text-muted-foreground">
-                  <li>Tap <strong>&ldquo;Create Your Tour&rdquo;</strong> in the navigation menu or homepage</li>
-                  <li>Check the sites you want to visit from the list, or tap markers on the map</li>
-                  <li>Tap <strong>&ldquo;Build Tour&rdquo;</strong> — the app will request your GPS location</li>
-                  <li>Allow location access so your route starts from the nearest site</li>
-                  <li>Review your optimized stop order, total distance, and estimated time</li>
-                  <li>Use the <strong>Walk / Drive</strong> toggle to switch travel mode</li>
-                  <li>Tap <strong>&ldquo;Open Walking Directions&rdquo;</strong> or <strong>&ldquo;Open Driving Directions&rdquo;</strong> to launch your maps app</li>
+                  <li>{rich(t("Tap **“Create Your Tour”** in the navigation menu or homepage"))}</li>
+                  <li>{t("Check the sites you want to visit from the list, or tap markers on the map")}</li>
+                  <li>{rich(t("Tap **“Build Tour”** — the app will request your GPS location"))}</li>
+                  <li>{t("Allow location access so your route starts from the nearest site")}</li>
+                  <li>{t("Review your optimized stop order, total distance, and estimated time")}</li>
+                  <li>{rich(t("Use the **Walk / Drive** toggle to switch travel mode"))}</li>
+                  <li>{rich(t("Tap **“Open Walking Directions”** or **“Open Driving Directions”** to launch your maps app"))}</li>
                 </ol>
               </CardContent>
             </Card>
@@ -214,21 +211,20 @@ export default async function TenantHowToUsePage({
               <CardHeader>
                 <CardTitle className="flex items-center gap-3">
                   <div className="p-2 bg-primary/10 rounded-lg"><Footprints className="w-5 h-5 text-primary" /></div>
-                  Walking &amp; Driving Mode
+                  {t("Walking & Driving Mode")}
                 </CardTitle>
                 <CardDescription>
-                  Switch between walking and driving at any time. The app adjusts
-                  estimated time, step count, and navigation directions accordingly.
+                  {t("Switch between walking and driving at any time. The app adjusts estimated time, step count, and navigation directions accordingly.")}
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <ol className="list-decimal list-inside space-y-2 text-sm text-muted-foreground">
-                  <li>After building your tour, find the <strong>Walk / Drive</strong> toggle in the route summary</li>
-                  <li><strong>Walk mode</strong> shows estimated walk time and step count</li>
-                  <li><strong>Drive mode</strong> shows estimated drive time (with road factor applied)</li>
-                  <li>The map route updates automatically when you switch modes</li>
-                  <li>Directions open in Apple Maps (iOS) or Google Maps (Android/desktop)</li>
-                  <li>Individual site pages also have a <strong>&ldquo;Get Directions&rdquo;</strong> button that respects your current mode</li>
+                  <li>{rich(t("After building your tour, find the **Walk / Drive** toggle in the route summary"))}</li>
+                  <li>{rich(t("**Walk mode** shows estimated walk time and step count"))}</li>
+                  <li>{rich(t("**Drive mode** shows estimated drive time (with road factor applied)"))}</li>
+                  <li>{t("The map route updates automatically when you switch modes")}</li>
+                  <li>{t("Directions open in Apple Maps (iOS) or Google Maps (Android/desktop)")}</li>
+                  <li>{rich(t("Individual site pages also have a **“Get Directions”** button that respects your current mode"))}</li>
                 </ol>
               </CardContent>
             </Card>
@@ -239,20 +235,19 @@ export default async function TenantHowToUsePage({
                 <CardHeader>
                   <CardTitle className="flex items-center gap-3">
                     <div className="p-2 bg-primary/10 rounded-lg"><Bookmark className="w-5 h-5 text-primary" /></div>
-                    Curated Theme Tours
-                  </CardTitle>
+                  {t("Curated Theme Tours")}
+                </CardTitle>
                   <CardDescription>
-                    Pre-built tours grouped by topic, era, or time available.
-                    Sites are pre-selected — customize them before you go.
-                  </CardDescription>
+                  {t("Pre-built tours grouped by topic, era, or time available. Sites are pre-selected — customize them before you go.")}
+                </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <ol className="list-decimal list-inside space-y-2 text-sm text-muted-foreground">
-                    <li>Tap <strong>&ldquo;Curated Tours&rdquo;</strong> in the navigation menu</li>
-                    <li>Read about each theme and see the sites it includes</li>
-                    <li>Tap <strong>&ldquo;Start This Tour&rdquo;</strong> to load with sites pre-selected</li>
-                    <li>Uncheck any sites you want to skip, or add more from the list</li>
-                    <li>Tap <strong>&ldquo;Create Tour&rdquo;</strong> to build your optimized walking route</li>
+                    <li>{rich(t("Tap **“Curated Tours”** in the navigation menu"))}</li>
+                    <li>{t("Read about each theme and see the sites it includes")}</li>
+                    <li>{rich(t("Tap **“Start This Tour”** to load with sites pre-selected"))}</li>
+                    <li>{t("Uncheck any sites you want to skip, or add more from the list")}</li>
+                    <li>{rich(t("Tap **“Create Tour”** to build your optimized walking route"))}</li>
                   </ol>
                 </CardContent>
               </Card>
@@ -263,20 +258,19 @@ export default async function TenantHowToUsePage({
               <CardHeader>
                 <CardTitle className="flex items-center gap-3">
                   <div className="p-2 bg-primary/10 rounded-lg"><Map className="w-5 h-5 text-primary" /></div>
-                  Using the Map
+                  {t("Using the Map")}
                 </CardTitle>
                 <CardDescription>
-                  The interactive map shows all sites as markers. Tap any marker
-                  for a quick summary — then add it to your tour or view full details.
+                  {t("The interactive map shows all sites as markers. Tap any marker for a quick summary — then add it to your tour or view full details.")}
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <ol className="list-decimal list-inside space-y-2 text-sm text-muted-foreground">
-                  <li>Allow location access to see your position on the map</li>
-                  <li>Tap any marker to open a summary card with photo, address, and description</li>
-                  <li>Sites already added to your tour show a <strong>checkmark</strong> on their marker</li>
-                  <li>Hover or tap a list item to highlight its marker on the map</li>
-                  <li>Tap <strong>&ldquo;Details&rdquo;</strong> in the popup card to visit the full location page</li>
+                  <li>{t("Allow location access to see your position on the map")}</li>
+                  <li>{t("Tap any marker to open a summary card with photo, address, and description")}</li>
+                  <li>{rich(t("Sites already added to your tour show a **checkmark** on their marker"))}</li>
+                  <li>{t("Hover or tap a list item to highlight its marker on the map")}</li>
+                  <li>{rich(t("Tap **“Details”** in the popup card to visit the full location page"))}</li>
                 </ol>
               </CardContent>
             </Card>
@@ -286,21 +280,20 @@ export default async function TenantHowToUsePage({
               <CardHeader>
                 <CardTitle className="flex items-center gap-3">
                   <div className="p-2 bg-primary/10 rounded-lg"><Volume2 className="w-5 h-5 text-primary" /></div>
-                  Audio Narration
+                  {t("Audio Narration")}
                 </CardTitle>
                 <CardDescription>
-                  Many locations include a recorded audio guide. Listen while you stand
-                  at the site to hear the full history and stories behind each place.
+                  {t("Many locations include a recorded audio guide. Listen while you stand at the site to hear the full history and stories behind each place.")}
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <ol className="list-decimal list-inside space-y-2 text-sm text-muted-foreground">
-                  <li>Open any location page — look for the <strong>Audio Guide</strong> section</li>
-                  <li>Tap the <strong>play</strong> button to start listening</li>
-                  <li>Use the <strong>skip forward / backward</strong> buttons to jump 15 seconds</li>
-                  <li>Audio continues playing as you scroll the page or switch to another tab</li>
-                  <li>On the Historic Sites list, tap the <strong>Audio</strong> button on any card to play a quick preview</li>
-                  <li>Your phone volume controls the playback — turn it up before you arrive</li>
+                  <li>{rich(t("Open any location page — look for the **Audio Guide** section"))}</li>
+                  <li>{rich(t("Tap the **play** button to start listening"))}</li>
+                  <li>{rich(t("Use the **skip forward / backward** buttons to jump 15 seconds"))}</li>
+                  <li>{t("Audio continues playing as you scroll the page or switch to another tab")}</li>
+                  <li>{rich(t("On the Historic Sites list, tap the **Audio** button on any card to play a quick preview"))}</li>
+                  <li>{t("Your phone volume controls the playback — turn it up before you arrive")}</li>
                 </ol>
               </CardContent>
             </Card>
@@ -310,26 +303,25 @@ export default async function TenantHowToUsePage({
               <CardHeader>
                 <CardTitle className="flex items-center gap-3">
                   <div className="p-2 bg-primary/10 rounded-lg"><Bell className="w-5 h-5 text-primary" /></div>
-                  Arrival Alerts (GPS Notifications)
+                  {t("Arrival Alerts (GPS Notifications)")}
                 </CardTitle>
                 <CardDescription>
-                  When you build a tour and keep the app open, you&apos;ll receive an automatic
-                  alert as you physically approach each stop — no need to check the app constantly.
+                  {t("When you build a tour and keep the app open, you'll receive an automatic alert as you physically approach each stop — no need to check the app constantly.")}
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <ol className="list-decimal list-inside space-y-2 text-sm text-muted-foreground">
-                  <li>Build a tour and tap <strong>&ldquo;Build Tour&rdquo;</strong></li>
-                  <li>Allow location access when prompted — this is required for arrival alerts</li>
-                  <li>Keep the app open on your screen as you walk</li>
-                  <li>A card slides up automatically when you get within range of a stop</li>
-                  <li>The alert shows the site name, photo, and an audio play button if available</li>
-                  <li>Tap <strong>&ldquo;Next Stop&rdquo;</strong> to dismiss and continue your route</li>
-                  <li>Toggle alerts on or off with the <strong>bell icon</strong> in the route summary</li>
+                  <li>{rich(t("Build a tour and tap **“Build Tour”**"))}</li>
+                  <li>{t("Allow location access when prompted — this is required for arrival alerts")}</li>
+                  <li>{t("Keep the app open on your screen as you walk")}</li>
+                  <li>{t("A card slides up automatically when you get within range of a stop")}</li>
+                  <li>{t("The alert shows the site name, photo, and an audio play button if available")}</li>
+                  <li>{rich(t("Tap **“Next Stop”** to dismiss and continue your route"))}</li>
+                  <li>{rich(t("Toggle alerts on or off with the **bell icon** in the route summary"))}</li>
                 </ol>
                 <div className="mt-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
                   <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
-                  <p>Keep your screen on and the app in the foreground for alerts to fire reliably. Background GPS varies by device and browser.</p>
+                  <p>{t("Keep your screen on and the app in the foreground for alerts to fire reliably. Background GPS varies by device and browser.")}</p>
                 </div>
               </CardContent>
             </Card>
@@ -339,20 +331,19 @@ export default async function TenantHowToUsePage({
               <CardHeader>
                 <CardTitle className="flex items-center gap-3">
                   <div className="p-2 bg-primary/10 rounded-lg"><Stamp className="w-5 h-5 text-primary" /></div>
-                  Stamp Card
+                  {t("Stamp Card")}
                 </CardTitle>
                 <CardDescription>
-                  Earn a digital stamp each time you visit a location during your tour.
-                  Collect all the stamps to complete the tour.
+                  {t("Earn a digital stamp each time you visit a location during your tour. Collect all the stamps to complete the tour.")}
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <ol className="list-decimal list-inside space-y-2 text-sm text-muted-foreground">
-                  <li>Stamps are earned automatically when an arrival alert fires at a stop</li>
-                  <li>A stamp animation plays on screen — look for it when you arrive</li>
-                  <li>View your collected stamps in the tour progress section</li>
-                  <li>When all stops are visited, a <strong>Tour Complete</strong> screen appears</li>
-                  <li>Stamps are saved to your device — they persist if you close and reopen the app</li>
+                  <li>{t("Stamps are earned automatically when an arrival alert fires at a stop")}</li>
+                  <li>{t("A stamp animation plays on screen — look for it when you arrive")}</li>
+                  <li>{t("View your collected stamps in the tour progress section")}</li>
+                  <li>{rich(t("When all stops are visited, a **Tour Complete** screen appears"))}</li>
+                  <li>{t("Stamps are saved to your device — they persist if you close and reopen the app")}</li>
                 </ol>
               </CardContent>
             </Card>
@@ -362,18 +353,17 @@ export default async function TenantHowToUsePage({
               <CardHeader>
                 <CardTitle className="flex items-center gap-3">
                   <div className="p-2 bg-primary/10 rounded-lg"><Lightbulb className="w-5 h-5 text-primary" /></div>
-                  &ldquo;Did You Know?&rdquo; Fun Facts
+                  {t("“Did You Know?” Fun Facts")}
                 </CardTitle>
                 <CardDescription>
-                  Short pop-up facts appear as you explore each location page.
-                  They highlight surprising details and hidden history.
+                  {t("Short pop-up facts appear as you explore each location page. They highlight surprising details and hidden history.")}
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <ol className="list-decimal list-inside space-y-2 text-sm text-muted-foreground">
-                  <li>Fun facts pop up automatically as you scroll through a location&apos;s page</li>
-                  <li>Tap the card to dismiss it and continue reading</li>
-                  <li>Each location can have multiple facts — they rotate as you visit</li>
+                  <li>{t("Fun facts pop up automatically as you scroll through a location's page")}</li>
+                  <li>{t("Tap the card to dismiss it and continue reading")}</li>
+                  <li>{t("Each location can have multiple facts — they rotate as you visit")}</li>
                 </ol>
               </CardContent>
             </Card>
@@ -383,19 +373,18 @@ export default async function TenantHowToUsePage({
               <CardHeader>
                 <CardTitle className="flex items-center gap-3">
                   <div className="p-2 bg-primary/10 rounded-lg"><WifiOff className="w-5 h-5 text-primary" /></div>
-                  Offline Access
+                  {t("Offline Access")}
                 </CardTitle>
                 <CardDescription>
-                  Pages are cached as you browse them. Once loaded, they&apos;re available
-                  even without a data connection — useful in areas with poor signal.
+                  {t("Pages are cached as you browse them. Once loaded, they're available even without a data connection — useful in areas with poor signal.")}
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <ol className="list-decimal list-inside space-y-2 text-sm text-muted-foreground">
-                  <li>Browse all your planned stops at home while on Wi-Fi</li>
-                  <li>Pages and images are saved automatically as you visit them</li>
-                  <li>Return to any previously visited page without internet</li>
-                  <li>For best results, open every location page before heading out</li>
+                  <li>{t("Browse all your planned stops at home while on Wi-Fi")}</li>
+                  <li>{t("Pages and images are saved automatically as you visit them")}</li>
+                  <li>{t("Return to any previously visited page without internet")}</li>
+                  <li>{t("For best results, open every location page before heading out")}</li>
                 </ol>
               </CardContent>
             </Card>
@@ -405,18 +394,18 @@ export default async function TenantHowToUsePage({
               <CardHeader>
                 <CardTitle className="flex items-center gap-3">
                   <div className="p-2 bg-primary/10 rounded-lg"><Share2 className="w-5 h-5 text-primary" /></div>
-                  Share the App
+                  {t("Share the App")}
                 </CardTitle>
                 <CardDescription>
-                  Share the tour with friends and family via QR code, a direct link, or your phone&apos;s native share sheet.
+                  {t("Share the tour with friends and family via QR code, a direct link, or your phone's native share sheet.")}
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <ol className="list-decimal list-inside space-y-2 text-sm text-muted-foreground">
-                  <li>Scroll to the bottom of any page and tap <strong>&ldquo;Share this App&rdquo;</strong> in the footer</li>
-                  <li>Scan the QR code with another phone&apos;s camera to open the tour instantly</li>
-                  <li>Tap <strong>&ldquo;Copy&rdquo;</strong> to copy the link and paste it into a text or email</li>
-                  <li>Tap <strong>&ldquo;Send via Text / Email / More&rdquo;</strong> to use your phone&apos;s built-in share options</li>
+                  <li>{rich(t("Scroll to the bottom of any page and tap **“Share this App”** in the footer"))}</li>
+                  <li>{t("Scan the QR code with another phone's camera to open the tour instantly")}</li>
+                  <li>{rich(t("Tap **“Copy”** to copy the link and paste it into a text or email"))}</li>
+                  <li>{rich(t("Tap **“Send via Text / Email / More”** to use your phone's built-in share options"))}</li>
                 </ol>
               </CardContent>
             </Card>
@@ -426,7 +415,7 @@ export default async function TenantHowToUsePage({
 
         {/* ── Tips ── */}
         <section>
-          <h2 className="text-2xl font-bold mb-6">Tips for the Best Experience</h2>
+          <h2 className="text-2xl font-bold mb-6">{t('Tips for the Best Experience')}</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             {[
               {
@@ -464,11 +453,11 @@ export default async function TenantHowToUsePage({
                 <CardHeader className="pb-2">
                   <CardTitle className="flex items-center gap-2 text-base">
                     <tip.icon className="w-4 h-4 text-primary" />
-                    {tip.title}
+                    {t(tip.title)}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-sm text-muted-foreground">{tip.body}</p>
+                  <p className="text-sm text-muted-foreground">{t(tip.body)}</p>
                 </CardContent>
               </Card>
             ))}
@@ -477,17 +466,17 @@ export default async function TenantHowToUsePage({
 
         {/* ── CTA ── */}
         <section className="text-center py-8 border-t">
-          <h2 className="text-xl font-semibold mb-2">Ready to Explore?</h2>
-          <p className="text-muted-foreground mb-6 text-sm">Start by browsing all available historic sites, or jump straight into building your route.</p>
+          <h2 className="text-xl font-semibold mb-2">{t('Ready to Explore?')}</h2>
+          <p className="text-muted-foreground mb-6 text-sm">{t('Start by browsing all available historic sites, or jump straight into building your route.')}</p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button asChild size="lg">
               <Link href={`/t/${params.orgSlug}/historic-sites`}>
-                Browse Historic Sites
+                {t('Browse Historic Sites')}
                 <ChevronRight className="w-5 h-5 ml-1" />
               </Link>
             </Button>
             <Button asChild variant="outline" size="lg">
-              <Link href={`/t/${params.orgSlug}/create-your-tour`}>Create Your Tour</Link>
+              <Link href={`/t/${params.orgSlug}/create-your-tour`}>{t('Create Your Tour')}</Link>
             </Button>
           </div>
         </section>

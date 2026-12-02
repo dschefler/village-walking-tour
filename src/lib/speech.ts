@@ -2,6 +2,14 @@
 
 let _voices: SpeechSynthesisVoice[] = [];
 let _muted = true; // Voice off by default — user opts in via the Voice toggle
+let _lang: 'en' | 'es' = 'en'; // set by the tour's language switch
+
+/** Speak announcements in the visitor's chosen language */
+export function setSpeechLanguage(lang: 'en' | 'es') {
+  _lang = lang;
+}
+
+const speechLang = () => (_lang === 'es' ? 'es-US' : 'en-US');
 
 function loadVoices() {
   if (!('speechSynthesis' in window)) return;
@@ -15,6 +23,14 @@ function loadVoices() {
 
 function pickVoice(): SpeechSynthesisVoice | null {
   if (_voices.length === 0) loadVoices();
+  if (_lang === 'es') {
+    return (
+      _voices.find(v => v.lang === 'es-US') ||
+      _voices.find(v => v.lang === 'es-MX') ||
+      _voices.find(v => v.lang.startsWith('es')) ||
+      null
+    );
+  }
   // Prefer a natural-sounding English US voice
   return (
     _voices.find(v => v.lang === 'en-US' && /samantha|karen|siri/i.test(v.name)) ||
@@ -31,7 +47,7 @@ export function speakSequence(texts: string[], pauseMs = 600) {
   const speakNext = (index: number) => {
     if (index >= texts.length || _muted) return;
     const u = new SpeechSynthesisUtterance(texts[index]);
-    u.lang = 'en-US';
+    u.lang = speechLang();
     u.rate = 0.92;
     u.pitch = 1;
     u.volume = 1;
@@ -48,7 +64,7 @@ export function speak(text: string, rate = 0.92) {
   if (!('speechSynthesis' in window)) return;
   window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'en-US';
+  u.lang = speechLang();
   u.rate = rate;
   u.pitch = 1;
   u.volume = 1;
@@ -87,7 +103,7 @@ export function warmUpSpeech() {
   silent.onend = () => {
     if (_muted) return;
     const u = new SpeechSynthesisUtterance('Tour started. Walk toward your first stop.');
-    u.lang = 'en-US';
+    u.lang = speechLang();
     u.rate = 0.92;
     u.pitch = 1;
     u.volume = 1;

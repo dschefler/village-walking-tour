@@ -6,6 +6,7 @@ import { useNotificationStore } from '@/stores/notification-store';
 import { useTourStore } from '@/stores/tour-store';
 import { calculateDistance, getStorageMediaUrl } from '@/lib/utils';
 import { speakSequence } from '@/lib/speech';
+import { useLocale } from '@/lib/i18n/client';
 import type { Site, ProximityAlert } from '@/types';
 
 interface UseProximityNotificationsOptions {
@@ -41,6 +42,7 @@ export function useProximityNotifications({
     addAlert,
   } = useNotificationStore();
   const { markSiteVisited } = useTourStore();
+  const { t } = useLocale();
 
   const lastCheckRef = useRef<number>(0);
   const sitesRef = useRef(sites);
@@ -87,11 +89,11 @@ export function useProximityNotifications({
 
         // Verbal arrival announcement sequence
         const isLastStop = !!(finalSiteId && site.id === finalSiteId);
-        const speechParts: string[] = [`You've arrived at ${site.name}.`];
-        if (alert.audioUrl) speechParts.push('Tap to hear the audio guide.');
-        if (alert.transcript) speechParts.push('Tap to read details and fun facts.');
-        if (isLastStop) speechParts.push("You've completed your tour. Well done!");
-        else speechParts.push("Tap Next Stop when you're ready to continue.");
+        const speechParts: string[] = [t("You've arrived at {name}.", { name: site.name })];
+        if (alert.audioUrl) speechParts.push(t('Tap to hear the audio guide.'));
+        if (alert.transcript) speechParts.push(t('Tap to read details and fun facts.'));
+        if (isLastStop) speechParts.push(t("You've completed your tour. Well done!"));
+        else speechParts.push(t("Tap Next Stop when you're ready to continue."));
         speakSequence(speechParts);
 
         // Auto-stamp the site as visited for the tour

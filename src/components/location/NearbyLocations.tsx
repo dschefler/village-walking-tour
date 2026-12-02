@@ -9,6 +9,8 @@ import { useGeolocation } from '@/hooks/use-geolocation';
 import { calculateDistance, formatDistance, getStorageMediaUrl } from '@/lib/utils';
 import type { Site, Media } from '@/types';
 import { useTenantOptional } from '@/lib/context/tenant-context';
+import { useLocale } from '@/lib/i18n/client';
+import { localizeRow, type Translations } from '@/lib/i18n';
 
 interface LocationWithMedia extends Site {
   media?: (Media & { is_primary: boolean; display_order: number })[];
@@ -32,7 +34,9 @@ export function NearbyLocations({
   limit = 4,
 }: NearbyLocationsProps) {
   const { userLocation } = useGeolocation();
-  const [locations, setLocations] = useState<LocationWithMedia[]>([]);
+  const [rawLocations, setLocations] = useState<LocationWithMedia[]>([]);
+  const { locale, t } = useLocale();
+  const locations = rawLocations.map((l) => localizeRow(l as LocationWithMedia & { translations?: Translations }, ['name'], locale));
   // On a tenant tour, only show that tour's sites and link to its own pages
   const orgSlug = useTenantOptional()?.organization.slug;
   const prefix = orgSlug ? `/t/${orgSlug}` : '';
@@ -92,7 +96,7 @@ export function NearbyLocations({
 
   return (
     <div className="space-y-4">
-      <h2 className="text-xl font-semibold">Nearby Locations</h2>
+      <h2 className="text-xl font-semibold">{t('Nearby Locations')}</h2>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {locations.map((location) => {
           const primaryImage = location.media?.find((m) => m.is_primary) || location.media?.[0];
@@ -134,7 +138,7 @@ export function NearbyLocations({
                   <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1">
                       <Navigation className="w-3 h-3" />
-                      {formatDistance(distanceFromCurrent)} from here
+                      {t('{distance} from here', { distance: formatDistance(distanceFromCurrent) })}
                     </span>
                     {distanceFromUser !== null && (
                       <span className="flex items-center gap-1">

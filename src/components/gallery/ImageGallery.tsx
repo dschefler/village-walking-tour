@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { cn, getStorageMediaUrl } from '@/lib/utils';
 import type { Media } from '@/types';
+import { useLocale } from '@/lib/i18n/client';
 
 interface ImageGalleryProps {
   images: (Media & { is_primary?: boolean })[];
@@ -13,6 +14,7 @@ interface ImageGalleryProps {
 
 export function ImageGallery({ images, className }: ImageGalleryProps) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const { t } = useLocale();
 
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
@@ -85,7 +87,7 @@ export function ImageGallery({ images, className }: ImageGalleryProps) {
           <button
             onClick={() => setSelectedIndex(null)}
             className="absolute top-4 right-4 z-10 p-2 text-white hover:text-gray-300 transition-colors bg-black/40 rounded-full"
-            aria-label="Close"
+            aria-label={t('Close')}
           >
             <X className="w-6 h-6" />
           </button>
@@ -118,7 +120,7 @@ export function ImageGallery({ images, className }: ImageGalleryProps) {
               )}
               {selectedImage.photo_credit && (
                 <p className="text-white/70 text-xs">
-                  Photo: {selectedImage.photo_credit}
+                  {t('Photo: {credit}', { credit: selectedImage.photo_credit })}
                 </p>
               )}
             </div>
@@ -130,14 +132,14 @@ export function ImageGallery({ images, className }: ImageGalleryProps) {
               <button
                 onClick={(e) => { e.stopPropagation(); goToPrevious(); }}
                 className="absolute left-4 top-1/2 -translate-y-1/2 z-20 p-3 bg-black/50 hover:bg-black/70 text-white rounded-full transition-colors"
-                aria-label="Previous image"
+                aria-label={t('Previous image')}
               >
                 <ChevronLeft className="w-6 h-6" />
               </button>
               <button
                 onClick={(e) => { e.stopPropagation(); goToNext(); }}
                 className="absolute right-4 top-1/2 -translate-y-1/2 z-20 p-3 bg-black/50 hover:bg-black/70 text-white rounded-full transition-colors"
-                aria-label="Next image"
+                aria-label={t('Next image')}
               >
                 <ChevronRight className="w-6 h-6" />
               </button>

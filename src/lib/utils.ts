@@ -112,9 +112,14 @@ export function calculateSteps(distanceMeters: number): number {
   return Math.round(feet / 2.5);
 }
 
-export function formatSteps(steps: number): string {
-  if (steps < 1000) return `${steps} steps`;
-  return `${(steps / 1000).toFixed(1)}k steps`;
+/** Text formatter signature shared with i18n's t(); defaults to English */
+type Fmt = (text: string, vars?: Record<string, string | number>) => string;
+const english: Fmt = (text, vars) =>
+  vars ? Object.entries(vars).reduce((s, [k, v]) => s.split(`{${k}}`).join(String(v)), text) : text;
+
+export function formatSteps(steps: number, t: Fmt = english): string {
+  if (steps < 1000) return t('{n} steps', { n: steps });
+  return t('{n}k steps', { n: (steps / 1000).toFixed(1) });
 }
 
 /**
@@ -125,31 +130,31 @@ export function calculateDrivingTime(distanceMeters: number): number {
   return Math.ceil((distanceMeters * 1.3) / 670);
 }
 
-export function formatDrivingTime(minutes: number): string {
-  if (minutes < 1) return 'Less than 1 min drive';
-  if (minutes < 60) return `${minutes} min drive`;
+export function formatDrivingTime(minutes: number, t: Fmt = english): string {
+  if (minutes < 1) return t('Less than 1 min drive');
+  if (minutes < 60) return t('{n} min drive', { n: minutes });
   const hours = Math.floor(minutes / 60);
   const mins = minutes % 60;
-  if (mins === 0) return `${hours}h drive`;
-  return `${hours}h ${mins}m drive`;
+  if (mins === 0) return t('{h}h drive', { h: hours });
+  return t('{h}h {m}m drive', { h: hours, m: mins });
 }
 
 /**
  * Format walking time for display
  */
-export function formatWalkingTime(minutes: number): string {
+export function formatWalkingTime(minutes: number, t: Fmt = english): string {
   if (minutes < 1) {
-    return 'Less than 1 min';
+    return t('Less than 1 min');
   }
   if (minutes < 60) {
-    return `${minutes} min walk`;
+    return t('{n} min walk', { n: minutes });
   }
   const hours = Math.floor(minutes / 60);
   const mins = minutes % 60;
   if (mins === 0) {
-    return `${hours}h walk`;
+    return t('{h}h walk', { h: hours });
   }
-  return `${hours}h ${mins}m walk`;
+  return t('{h}h {m}m walk', { h: hours, m: mins });
 }
 
 /** Distance within which a visitor counts as having arrived at a stop */
@@ -173,10 +178,14 @@ export function arrivalRadius(site: AreaSite): number {
  * Compact lists pass short = true to show the address as typed rather than the
  * longer geocoded one.
  */
-export function siteAddressLabel(site: AreaSite, short = false): string | null {
+export function siteAddressLabel(
+  site: AreaSite,
+  short = false,
+  t: Fmt = english
+): string | null {
   if (site.is_area) {
     const start = site.start_point?.trim() || site.address_formatted || site.address;
-    return start ? `Start here: ${start}` : null;
+    return start ? t('Start here: {place}', { place: start }) : null;
   }
   return (short ? site.address : site.address_formatted || site.address) || null;
 }

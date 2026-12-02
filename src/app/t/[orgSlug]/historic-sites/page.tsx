@@ -17,6 +17,8 @@ import { getStorageMediaUrl, siteAddressLabel } from '@/lib/utils';
 import { AreaBadge } from '@/components/location/AreaBadge';
 import { CategoryBadges } from '@/components/location/CategoryBadge';
 import { SITE_CATEGORIES, normalizeCategory, siteCategoryKeys, type SiteCategory } from '@/lib/site-categories';
+import { useLocale } from '@/lib/i18n/client';
+import { localizeRow, SITE_TEXT_FIELDS, type Translations } from '@/lib/i18n';
 
 // Case- and accent-insensitive, so "banos" finds "Baños"
 const foldText = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -33,6 +35,7 @@ interface SiteItem {
   start_point?: string | null;
   category?: string | null;
   categories?: string[] | null;
+  translations?: Translations;
   latitude: number;
   longitude: number;
   audio_url: string | null;
@@ -49,7 +52,9 @@ export default function TenantHistoricSitesPage() {
   const orgSlug = params.orgSlug as string;
   const router = useRouter();
 
-  const [sites, setSites] = useState<SiteItem[]>([]);
+  const [rawSites, setSites] = useState<SiteItem[]>([]);
+  const { locale, t } = useLocale();
+  const sites = useMemo(() => rawSites.map((s) => localizeRow(s, [...SITE_TEXT_FIELDS], locale)), [rawSites, locale]);
   const [loading, setLoading] = useState(true);
   const [hoveredSiteId, setHoveredSiteId] = useState<string | null>(null);
   const [popupSite, setPopupSite] = useState<SiteItem | null>(null);
@@ -72,7 +77,7 @@ export default function TenantHistoricSitesPage() {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const focusSearch = searchParams.get('search') === '1';
   const tenant = useTenantOptional();
-  const orgName = tenant?.organization.app_name || tenant?.organization.name || 'this area';
+  const orgName = tenant?.organization.app_name || tenant?.organization.name || t('this area');
 
   useEffect(() => {
     async function fetchSites() {
@@ -149,9 +154,15 @@ export default function TenantHistoricSitesPage() {
 
       <header className="bg-gradient-to-br from-primary to-primary/80 text-primary-foreground py-8">
         <div className="container mx-auto px-4">
-          <h1 className="text-3xl md:text-4xl font-bold mb-2">{pageTitle}</h1>
+          <h1 className="text-3xl md:text-4xl font-bold mb-2">{t(pageTitle)}</h1>
           <p className="opacity-90">
-            Explore {visibleSites.length}{byCategory ? '' : ' historic'} location{visibleSites.length !== 1 ? 's' : ''} in {orgName}
+            {byCategory
+              ? visibleSites.length === 1
+                ? t('Explore 1 location in {place}', { place: orgName })
+                : t('Explore {n} locations in {place}', { n: visibleSites.length, place: orgName })
+              : visibleSites.length === 1
+                ? t('Explore 1 historic location in {place}', { place: orgName })
+                : t('Explore {n} historic locations in {place}', { n: visibleSites.length, place: orgName })}
           </p>
         </div>
       </header>
@@ -159,14 +170,14 @@ export default function TenantHistoricSitesPage() {
       <main className="flex-1 container mx-auto px-4 py-8">
         {pendingIds.length > 0 && (
           <div className="mb-4 flex items-center gap-3 bg-primary/10 border border-primary/30 rounded-xl px-4 py-3">
-            <span className="text-sm font-medium text-primary">{pendingIds.length} site{pendingIds.length !== 1 ? 's' : ''} selected for your tour</span>
-            <button onClick={clear} className="text-xs text-gray-500 hover:text-gray-700 underline">Clear</button>
+            <span className="text-sm font-medium text-primary">{pendingIds.length === 1 ? t('1 site selected for your tour') : t('{n} sites selected for your tour', { n: pendingIds.length })}</span>
+            <button onClick={clear} className="text-xs text-gray-500 hover:text-gray-700 underline">{t('Clear')}</button>
             <button
               onClick={() => { warmUpSpeech(); router.push(`/t/${orgSlug}/create-your-tour`); }}
               className="ml-auto flex items-center gap-1.5 bg-primary text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-primary/80 transition-colors"
             >
               <Route className="w-4 h-4" />
-              Build Tour
+              {t('Build Tour')}
             </button>
           </div>
         )}
@@ -180,15 +191,15 @@ export default function TenantHistoricSitesPage() {
             enterKeyHint="search"
             value={query}
             onChange={(e) => { setQuery(e.target.value); setPopupSite(null); }}
-            placeholder="Search locations, artists, streets…"
-            aria-label="Search locations"
+            placeholder={t('Search locations, artists, streets…')}
+            aria-label={t('Search locations')}
             className="w-full rounded-full border border-gray-300 bg-white pl-9 pr-9 py-2.5 text-sm text-gray-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary"
           />
           {query && (
             <button
               type="button"
               onClick={() => { setQuery(''); searchInputRef.current?.focus(); }}
-              aria-label="Clear search"
+              aria-label={t('Clear search')}
               className="absolute right-3 top-1/2 -translate-y-1/2 p-0.5 text-gray-400 hover:text-gray-600"
             >
               <X className="w-4 h-4" />
@@ -257,7 +268,7 @@ export default function TenantHistoricSitesPage() {
                         <CategoryBadges site={popupSite} />
                         {popupSite.is_area && <AreaBadge />}
                       </div>
-                      {siteAddressLabel(popupSite, true) && <p className="text-xs text-gray-500 mt-0.5">{siteAddressLabel(popupSite, true)}</p>}
+                      {siteAddressLabel(popupSite, true, t) && <p className="text-xs text-gray-500 mt-0.5">{siteAddressLabel(popupSite, true, t)}</p>}
                       {popupSite.description && <p className="text-xs text-gray-600 mt-1 line-clamp-2">{popupSite.description}</p>}
                     </div>
                     <button onClick={() => { setPopupSite(null); setHoveredSiteId(null); }} className="flex-shrink-0 p-1 text-gray-400 hover:text-gray-600">
@@ -273,13 +284,13 @@ export default function TenantHistoricSitesPage() {
                           : 'border-2 border-primary text-primary hover:bg-primary/10'
                       }`}
                     >
-                      {selectedIds.has(popupSite.id) ? <><Check className="w-4 h-4" /> Added to Tour</> : <><Plus className="w-4 h-4" /> Add to Tour</>}
+                      {selectedIds.has(popupSite.id) ? <><Check className="w-4 h-4" /> {t('Added to Tour')}</> : <><Plus className="w-4 h-4" /> {t('Add to Tour')}</>}
                     </button>
                     <Link
                       href={`/t/${orgSlug}/location/${popupSite.slug || popupSite.id}`}
                       className="flex items-center justify-center gap-1 px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
                     >
-                      Details
+                      {t('Details')}
                       <ChevronRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>
@@ -290,13 +301,13 @@ export default function TenantHistoricSitesPage() {
 
           {/* Sites Listing */}
           <div className="space-y-4 min-w-0 w-full">
-            <h2 className="text-xl font-semibold text-gray-900">{byCategory ? pageTitle : 'All Historic Sites'}</h2>
+            <h2 className="text-xl font-semibold text-gray-900">{t(byCategory ? pageTitle : 'All Historic Sites')}</h2>
             <div className="space-y-3">
               {visibleSites.length === 0 && searchTerms.length > 0 && (
                 <div className="bg-white rounded-lg border border-dashed border-gray-300 p-6 text-center text-sm text-gray-600">
-                  No locations match “{query.trim()}”.{' '}
+                  {t('No locations match “{q}”.', { q: query.trim() })}{' '}
                   <button onClick={() => setQuery('')} className="text-primary font-medium underline">
-                    Clear search
+                    {t('Clear search')}
                   </button>
                 </div>
               )}
@@ -331,10 +342,10 @@ export default function TenantHistoricSitesPage() {
                             <CategoryBadges site={site} />
                             {site.is_area && <AreaBadge />}
                           </div>
-                          {siteAddressLabel(site, true) && (
+                          {siteAddressLabel(site, true, t) && (
                             <p className="text-xs text-[#014487] flex items-center gap-1 mt-0.5">
                               <MapPin className="w-3 h-3 flex-shrink-0" />
-                              <span className="truncate">{siteAddressLabel(site, true)}</span>
+                              <span className="truncate">{siteAddressLabel(site, true, t)}</span>
                             </p>
                           )}
                           {site.description && (
@@ -351,7 +362,7 @@ export default function TenantHistoricSitesPage() {
                                   : 'border border-primary text-primary hover:bg-primary/10'
                               }`}
                             >
-                              {isSelected ? <><Check className="w-3 h-3" /> Added</> : <><Plus className="w-3 h-3" /> Add to Tour</>}
+                              {isSelected ? <><Check className="w-3 h-3" /> {t('Added')}</> : <><Plus className="w-3 h-3" /> {t('Add to Tour')}</>}
                             </button>
                             {site.audio_url && (
                               <button
@@ -359,7 +370,7 @@ export default function TenantHistoricSitesPage() {
                                 className="flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors"
                               >
                                 <Volume2 className="w-3 h-3" />
-                                Audio
+                                {t('Audio')}
                               </button>
                             )}
                           </div>
@@ -367,7 +378,7 @@ export default function TenantHistoricSitesPage() {
                             href={`/t/${orgSlug}/location/${site.slug || site.id}`}
                             className="flex items-center gap-0.5 text-xs font-semibold text-primary hover:underline"
                           >
-                            Read More <ChevronRight className="w-3 h-3" />
+                            {t('Read More')} <ChevronRight className="w-3 h-3" />
                           </Link>
                         </div>
                       </div>
@@ -388,7 +399,7 @@ export default function TenantHistoricSitesPage() {
             className="w-full flex items-center justify-center gap-2 bg-primary text-white text-sm font-bold py-3.5 rounded-xl shadow-xl hover:bg-primary/80 transition-colors"
           >
             <Route className="w-5 h-5" />
-            Build Tour with {pendingIds.length} Site{pendingIds.length !== 1 ? 's' : ''}
+            {pendingIds.length === 1 ? t('Build Tour with 1 Site') : t('Build Tour with {n} Sites', { n: pendingIds.length })}
           </button>
         </div>
       )}

@@ -12,6 +12,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import type { OrgCuratedTour } from '@/types';
+import { useLocale } from '@/lib/i18n/client';
+import { localized } from '@/lib/i18n';
 
 interface CuratedToursDropdownProps {
   transparent?: boolean;
@@ -20,6 +22,7 @@ interface CuratedToursDropdownProps {
 }
 
 export function CuratedToursDropdown({ transparent = false, orgSlug, tours }: CuratedToursDropdownProps) {
+  const { locale, t } = useLocale();
   if (tours.length === 0) return null;
 
   const prefix = orgSlug ? `/t/${orgSlug}` : '';
@@ -34,7 +37,7 @@ export function CuratedToursDropdown({ transparent = false, orgSlug, tours }: Cu
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className={`flex items-center gap-1 ${buttonClass} ${isActive ? 'rounded-b-none shadow-[inset_0_-2px_0_0_hsl(var(--secondary))]' : ''}`}>
           <Bookmark className={`w-4 h-4 ${orgSlug ? 'text-secondary' : ''}`} />
-          Curated Tours
+          {t('Curated Tours')}
           <ChevronDown className="w-4 h-4" />
         </Button>
       </DropdownMenuTrigger>
@@ -45,7 +48,7 @@ export function CuratedToursDropdown({ transparent = false, orgSlug, tours }: Cu
             className="flex items-center gap-2 cursor-pointer font-medium text-primary"
           >
             <LayoutList className="w-4 h-4" />
-            View All Curated Tours
+            {t('View All Curated Tours')}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
@@ -55,9 +58,9 @@ export function CuratedToursDropdown({ transparent = false, orgSlug, tours }: Cu
               href={`${prefix}/curated-tours/${tour.slug}`}
               className="flex flex-col items-start gap-0.5 cursor-pointer text-left w-full"
             >
-              <span className="font-medium text-left">{tour.name}</span>
+              <span className="font-medium text-left">{localized(tour, 'name', locale)}</span>
               <span className="text-xs text-muted-foreground text-left">
-                {tour.site_names.length} location{tour.site_names.length !== 1 ? 's' : ''}
+                {tour.site_names.length === 1 ? t('1 location') : t('{n} locations', { n: tour.site_names.length })}
               </span>
             </Link>
           </DropdownMenuItem>

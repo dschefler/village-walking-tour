@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Clock, MapPin, Footprints } from 'lucide-react';
 import { useGeolocation } from '@/hooks/use-geolocation';
+import { useLocale } from '@/lib/i18n/client';
 import { calculateDistance, calculateWalkingTime, formatWalkingTime, formatDistance } from '@/lib/utils';
 
 interface WalkingTimeEstimateProps {
@@ -18,6 +19,7 @@ export function WalkingTimeEstimate({
 }: WalkingTimeEstimateProps) {
   const { userLocation, isTracking, startTracking, error } = useGeolocation();
   const [hasRequestedLocation, setHasRequestedLocation] = useState(false);
+  const { t } = useLocale();
 
   // Request location on first render
   useEffect(() => {
@@ -31,7 +33,7 @@ export function WalkingTimeEstimate({
     return (
       <div className={`flex items-center gap-2 text-muted-foreground ${className}`}>
         <MapPin className="w-4 h-4" />
-        <span className="text-sm">Enable location for walking time</span>
+        <span className="text-sm">{t('Enable location for walking time')}</span>
       </div>
     );
   }
@@ -40,7 +42,7 @@ export function WalkingTimeEstimate({
     return (
       <div className={`flex items-center gap-2 text-muted-foreground ${className}`}>
         <Clock className="w-4 h-4 animate-pulse" />
-        <span className="text-sm">Calculating walking time...</span>
+        <span className="text-sm">{t('Calculating walking time...')}</span>
       </div>
     );
   }
@@ -62,7 +64,7 @@ export function WalkingTimeEstimate({
       </div>
       <div className="flex items-center gap-2">
         <Footprints className="w-4 h-4 text-primary" />
-        <span className="text-sm font-medium">{formatWalkingTime(walkingTime)}</span>
+        <span className="text-sm font-medium">{formatWalkingTime(walkingTime, t)}</span>
       </div>
     </div>
   );

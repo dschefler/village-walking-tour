@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { elevenLabsKeyFor, lockedVoiceFor } from '@/lib/elevenlabs';
+import { elevenLabsKeyFor, lockedVoiceFor, usesOwnElevenLabsAccount } from '@/lib/elevenlabs';
 
 const VOICE_OPTIONS = [
   { id: '21m00Tcm4TlvDq8ikWAM', name: 'Rachel', description: 'Calm, authoritative female narrator' },
@@ -27,7 +27,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  const { text, voice_id, org_id } = await request.json();
+  const { text, voice_id, org_id, language } = await request.json();
+  const narrationLanguage = language === 'es' ? 'es' : 'en';
 
   if (!text?.trim() || !voice_id) {
     return NextResponse.json({ error: 'text and voice_id are required' }, { status: 400 });
@@ -85,8 +86,8 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  // Check monthly usage limit
-  if (orgId) {
+  // Check monthly usage limit (not for tenants paying ElevenLabs on their own account)
+  if (orgId && !usesOwnElevenLabsAccount(orgSlug)) {
     const monthStart = new Date();
     monthStart.setDate(1);
     monthStart.setHours(0, 0, 0, 0);
@@ -114,7 +115,7 @@ export async function POST(request: NextRequest) {
 
   // Check API key
   const apiKey = elevenLabsKeyFor(orgSlug);
-  const voiceId = lockedVoiceFor(orgSlug) ?? voice_id;
+  const voiceId = lockedVoiceFor(orgSlug, narrationLanguage) ?? voice_id;
   if (!apiKey) {
     return NextResponse.json(
       { error: 'TTS service not configured. Add ELEVENLABS_API_KEY to environment variables.' },

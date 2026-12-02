@@ -6,6 +6,9 @@ import { AccessibilityMenu, A11Y_CSS, A11Y_INIT_SCRIPT } from '@/components/a11y
 import { ContentVersionChecker } from '@/components/pwa/ContentVersionChecker';
 import { InstallPrompt } from '@/components/pwa/InstallPrompt';
 import { UpdatePrompt } from '@/components/pwa/UpdatePrompt';
+import { LocaleProvider } from '@/lib/i18n/client';
+import { getLocale } from '@/lib/i18n/server';
+import { offersSpanish } from '@/lib/i18n';
 import type { Organization } from '@/types';
 
 async function getOrganization(slug: string): Promise<Organization | null> {
@@ -199,9 +202,11 @@ export default async function TenantLayout({
   const headingFont = org.heading_font_family && org.heading_font_family !== fontFamily ? org.heading_font_family : null;
   const headingFontUrl = headingFont ? getGoogleFontUrl(headingFont) : null;
   const isDark = (org.theme_mode || 'light') === 'dark';
+  const locale = await getLocale(params.orgSlug);
 
   return (
     <TenantProvider organization={org}>
+      <LocaleProvider locale={locale} multilingual={offersSpanish(org)}>
       {fontUrl && (
         // eslint-disable-next-line @next/next/no-page-custom-font
         <link rel="stylesheet" href={fontUrl} />
@@ -236,6 +241,7 @@ export default async function TenantLayout({
         {children}
         <AccessibilityMenu />
       </div>
+      </LocaleProvider>
     </TenantProvider>
   );
 }

@@ -5,12 +5,14 @@ import { Share2, Copy, Check, X, Smartphone } from 'lucide-react';
 import QRCode from 'qrcode';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { useTenantOptional } from '@/lib/context/tenant-context';
+import { useLocale } from '@/lib/i18n/client';
 
 const SOUTHAMPTON_URL = 'https://southamptonwalkingtour.com';
 
 export function ShareAppButton() {
   const tenant = useTenantOptional();
   const org = tenant?.organization;
+  const { t } = useLocale();
 
   const appUrl = org
     ? org.custom_domain
@@ -45,7 +47,7 @@ export function ShareAppButton() {
     try {
       await navigator.share({
         title: appTitle,
-        text: 'Free self-guided GPS walking tour with audio narration.',
+        text: t('Free self-guided GPS walking tour with audio narration.'),
         url: appUrl,
       });
     } catch { /* cancelled */ }
@@ -58,7 +60,7 @@ export function ShareAppButton() {
         className="flex items-center gap-2 text-sm font-bold text-primary hover:text-primary/80 transition-colors text-left"
       >
         <Share2 className="w-4 h-4 shrink-0" />
-        Share this App
+        {t('Share this App')}
       </button>
 
       <Dialog open={open} onOpenChange={setOpen}>
@@ -66,8 +68,8 @@ export function ShareAppButton() {
           {/* Header */}
           <div className="px-5 py-4 flex items-center justify-between" style={{ backgroundColor: primaryColor }}>
             <div>
-              <p className="text-white font-bold text-base leading-tight">Share the Walking Tour</p>
-              <p className="text-white/80 text-xs mt-0.5">Free · No download required</p>
+              <p className="text-white font-bold text-base leading-tight">{t('Share the Walking Tour')}</p>
+              <p className="text-white/80 text-xs mt-0.5">{t('Free · No download required')}</p>
             </div>
             <button onClick={() => setOpen(false)} className="text-white/70 hover:text-white p-1">
               <X className="w-5 h-5" />
@@ -82,7 +84,7 @@ export function ShareAppButton() {
               ) : (
                 <div className="w-[180px] h-[180px] bg-gray-100 rounded-lg animate-pulse" />
               )}
-              <p className="text-xs text-gray-500 text-center">Scan with your phone camera to open</p>
+              <p className="text-xs text-gray-500 text-center">{t('Scan with your phone camera to open')}</p>
             </div>
 
             {/* Copyable link */}
@@ -93,7 +95,7 @@ export function ShareAppButton() {
                 className="flex items-center gap-1 text-xs font-semibold shrink-0 transition-colors"
                 style={{ color: primaryColor }}
               >
-                {copied ? <><Check className="w-3.5 h-3.5" /> Copied</> : <><Copy className="w-3.5 h-3.5" /> Copy</>}
+                {copied ? <><Check className="w-3.5 h-3.5" /> {t('Copied')}</> : <><Copy className="w-3.5 h-3.5" /> {t('Copy')}</>}
               </button>
             </div>
 
@@ -105,7 +107,7 @@ export function ShareAppButton() {
                 style={{ backgroundColor: primaryColor }}
               >
                 <Share2 className="w-4 h-4" />
-                Send via Text / Email / More
+                {t('Send via Text / Email / More')}
               </button>
             )}
 
@@ -113,11 +115,11 @@ export function ShareAppButton() {
             <div className="bg-gray-50 rounded-lg p-3">
               <p className="text-xs font-semibold text-gray-700 flex items-center gap-1.5 mb-1.5">
                 <Smartphone className="w-3.5 h-3.5" style={{ color: primaryColor }} />
-                To install as an app
+                {t('To install as an app')}
               </p>
               <p className="text-xs text-gray-500 leading-relaxed">
-                <strong>iPhone:</strong> open in Safari → tap Share → &ldquo;Add to Home Screen&rdquo;<br />
-                <strong>Android:</strong> tap the menu (⋮) → &ldquo;Add to Home screen&rdquo;
+                <strong>iPhone:</strong> {t('open in Safari → tap Share → “Add to Home Screen”')}<br />
+                <strong>Android:</strong> {t('tap the menu (⋮) → “Add to Home screen”')}
               </p>
             </div>
           </div>

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import type { AboutGalleryLayout, AboutPhoto } from '@/types';
+import { useLocale } from '@/lib/i18n/client';
 
 const ASPECT: Record<Exclude<AboutGalleryLayout, 'original'>, string> = {
   landscape: 'aspect-[4/3]',
@@ -31,6 +32,7 @@ export function AboutGallery({
   layout?: AboutGalleryLayout;
 }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const { t } = useLocale();
   const isOpen = openIndex !== null;
 
   useEffect(() => {
@@ -61,7 +63,7 @@ export function AboutGallery({
               type="button"
               onClick={() => setOpenIndex(i)}
               className={`group relative block w-full overflow-hidden rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${layout === 'original' ? '' : `${ASPECT[layout]} bg-muted`}`}
-              aria-label={`View larger: ${photo.caption || `photo ${i + 1}`}`}
+              aria-label={t('View larger: {name}', { name: photo.caption || t('photo {n}', { n: i + 1 }) })}
             >
               {layout === 'original' ? (
                 <Image
@@ -93,7 +95,7 @@ export function AboutGallery({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={current.caption || 'Photo'}
+          aria-label={current.caption || t('Photo')}
           className="fixed inset-0 z-[70] bg-black/90 flex flex-col items-center justify-center p-4"
           onClick={() => setOpenIndex(null)}
         >
@@ -101,7 +103,7 @@ export function AboutGallery({
             type="button"
             onClick={() => setOpenIndex(null)}
             className="absolute top-4 right-4 text-white p-2 rounded-full bg-white/10 hover:bg-white/20"
-            aria-label="Close"
+            aria-label={t('Close')}
             autoFocus
           >
             <X className="w-6 h-6" />
@@ -116,7 +118,7 @@ export function AboutGallery({
                 type="button"
                 onClick={(e) => { e.stopPropagation(); setOpenIndex((openIndex! - 1 + photos.length) % photos.length); }}
                 className="absolute left-2 md:left-6 top-1/2 -translate-y-1/2 text-white p-2 rounded-full bg-white/10 hover:bg-white/20"
-                aria-label="Previous photo"
+                aria-label={t('Previous photo')}
               >
                 <ChevronLeft className="w-7 h-7" />
               </button>
@@ -124,7 +126,7 @@ export function AboutGallery({
                 type="button"
                 onClick={(e) => { e.stopPropagation(); setOpenIndex((openIndex! + 1) % photos.length); }}
                 className="absolute right-2 md:right-6 top-1/2 -translate-y-1/2 text-white p-2 rounded-full bg-white/10 hover:bg-white/20"
-                aria-label="Next photo"
+                aria-label={t('Next photo')}
               >
                 <ChevronRight className="w-7 h-7" />
               </button>

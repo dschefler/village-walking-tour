@@ -2,6 +2,7 @@
 
 import { WifiOff, Wifi, RefreshCw } from 'lucide-react';
 import { useOffline } from '@/hooks/use-offline';
+import { useLocale } from '@/lib/i18n/client';
 import { cn } from '@/lib/utils';
 
 interface OfflineIndicatorProps {
@@ -10,6 +11,7 @@ interface OfflineIndicatorProps {
 
 export function OfflineIndicator({ className }: OfflineIndicatorProps) {
   const { isOnline } = useOffline();
+  const { t } = useLocale();
 
   if (isOnline) return null;
 
@@ -23,25 +25,26 @@ export function OfflineIndicator({ className }: OfflineIndicatorProps) {
       )}
     >
       <WifiOff className="w-4 h-4" />
-      <span>You&apos;re offline. Some features may be limited.</span>
+      <span>{t("You're offline. Some features may be limited.")}</span>
     </div>
   );
 }
 
 export function ConnectionStatus({ className }: { className?: string }) {
   const { isOnline } = useOffline();
+  const { t } = useLocale();
 
   return (
     <div className={cn('flex items-center gap-2 text-sm', className)}>
       {isOnline ? (
         <>
           <Wifi className="w-4 h-4 text-green-500" />
-          <span className="text-muted-foreground">Online</span>
+          <span className="text-muted-foreground">{t('Online')}</span>
         </>
       ) : (
         <>
           <WifiOff className="w-4 h-4 text-amber-500" />
-          <span className="text-amber-600">Offline</span>
+          <span className="text-amber-600">{t('Offline')}</span>
         </>
       )}
     </div>
@@ -58,6 +61,7 @@ export function SyncButton({
   className?: string;
 }) {
   const { isOnline } = useOffline();
+  const { t } = useLocale();
 
   return (
     <button
@@ -71,7 +75,7 @@ export function SyncButton({
       )}
     >
       <RefreshCw className={cn('w-4 h-4', isSyncing && 'animate-spin')} />
-      <span>{isSyncing ? 'Syncing...' : 'Sync for Offline'}</span>
+      <span>{isSyncing ? t('Syncing...') : t('Sync for Offline')}</span>
     </button>
   );
 }

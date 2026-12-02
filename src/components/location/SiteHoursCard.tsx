@@ -3,6 +3,7 @@
 import { Clock } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { SiteHours } from '@/types';
+import { useLocale } from '@/lib/i18n/client';
 
 const DAYS = [
   { key: 'monday',    label: 'Monday' },
@@ -43,6 +44,7 @@ export function SiteHoursCard({ hours }: Props) {
   const now = new Date();
   const todayKey = JS_DAY_TO_KEY[now.getDay()];
   const openNow = isOpenNow(hours);
+  const { t } = useLocale();
 
   // Check if any day has hours set
   const hasAnyHours = DAYS.some(({ key }) => hours[key] != null);
@@ -54,7 +56,7 @@ export function SiteHoursCard({ hours }: Props) {
         <CardTitle className="flex items-center justify-between gap-2">
           <span className="flex items-center gap-2">
             <Clock className="w-5 h-5" />
-            Hours
+            {t('Hours')}
           </span>
           <span
             className={`text-xs font-medium px-2 py-0.5 rounded-full ${
@@ -63,7 +65,7 @@ export function SiteHoursCard({ hours }: Props) {
                 : 'bg-red-100 text-red-700'
             }`}
           >
-            {openNow ? 'Open now' : 'Closed now'}
+            {openNow ? t('Open now') : t('Closed now')}
           </span>
         </CardTitle>
       </CardHeader>
@@ -84,12 +86,12 @@ export function SiteHoursCard({ hours }: Props) {
                     <span className="w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0" />
                   )}
                   {!isToday && <span className="w-1.5 flex-shrink-0" />}
-                  {label}
+                  {t(label)}
                 </dt>
                 <dd>
                   {dayHours
                     ? `${formatTime(dayHours.open)} – ${formatTime(dayHours.close)}`
-                    : 'Closed'}
+                    : t('Closed')}
                 </dd>
               </div>
             );
