@@ -1019,18 +1019,18 @@ export function SiteEditor({ tourId, site, displayOrder, onClose, organizationId
                                 <button
                                   type="button"
                                   onClick={() => setFormData((prev) => ({ ...prev, thumbnail_media_id: '' }))}
-                                  className="inline-block text-[10px] font-semibold uppercase tracking-wide bg-amber-500 text-white px-1.5 py-0.5 rounded"
+                                  className="inline-block text-xs font-semibold bg-amber-500 text-white px-2.5 py-1 rounded-md"
                                   title="Click to go back to using the cover photo as the thumbnail"
                                 >
-                                  Thumbnail ✓
+                                  ✓ Thumbnail
                                 </button>
                               ) : (
                                 <button
                                   type="button"
                                   onClick={() => setFormData((prev) => ({ ...prev, thumbnail_media_id: img.mediaId }))}
-                                  className="inline-block text-[10px] font-medium uppercase tracking-wide text-muted-foreground hover:text-foreground border border-dashed px-1.5 py-0.5 rounded"
+                                  className="inline-block text-xs font-semibold text-amber-700 hover:bg-amber-50 border border-amber-500 px-2.5 py-1 rounded-md"
                                 >
-                                  Use as thumbnail
+                                  Set as Thumbnail
                                 </button>
                               )}
                             </div>
