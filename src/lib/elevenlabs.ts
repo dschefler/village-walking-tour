@@ -28,8 +28,8 @@ const ORG_LOCKED_VOICES: Record<string, Partial<Record<NarrationLanguage, string
   southampton: { en: '2RSrGXhRlTEUFC0nwaNn' }, // Chuck Newsworthy
   // State Street (PASEO) — voices from the client's ElevenLabs account
   'state-street': {
-    // en: '<English voice id>',
-    // es: '<Spanish voice id>',
+    en: 'xZr8OYwfszTC3I1grnKe',
+    es: 'rgcmcWw940oQKzJvqeLR',
   },
 };
 
