@@ -27,9 +27,11 @@ const hidesAddress = (site: { category?: string | null; categories?: string[] | 
 export function LocationHero({ name, primaryImage, address, isArea, category, categories }: LocationHeroProps) {
   const { t } = useLocale();
   return (
-    <div className="relative">
+    // The text sits in normal flow at the bottom of the box, so a long title grows the header
+    // instead of being cut off; the photo fills the box behind it.
+    <div className="relative flex flex-col justify-end w-full aspect-[16/10] sm:aspect-[2/1] md:aspect-[3/1]">
       {primaryImage ? (
-        <div className="relative aspect-[21/9] md:aspect-[3/1] w-full">
+        <>
           <Image
             src={getImageUrl(primaryImage.storage_path)}
             alt={primaryImage.alt_text || name}
@@ -38,7 +40,8 @@ export function LocationHero({ name, primaryImage, address, isArea, category, ca
             priority
             sizes="100vw"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+          <div className="absolute inset-0 bg-black/20" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/10" />
           {primaryImage.photo_credit && (
             <div className="absolute bottom-2 right-3 z-10">
               <span className="text-white/70 text-[10px]">
@@ -46,12 +49,12 @@ export function LocationHero({ name, primaryImage, address, isArea, category, ca
               </span>
             </div>
           )}
-        </div>
+        </>
       ) : (
-        <div className="aspect-[21/9] md:aspect-[3/1] w-full bg-gradient-to-br from-primary to-primary/80" />
+        <div className="absolute inset-0 bg-gradient-to-br from-primary to-primary/80" />
       )}
 
-      <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8">
+      <div className="relative px-4 pt-16 pb-6 md:p-8">
         <div className="container mx-auto">
           {(category || categories?.length || isArea) && (
             <div className="flex flex-wrap gap-2 mb-2">
@@ -59,13 +62,13 @@ export function LocationHero({ name, primaryImage, address, isArea, category, ca
               {isArea && <AreaBadge className="bg-black/40 text-white" />}
             </div>
           )}
-          <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-2">
+          <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-2 break-words leading-tight [text-shadow:0_1px_4px_rgba(0,0,0,0.6)]">
             {name}
           </h1>
           {address && !hidesAddress({ category, categories }) && (
-            <p className="flex items-center gap-2 text-white/80 text-lg">
-              <MapPin className="w-5 h-5" />
-              {address}
+            <p className="flex items-start gap-2 text-white/90 text-base md:text-lg [text-shadow:0_1px_3px_rgba(0,0,0,0.6)]">
+              <MapPin className="w-5 h-5 mt-0.5 shrink-0" />
+              <span>{address}</span>
             </p>
           )}
         </div>
