@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useListReturn } from '@/lib/list-return';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { MapPin, Volume2, ChevronRight, Loader2, Plus, Check, Route, X } from 'lucide-react';
@@ -65,6 +66,8 @@ export default function HistoricSitesPage() {
     const full = sites.find(s => s.id === site.id) ?? null;
     if (full) { setPopupSite(full); setHoveredSiteId(site.id); }
   };
+
+  useListReturn(!loading);
 
   if (loading) {
     return (
@@ -176,6 +179,7 @@ export default function HistoricSitesPage() {
                 return (
                   <div
                     key={site.id}
+                    data-site-id={site.id}
                     className={`bg-white rounded-lg shadow-sm border-2 transition-all duration-200 overflow-hidden ${
                       isSelected ? 'border-[#0064b0]' : hoveredSiteId === site.id ? 'border-[#0064b0] shadow-lg' : 'border-transparent'
                     }`}

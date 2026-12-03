@@ -10,6 +10,7 @@ import { MAPBOX_CONFIG } from '@/lib/mapbox/config';
 import { useGeolocation } from '@/hooks/use-geolocation';
 import { useNotificationStore } from '@/stores/notification-store';
 import { useLocale } from '@/lib/i18n/client';
+import { lastListUrl } from '@/lib/list-return';
 import { calculateDistance, calculateWalkingTime, formatWalkingTime, formatDistance } from '@/lib/utils';
 import 'mapbox-gl/dist/mapbox-gl.css';
 
@@ -49,6 +50,9 @@ export function DirectionsButton({
   const [steps, setSteps] = useState<Step[]>([]);
   const [summary, setSummary] = useState<{ distance: number; duration: number } | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
+  // Return to the list with the same filters the visitor came from (it scrolls back to this stop)
+  const [listHref, setListHref] = useState(backHref);
+  useEffect(() => { setListHref(lastListUrl(backHref) ?? backHref); }, [backHref]);
 
   const distance = userLocation
     ? calculateDistance(userLocation.latitude, userLocation.longitude, latitude, longitude)
@@ -250,7 +254,7 @@ export function DirectionsButton({
         </p>
 
         <Button asChild variant="outline" className="w-full" size="lg">
-          <Link href={backHref}>
+          <Link href={listHref}>
             <ArrowLeft className="w-5 h-5 mr-2" />
             {t('Back to Locations')}
           </Link>

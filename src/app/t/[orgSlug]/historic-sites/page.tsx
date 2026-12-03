@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { useListReturn } from '@/lib/list-return';
 import Image from 'next/image';
 import { MapPin, Volume2, ChevronRight, Loader2, Plus, Check, Route, X, Search } from 'lucide-react';
 import { NavigationHeader } from '@/components/layout/NavigationHeader';
@@ -137,6 +138,8 @@ export default function TenantHistoricSitesPage() {
     const full = sites.find(s => s.id === site.id) ?? null;
     if (full) { setPopupSite(full); setHoveredSiteId(site.id); }
   };
+
+  useListReturn(!loading);
 
   if (loading) {
     return (
@@ -319,6 +322,7 @@ export default function TenantHistoricSitesPage() {
                 return (
                   <div
                     key={site.id}
+                    data-site-id={site.id}
                     className={`bg-white rounded-lg shadow-sm border-2 transition-all duration-200 overflow-hidden ${
                       isSelected ? 'border-primary' : hoveredSiteId === site.id ? 'border-primary shadow-lg' : 'border-transparent'
                     }`}
