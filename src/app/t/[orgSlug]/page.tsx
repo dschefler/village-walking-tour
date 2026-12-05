@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { heroBrandingFor } from '@/lib/hero-branding';
 import Link from 'next/link';
 import { Smartphone, Route, HelpCircle, Bookmark, MapPin } from 'lucide-react';
 import QRCode from 'qrcode';
@@ -70,6 +71,8 @@ export default async function TenantHomePage({
     // QR generation failed
   }
 
+  const branding = heroBrandingFor(params.orgSlug);
+
   const cardClass =
     'flex items-center gap-2.5 px-4 py-3 bg-primary hover:bg-primary/80 text-white rounded-lg shadow transition-colors border border-transparent hover:border-secondary';
 
@@ -93,12 +96,26 @@ export default async function TenantHomePage({
           <div className="absolute inset-0 bg-gradient-to-br from-gray-900 to-black" />
         )}
 
-        <div className="absolute inset-0 bg-black/30" />
+        {!branding?.noOverlay && <div className="absolute inset-0 bg-black/30" />}
 
         <div className="relative z-10 container mx-auto px-4 text-center text-white">
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold mb-6 drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]">
-            {heading || t('Welcome to the Walking Tour')}
-          </h1>
+          {branding ? (
+            <h1 className="mb-6">
+              <span className="sr-only">{heading || t('Welcome to the Walking Tour')}</span>
+              <Image
+                src={branding.logo.src}
+                alt=""
+                width={branding.logo.width}
+                height={branding.logo.height}
+                priority
+                className="mx-auto w-[150px] md:w-[180px] h-auto"
+              />
+            </h1>
+          ) : (
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold mb-6 drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]">
+              {heading || t('Welcome to the Walking Tour')}
+            </h1>
+          )}
           {intro && (
             <p className="whitespace-pre-line text-lg md:text-xl font-semibold mb-8 max-w-2xl mx-auto drop-shadow-[0_1px_4px_rgba(0,0,0,0.7)]">
               {intro}
@@ -108,7 +125,9 @@ export default async function TenantHomePage({
           {usesCategories ? (
             <Link
               href={`/t/${params.orgSlug}/start`}
-              className="inline-flex items-center gap-3 mt-2 pl-6 pr-10 py-1.5 bg-primary hover:bg-primary/85 text-white rounded-xl shadow-lg border-2 border-white/30 hover:border-secondary transition-colors"
+              className={branding?.accentButton
+                ? 'inline-flex items-center gap-3 mt-2 pl-6 pr-10 py-1.5 bg-secondary hover:bg-secondary/90 text-secondary-foreground rounded-xl shadow-lg transition-colors'
+                : 'inline-flex items-center gap-3 mt-2 pl-6 pr-10 py-1.5 bg-primary hover:bg-primary/85 text-white rounded-xl shadow-lg border-2 border-white/30 hover:border-secondary transition-colors'}
             >
               <WalkingPerson className="h-9 w-auto" />
               <span className="text-base md:text-lg font-bold tracking-wide">Start Your Tour</span>
