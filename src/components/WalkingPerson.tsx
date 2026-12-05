@@ -6,7 +6,8 @@
  * so invert + screen blend turns it into a white figure on whatever color is
  * behind it. "Stop animations" and prefers-reduced-motion swap in a still frame.
  */
-export function WalkingPerson({ className }: { className?: string }) {
+/** `dark` keeps it black (multiply blend), for light buttons */
+export function WalkingPerson({ className, dark }: { className?: string; dark?: boolean }) {
   return (
     <>
       <style>{`
@@ -19,7 +20,7 @@ export function WalkingPerson({ className }: { className?: string }) {
         aria-hidden="true"
         width={92}
         height={154}
-        className={`walking-person invert mix-blend-screen ${className ?? ''}`}
+        className={`walking-person ${dark ? 'mix-blend-multiply' : 'invert mix-blend-screen'} ${className ?? ''}`}
       />
     </>
   );

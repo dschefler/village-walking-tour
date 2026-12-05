@@ -129,7 +129,7 @@ export default async function TenantHomePage({
                 ? 'inline-flex items-center gap-3 mt-2 pl-6 pr-10 py-1.5 bg-secondary hover:bg-secondary/90 text-secondary-foreground rounded-xl shadow-lg transition-colors'
                 : 'inline-flex items-center gap-3 mt-2 pl-6 pr-10 py-1.5 bg-primary hover:bg-primary/85 text-white rounded-xl shadow-lg border-2 border-white/30 hover:border-secondary transition-colors'}
             >
-              <WalkingPerson className="h-9 w-auto" />
+              <WalkingPerson className="h-9 w-auto" dark={branding?.accentButton} />
               <span className="text-base md:text-lg font-bold tracking-wide">Start Your Tour</span>
             </Link>
           ) : curatedToursEnabled ? (
