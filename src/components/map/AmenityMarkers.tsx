@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Marker, Popup } from 'react-map-gl';
 import { Bike, ExternalLink, SquareParking, Zap, type LucideIcon } from 'lucide-react';
 import { AMENITY_STYLES, type AmenityKind, type MapAmenity } from '@/lib/map-amenities';
+import { useLocale } from '@/lib/i18n/client';
 
 const ICONS: Record<AmenityKind, LucideIcon> = {
   parking: SquareParking,
@@ -22,6 +23,7 @@ const KINDS: AmenityKind[] = ['parking', 'ev', 'bike'];
 export function AmenityMarkers({ amenities }: { amenities: MapAmenity[] }) {
   const [highlighted, setHighlighted] = useState<Set<AmenityKind>>(() => new Set());
   const [open, setOpen] = useState<MapAmenity | null>(null);
+  const { t } = useLocale();
 
   if (amenities.length === 0) return null;
 
@@ -100,7 +102,7 @@ export function AmenityMarkers({ amenities }: { amenities: MapAmenity[] }) {
             {open.details.length > 0 && (
               <ul className="mt-1 space-y-0.5 text-xs text-gray-700">
                 {open.details.map((d) => (
-                  <li key={d}>{d}</li>
+                  <li key={d}>{t(d)}</li>
                 ))}
               </ul>
             )}
@@ -113,7 +115,7 @@ export function AmenityMarkers({ amenities }: { amenities: MapAmenity[] }) {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 hover:underline"
                 >
-                  {link.label}
+                  {t(link.label)}
                   <ExternalLink className="w-3 h-3" />
                 </a>
               ))}
@@ -143,7 +145,7 @@ export function AmenityMarkers({ amenities }: { amenities: MapAmenity[] }) {
               >
                 <Icon className="w-2.5 h-2.5 text-white" />
               </span>
-              {AMENITY_STYLES[kind].label}
+              {t(AMENITY_STYLES[kind].label)}
             </button>
           );
         })}

@@ -232,7 +232,7 @@ export default function TenantHistoricSitesPage() {
                   onChange={() => { setActiveCategories(new Set()); setPopupSite(null); }}
                   className="h-3.5 w-3.5 shrink-0 cursor-pointer accent-gray-900"
                 />
-                <span className="truncate">All categories</span>
+                <span className="truncate">{t('All categories')}</span>
               </label>
               {usedCategories.map(({ key, label, color, icon: Icon }) => (
                 <label key={key} className="flex items-center gap-2 min-w-0 break-inside-avoid cursor-pointer text-xs text-gray-800">
