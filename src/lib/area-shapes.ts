@@ -51,8 +51,8 @@ const AREA_SHAPES: Record<string, [number, number][]> = {
     [-119.6983509, 34.4184081], // State & Ortega, Chapala side
     [-119.6945089, 34.4155802], // State & Gutierrez, Chapala side
   ],
-  // ARTS District — the six blocks bounded by Sola (north), Anacapa (east),
-  // Figueroa (south) and Chapala (west). Sola & Anacapa is completed from the
+  // ARTS District — bounded by Sola (north), Anacapa (east),
+  // Carrillo (south) and Chapala (west). Sola & Anacapa is completed from the
   // other three corners; OpenStreetMap was unreachable for that one.
   '772b4346-a2b0-4a77-aa81-ee176791bce8': [
     [-119.7081684, 34.4241589], // Sola & Chapala
