@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { Map, Image, LogOut, Home, Settings, Wand2, Bookmark } from 'lucide-react';
+import { Map, Image, LogOut, Home, Settings, Wand2, Bookmark, LineChart } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import { Button } from '@/components/ui/button';
 
@@ -103,6 +103,13 @@ export default async function DashboardLayout({
           >
             <Bookmark className="w-5 h-5" />
             Curated Tours
+          </Link>
+          <Link
+            href="/dashboard/analytics"
+            className="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-muted transition-colors"
+          >
+            <LineChart className="w-5 h-5" />
+            Analytics
           </Link>
           <Link
             href="/dashboard/settings"
