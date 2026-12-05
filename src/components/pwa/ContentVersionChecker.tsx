@@ -4,12 +4,14 @@ import { useState, useEffect } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { unregisterAndReload } from './UpdatePrompt';
+import { useLocale } from '@/lib/i18n/client';
 
 // Checks Supabase content version on every app open.
 // Shows a banner when tour/site data has changed since last visit.
 // Used by both the Southampton public app and every tenant (walkingtourbuilder clients).
 export function ContentVersionChecker({ orgSlug }: { orgSlug: string }) {
   const [showPrompt, setShowPrompt] = useState(false);
+  const { t } = useLocale();
   const [latestVersion, setLatestVersion] = useState<string | null>(null);
   const storageKey = `wt-content-version-${orgSlug}`;
 
@@ -45,10 +47,10 @@ export function ContentVersionChecker({ orgSlug }: { orgSlug: string }) {
     <div className="fixed top-0 left-0 right-0 z-[99] bg-primary text-white px-4 py-3 flex items-center justify-between gap-3 shadow-lg animate-in slide-in-from-top-2 duration-300">
       <div className="flex items-center gap-2 text-sm font-medium">
         <RefreshCw className="w-4 h-4 shrink-0" />
-        Tour updates available — tap Refresh to see the latest stops.
+        {t('Tour updates available — tap Refresh to see the latest stops.')}
       </div>
       <Button size="sm" variant="secondary" onClick={handleRefresh} className="h-7 text-xs font-semibold shrink-0">
-        Refresh
+        {t('Refresh')}
       </Button>
     </div>
   );

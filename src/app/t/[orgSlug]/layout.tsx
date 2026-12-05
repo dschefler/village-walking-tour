@@ -228,8 +228,6 @@ export default async function TenantLayout({
       />
       <style dangerouslySetInnerHTML={{ __html: A11Y_CSS }} />
       <script dangerouslySetInnerHTML={{ __html: A11Y_INIT_SCRIPT }} />
-      <ContentVersionChecker orgSlug={params.orgSlug} />
-      <UpdatePrompt />
       <AnalyticsTracker orgSlug={params.orgSlug} />
       <div
         className={`tenant-theme ${isDark ? 'dark' : ''}`}
@@ -240,6 +238,9 @@ export default async function TenantLayout({
           minHeight: '100dvh',
         }}
       >
+        {/* Inside the themed wrapper so the banners use the tour's own primary color */}
+        <ContentVersionChecker orgSlug={params.orgSlug} />
+        <UpdatePrompt />
         {children}
         <AccessibilityMenu />
       </div>
