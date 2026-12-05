@@ -57,8 +57,8 @@ const AREA_SHAPES: Record<string, [number, number][]> = {
   '772b4346-a2b0-4a77-aa81-ee176791bce8': [
     [-119.7081684, 34.4241589], // Sola & Chapala
     [-119.7058813, 34.4263074], // Sola & Anacapa
-    [-119.7020498, 34.4234991], // Figueroa & Anacapa
-    [-119.7043369, 34.4213506], // Figueroa & Chapala
+    [-119.7007536, 34.4225457], // Carrillo & Anacapa (OSM node 13348462397)
+    [-119.7030190, 34.4203970], // Carrillo & Chapala (OSM node 165420618)
   ],
   // Stearns Wharf — the whole pier, traced from OpenStreetMap way 37312248
   '52f42fc1-f5c9-47c3-8216-83ab207cee2b': [
