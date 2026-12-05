@@ -211,7 +211,7 @@ export function NavigationHeader({ transparent = false, orgSlug }: NavigationHea
                 <span className="flex items-center justify-center w-5 h-5 rounded-full flex-shrink-0" style={{ backgroundColor: color }}>
                   <Icon className="w-3 h-3 text-white" aria-hidden="true" />
                 </span>
-                <span>{label}</span>
+                <span>{t(label)}</span>
               </Link>
             ))}
             <Link

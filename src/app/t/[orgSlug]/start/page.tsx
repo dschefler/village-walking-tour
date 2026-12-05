@@ -5,6 +5,7 @@ import { NavigationHeader } from '@/components/layout/NavigationHeader';
 import { Footer } from '@/components/layout/Footer';
 import { createClient } from '@/lib/supabase/server';
 import { getOrgCategoryCounts } from '@/lib/org-categories';
+import { getT } from '@/lib/i18n/server';
 
 export async function generateMetadata({ params }: { params: { orgSlug: string } }) {
   const { data: org } = await createClient()
@@ -13,7 +14,8 @@ export async function generateMetadata({ params }: { params: { orgSlug: string }
     .eq('slug', params.orgSlug)
     .single();
   const appName = org?.app_name || org?.name;
-  return { title: { absolute: appName ? `Start Your Tour — ${appName}` : 'Start Your Tour' } };
+  const { t } = await getT(params.orgSlug);
+  return { title: { absolute: appName ? t('Start Your Tour — {name}', { name: appName }) : t('Start Your Tour') } };
 }
 
 /** "Start Your Tour" — pick All Sites or one category, then browse them on the sites map */
@@ -28,7 +30,8 @@ export default async function StartYourTourPage({ params }: { params: { orgSlug:
 
   const { total, categories } = await getOrgCategoryCounts(org.id);
   const sitesHref = `/t/${params.orgSlug}/historic-sites`;
-  const countLabel = (n: number) => `${n} site${n !== 1 ? 's' : ''}`;
+  const { t } = await getT(params.orgSlug);
+  const countLabel = (n: number) => (n === 1 ? t('1 site') : t('{n} sites', { n }));
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
@@ -36,8 +39,8 @@ export default async function StartYourTourPage({ params }: { params: { orgSlug:
 
       <header className="bg-gradient-to-br from-primary to-primary/80 text-primary-foreground py-8">
         <div className="container mx-auto px-4">
-          <h1 className="text-3xl md:text-4xl font-bold mb-2">Start Your Tour</h1>
-          <p className="opacity-90">What would you like to explore?</p>
+          <h1 className="text-3xl md:text-4xl font-bold mb-2">{t('Start Your Tour')}</h1>
+          <p className="opacity-90">{t('What would you like to explore?')}</p>
         </div>
       </header>
 
@@ -51,8 +54,8 @@ export default async function StartYourTourPage({ params }: { params: { orgSlug:
               <Map className="w-7 h-7" aria-hidden="true" />
             </span>
             <span className="flex-1 min-w-0">
-              <span className="block text-xl font-bold">All Sites</span>
-              <span className="block text-sm opacity-90">Everything on one map · {countLabel(total)}</span>
+              <span className="block text-xl font-bold">{t('All Sites')}</span>
+              <span className="block text-sm opacity-90">{t('Everything on one map · {count}', { count: countLabel(total) })}</span>
             </span>
             <ChevronRight className="w-6 h-6 flex-shrink-0" aria-hidden="true" />
           </Link>
@@ -68,8 +71,8 @@ export default async function StartYourTourPage({ params }: { params: { orgSlug:
                 <Icon className="w-6 h-6 text-white" aria-hidden="true" />
               </span>
               <span className="flex-1 min-w-0">
-                <span className="block font-semibold text-gray-900 leading-snug">{label}</span>
-                <span className="block text-xs text-gray-500 line-clamp-2">{description}</span>
+                <span className="block font-semibold text-gray-900 leading-snug">{t(label)}</span>
+                <span className="block text-xs text-gray-500 line-clamp-2">{t(description)}</span>
                 <span className="block text-xs font-medium mt-0.5" style={{ color }}>{countLabel(count)}</span>
               </span>
               <ChevronRight className="w-5 h-5 text-gray-400 flex-shrink-0" aria-hidden="true" />

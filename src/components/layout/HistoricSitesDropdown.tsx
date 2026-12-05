@@ -60,7 +60,7 @@ export function HistoricSitesDropdown({ transparent = false, orgSlug }: Historic
                 className="flex items-center gap-2 cursor-pointer font-medium text-primary"
               >
                 <Map className="w-4 h-4" />
-                All Sites
+                {t('All Sites')}
               </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
@@ -70,7 +70,7 @@ export function HistoricSitesDropdown({ transparent = false, orgSlug }: Historic
                   <span className="flex items-center justify-center w-6 h-6 rounded-full flex-shrink-0" style={{ backgroundColor: color }}>
                     <Icon className="w-3.5 h-3.5 text-white" aria-hidden="true" />
                   </span>
-                  {label}
+                  {t(label)}
                 </Link>
               </DropdownMenuItem>
             ))}

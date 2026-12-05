@@ -1,8 +1,12 @@
+'use client';
+
 import { cn } from '@/lib/utils';
+import { useLocale } from '@/lib/i18n/client';
 import { getSiteCategory, siteCategoryKeys } from '@/lib/site-categories';
 
 /** Colored tag with the stop's category icon, e.g. "Public Art"; renders nothing if uncategorized */
 export function CategoryBadge({ category, className }: { category?: string | null; className?: string }) {
+  const { t } = useLocale();
   const def = getSiteCategory(category);
   if (!def) return null;
   const Icon = def.icon;
@@ -15,7 +19,7 @@ export function CategoryBadge({ category, className }: { category?: string | nul
       style={{ backgroundColor: def.color }}
     >
       <Icon className="w-3 h-3" aria-hidden="true" />
-      {def.label}
+      {t(def.label)}
     </span>
   );
 }

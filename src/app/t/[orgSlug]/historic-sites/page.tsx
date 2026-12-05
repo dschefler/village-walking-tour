@@ -125,7 +125,7 @@ export default function TenantHistoricSitesPage() {
     : categorySites.filter((s) => {
         const haystack = foldText([
           s.name, s.description, s.address, s.address_formatted, s.start_point,
-          ...siteCategoryKeys(s).map((k) => SITE_CATEGORIES.find((c) => c.key === k)?.label),
+          ...siteCategoryKeys(s).flatMap((k) => { const l = SITE_CATEGORIES.find((c) => c.key === k)?.label; return l ? [l, t(l)] : []; }),
         ].filter(Boolean).join(' '));
         return searchTerms.every((term) => haystack.includes(term));
       });
@@ -246,7 +246,7 @@ export default function TenantHistoricSitesPage() {
                   <span className="flex items-center justify-center w-4 h-4 shrink-0 rounded-full" style={{ backgroundColor: color }} aria-hidden="true">
                     <Icon className="w-2.5 h-2.5 text-white" />
                   </span>
-                  <span className="leading-tight">{label}</span>
+                  <span className="leading-tight">{t(label)}</span>
                 </label>
               ))}
             </div>
