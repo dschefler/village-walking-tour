@@ -48,6 +48,18 @@ function isAccessExpired(org: Organization): boolean {
   return false;
 }
 
+// Tours with their own browser-tab icon (others inherit the root layout's)
+const TENANT_FAVICONS: Record<string, { icon: { url: string; sizes: string; type: string }[]; apple: string }> = {
+  'state-street': {
+    icon: [
+      { url: '/icons/state-street/favicon-16.png', sizes: '16x16', type: 'image/png' },
+      { url: '/icons/state-street/favicon-32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/icons/state-street/favicon-210.png', sizes: '210x210', type: 'image/png' },
+    ],
+    apple: '/icons/state-street/favicon-180.png',
+  },
+};
+
 export async function generateMetadata({ params }: { params: { orgSlug: string } }) {
   const org = await getOrganization(params.orgSlug);
   if (!org) return {};
@@ -64,6 +76,7 @@ export async function generateMetadata({ params }: { params: { orgSlug: string }
     description,
     keywords: org.seo_keywords || undefined,
     manifest: `/api/manifest/${org.slug}`,
+    ...(TENANT_FAVICONS[org.slug] ? { icons: TENANT_FAVICONS[org.slug] } : {}),
     appleWebApp: {
       capable: true,
       statusBarStyle: 'default',
