@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useListReturn } from '@/lib/list-return';
+import { track } from '@/lib/analytics';
 import Image from 'next/image';
 import { MapPin, Volume2, ChevronRight, Loader2, Plus, Check, Route, X, Search } from 'lucide-react';
 import { NavigationHeader } from '@/components/layout/NavigationHeader';
@@ -73,6 +74,15 @@ export default function TenantHistoricSitesPage() {
     const query = next.size ? `?category=${Array.from(next).join(',')}` : '';
     router.replace(`/t/${orgSlug}/historic-sites${query}`, { scroll: false });
   };
+  // Count each category a visitor narrows the list to (from the chips, menu or a shared link)
+  const trackedCategories = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    activeCategories.forEach((c) => {
+      if (trackedCategories.current.has(c)) return;
+      trackedCategories.current.add(c);
+      track('category_view', { category: c });
+    });
+  }, [activeCategories]);
   const { pendingIds, toggle, clear } = useTourBuilderStore();
   // Free-text search; ?q= seeds it and ?search=1 (the menu's search icon) focuses the box
   const [query, setQuery] = useState(() => searchParams.get('q') ?? '');

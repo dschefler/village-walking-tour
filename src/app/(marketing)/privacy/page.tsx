@@ -51,7 +51,7 @@ export default function PrivacyPage() {
             <p className="text-muted-foreground leading-relaxed mb-2">When members of the public use a walking tour you have published through the Service:</p>
             <ul className="list-disc pl-6 space-y-1.5 text-muted-foreground">
               <li><strong>Geolocation:</strong> Tour apps may request the visitor's device location to enable GPS-guided navigation. Location data is processed on-device and is not transmitted to or stored on our servers in a personally identifiable form.</li>
-              <li><strong>Analytics:</strong> We may collect anonymized usage data such as pages viewed, tour starts and completions, and approximate geographic region. This data is aggregated and does not identify individual visitors.</li>
+              <li><strong>Analytics:</strong> We collect anonymized usage data such as pages and locations viewed, categories browsed, tours created, links tapped, language used, and approximate geographic region (country, state and city, derived from the network connection; IP addresses are not stored). A random identifier kept in the visitor&apos;s browser lets us count repeat visits. This data does not identify individual visitors and is reported only in aggregate.</li>
               <li><strong>No accounts required:</strong> Visitors using published tour apps are not required to create accounts, and we do not collect personal information from visitors unless they voluntarily submit it (e.g., a contact form you configure).</li>
             </ul>
 

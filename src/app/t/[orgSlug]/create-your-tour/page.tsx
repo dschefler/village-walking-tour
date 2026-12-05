@@ -21,6 +21,7 @@ import type { ProximityAlert } from '@/types';
 import { TourCompletePromptContainer } from '@/components/pwa/TourCompletePrompt';
 import { cn, getStorageMediaUrl } from '@/lib/utils';
 import { siteThumbnail } from '@/lib/site-images';
+import { track } from '@/lib/analytics';
 
 interface SiteItem {
   id: string;
@@ -358,6 +359,7 @@ export default function TenantCreateYourTourPage() {
 
   const createTour = (ids: Set<string> = selectedIds) => {
     warmUpSpeech(); // Unlock iOS audio session on user gesture before GPS starts
+    track('tour_created', { stops: ids.size, site_ids: Array.from(ids) });
     // Create tour immediately — GPS tracking starts in the background
     setCreatedRoute(optimizeRoute(sites.filter((s) => ids.has(s.id)), null));
     setNotificationsEnabled(true);

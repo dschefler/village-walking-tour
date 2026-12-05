@@ -19,6 +19,8 @@ import { LocationArrivalTracker } from '@/components/location/LocationArrivalTra
 import { SiteHoursCard } from '@/components/location/SiteHoursCard';
 import { AddToTourButton } from '@/components/location/AddToTourButton';
 import { WebsiteLink } from '@/components/location/WebsiteLink';
+import { TrackLocationView } from '@/components/analytics/AnalyticsTracker';
+import { siteCategoryKeys } from '@/lib/site-categories';
 import type { Media, SiteHours } from '@/types';
 
 interface LocationWithMedia {
@@ -181,6 +183,7 @@ export default async function TenantLocationPage({
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <NavigationHeader orgSlug={params.orgSlug} />
+      <TrackLocationView siteId={location.id} categories={siteCategoryKeys(location)} />
 
       <LocationHero
         name={location.name}

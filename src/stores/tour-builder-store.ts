@@ -2,6 +2,7 @@
 
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { track } from '@/lib/analytics';
 
 interface TourBuilderStore {
   pendingIds: string[];
@@ -16,6 +17,7 @@ export const useTourBuilderStore = create<TourBuilderStore>()(
       pendingIds: [],
       toggle: (id: string) => {
         const ids = get().pendingIds;
+        if (!ids.includes(id)) track('stop_added', { site_id: id });
         set({ pendingIds: ids.includes(id) ? ids.filter(i => i !== id) : [...ids, id] });
       },
       setIds: (ids: string[]) => set({ pendingIds: ids }),

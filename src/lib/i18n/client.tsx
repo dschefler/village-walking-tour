@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { LOCALE_COOKIE, makeT, type Locale, type TFunction } from './index';
 import { setSpeechLanguage } from '@/lib/speech';
+import { track } from '@/lib/analytics';
 
 interface LocaleContextValue {
   locale: Locale;
@@ -39,6 +40,7 @@ export function LocaleProvider({
       t: makeT(locale),
       multilingual,
       setLocale: (next) => {
+        track('language_switch', { from: locale, to: next });
         document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
         // Server components read the cookie, so re-render the page in the new language
         router.refresh();

@@ -6,6 +6,7 @@ import { AccessibilityMenu, A11Y_CSS, A11Y_INIT_SCRIPT } from '@/components/a11y
 import { ContentVersionChecker } from '@/components/pwa/ContentVersionChecker';
 import { InstallPrompt } from '@/components/pwa/InstallPrompt';
 import { UpdatePrompt } from '@/components/pwa/UpdatePrompt';
+import { AnalyticsTracker } from '@/components/analytics/AnalyticsTracker';
 import { LocaleProvider } from '@/lib/i18n/client';
 import { getLocale } from '@/lib/i18n/server';
 import { offersSpanish } from '@/lib/i18n';
@@ -229,6 +230,7 @@ export default async function TenantLayout({
       <script dangerouslySetInnerHTML={{ __html: A11Y_INIT_SCRIPT }} />
       <ContentVersionChecker orgSlug={params.orgSlug} />
       <UpdatePrompt />
+      <AnalyticsTracker orgSlug={params.orgSlug} />
       <div
         className={`tenant-theme ${isDark ? 'dark' : ''}`}
         style={{

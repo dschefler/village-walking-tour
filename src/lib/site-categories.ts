@@ -80,7 +80,7 @@ export const SITE_CATEGORIES: CategoryDef[] = ([
  * stored key (the editor carries it through saves). To bring one back, move it
  * into SITE_CATEGORIES above.
  */
-const HELD_CATEGORIES: CategoryDef[] = [
+export const HELD_CATEGORIES: CategoryDef[] = [
   { key: 'indigenous', label: 'Indigenous Art & Cultural History', description: 'Indigenous art and cultural history', color: '#8B5A2B', icon: Feather },
 ];
 
