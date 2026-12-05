@@ -164,6 +164,7 @@ export const ES: Record<string, string> = {
   "Stamps are saved to your device — they persist if you close and reopen the app": "Los sellos se guardan en tu dispositivo y se conservan aunque cierres y vuelvas a abrir la app",
   "Start by browsing all available historic sites, or jump straight into building your route.": "Empieza explorando todos los sitios históricos o ve directo a crear tu ruta.",
   "Start here: {place}": "Empieza aquí: {place}",
+  "Start Your Tour": "Comienza tu recorrido",
   "Support Us": "Apóyanos",
   "Switch between walking and driving at any time. The app adjusts estimated time, step count, and navigation directions accordingly.": "Cambia entre a pie y en auto cuando quieras. La app ajusta el tiempo estimado, el número de pasos y las indicaciones.",
   "Sync for Offline": "Sincronizar para usar sin conexión",
