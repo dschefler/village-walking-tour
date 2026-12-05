@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
   const siteId = typeof body.site_id === 'string' && UUID.test(body.site_id) ? body.site_id : null;
   const locale = body.locale === 'es' ? 'es' : 'en';
 
-  const { error } = await supabase.from('analytics_events').insert({
+  const { error } = await supabase.from('visitor_events').insert({
     organization_id: organizationId,
     visitor_id: visitor,
     session_id: session,

@@ -3,7 +3,7 @@
 -- visitor's browser, the approximate location Vercel derives from the request
 -- (country / state / city), and what was viewed or tapped.
 
-CREATE TABLE IF NOT EXISTS public.analytics_events (
+CREATE TABLE IF NOT EXISTS public.visitor_events (
   id              BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   organization_id UUID NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
   visitor_id      TEXT NOT NULL,
@@ -19,13 +19,13 @@ CREATE TABLE IF NOT EXISTS public.analytics_events (
   created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE INDEX IF NOT EXISTS analytics_events_org_time ON public.analytics_events (organization_id, created_at);
-CREATE INDEX IF NOT EXISTS analytics_events_org_event_time ON public.analytics_events (organization_id, event, created_at);
-CREATE INDEX IF NOT EXISTS analytics_events_visitor ON public.analytics_events (organization_id, visitor_id);
+CREATE INDEX IF NOT EXISTS visitor_events_org_time ON public.visitor_events (organization_id, created_at);
+CREATE INDEX IF NOT EXISTS visitor_events_org_event_time ON public.visitor_events (organization_id, event, created_at);
+CREATE INDEX IF NOT EXISTS visitor_events_visitor ON public.visitor_events (organization_id, visitor_id);
 
 -- Written and read only by the server (service role); no browser access
-ALTER TABLE public.analytics_events ENABLE ROW LEVEL SECURITY;
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.analytics_events TO service_role;
+ALTER TABLE public.visitor_events ENABLE ROW LEVEL SECURITY;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.visitor_events TO service_role;
 
 -- One call returns everything the admin Analytics page shows for a date range
 CREATE OR REPLACE FUNCTION public.analytics_summary(p_org UUID, p_from TIMESTAMPTZ, p_to TIMESTAMPTZ, p_tz TEXT DEFAULT 'America/Los_Angeles')
@@ -34,13 +34,13 @@ LANGUAGE sql
 STABLE
 AS $$
 WITH ev AS (
-  SELECT * FROM public.analytics_events
+  SELECT * FROM public.visitor_events
   WHERE organization_id = p_org AND created_at >= p_from AND created_at < p_to
 ),
 visitor_sessions AS (
   -- sessions per visitor up to the end of the range (so a return visit counts even if the first was earlier)
   SELECT visitor_id, COUNT(DISTINCT session_id) AS sessions
-  FROM public.analytics_events
+  FROM public.visitor_events
   WHERE organization_id = p_org AND created_at < p_to
     AND visitor_id IN (SELECT DISTINCT visitor_id FROM ev)
   GROUP BY visitor_id

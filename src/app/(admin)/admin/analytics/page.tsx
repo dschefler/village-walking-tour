@@ -4,25 +4,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { RefreshCw, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { SITE_CATEGORIES, HELD_CATEGORIES } from '@/lib/site-categories';
+import { reportTables, reportCsv, pct, type AnalyticsSummary as Summary } from '@/lib/analytics-report';
+import { ReportEmailSettings } from '@/components/admin/ReportEmailSettings';
 
-interface Row { [key: string]: string | number | null }
-interface Summary {
-  totals: { visitors: number; sessions: number; page_views: number; location_views: number; tours_created: number; outbound_clicks: number };
-  repeat: { returning: number; new: number };
-  daily: Row[];
-  countries: Row[];
-  regions: Row[];
-  languages: Row[];
-  language_switches: number;
-  locations_viewed: Row[];
-  destinations_selected: Row[];
-  categories: Row[];
-  tours: { created: number; visitors: number; avg_stops: number | null };
-  outbound: Row[];
-  mobility: Row[];
-  mobility_category_views: number;
-}
 interface Response { org: { name: string; slug: string }; orgs: { name: string; slug: string }[]; days: number; summary: Summary }
 
 const RANGES = [
@@ -32,33 +16,7 @@ const RANGES = [
   { days: 365, label: 'Last 12 months' },
 ];
 
-const categoryLabel = (key: string) =>
-  [...SITE_CATEGORIES, ...HELD_CATEGORIES].find((c) => c.key === key)?.label ?? key;
-
-let countryNames: Intl.DisplayNames | null = null;
-const countryName = (code: string) => {
-  if (!code || code === 'Unknown') return 'Unknown';
-  try {
-    countryNames ??= new Intl.DisplayNames(['en'], { type: 'region' });
-    return countryNames.of(code) ?? code;
-  } catch { return code; }
-};
-
 const n = (v: unknown) => Number(v ?? 0).toLocaleString('en-US');
-const pct = (part: number, whole: number) => (whole > 0 ? `${Math.round((part / whole) * 100)}%` : '0%');
-
-function downloadCsv(filename: string, sections: { title: string; head: string[]; rows: (string | number)[][] }[]) {
-  const esc = (v: string | number) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const text = sections
-    .map((s) => [esc(s.title), s.head.map(esc).join(','), ...s.rows.map((r) => r.map(esc).join(','))].join('\n'))
-    .join('\n\n');
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
-}
 
 function Stat({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
@@ -140,40 +98,17 @@ export default function AnalyticsPage() {
   const s = data?.summary;
   const totalVisitors = s?.totals.visitors ?? 0;
 
-  const tables = s ? {
-    countries: s.countries.map((r) => [countryName(String(r.country)), Number(r.visitors), pct(Number(r.visitors), totalVisitors)]),
-    regions: s.regions.map((r) => [
-      [r.city, r.region, r.country === 'Unknown' ? '' : r.country].filter(Boolean).join(', ') || 'Unknown',
-      Number(r.visitors),
-    ]),
-    languages: s.languages.map((r) => [r.locale === 'es' ? 'Spanish' : 'English', Number(r.visitors), Number(r.page_views)]),
-    viewed: s.locations_viewed.map((r) => [String(r.name), Number(r.views), Number(r.visitors)]),
-    selected: s.destinations_selected.map((r) => [String(r.name), Number(r.times), Number(r.visitors)]),
-    categories: s.categories.map((r) => [categoryLabel(String(r.category)), Number(r.views), Number(r.visitors)]),
-    outbound: s.outbound.map((r) => [String(r.domain || r.url), String(r.from || '—'), Number(r.clicks), Number(r.visitors)]),
-    mobility: s.mobility.map((r) => [String(r.name), Number(r.views), Number(r.visitors)]),
-    daily: s.daily.map((r) => [String(r.day), Number(r.visitors), Number(r.sessions)]),
-  } : null;
+  const tables = s ? reportTables(s) : null;
 
   const exportCsv = () => {
-    if (!s || !tables || !data) return;
-    downloadCsv(`${data.org.slug}-analytics-last-${data.days}-days.csv`, [
-      { title: 'Summary', head: ['Metric', 'Value'], rows: [
-        ['Visitors', s.totals.visitors], ['New visitors', s.repeat.new], ['Returning visitors', s.repeat.returning],
-        ['Visits', s.totals.sessions], ['Pages viewed', s.totals.page_views], ['Location pages viewed', s.totals.location_views],
-        ['Custom tours created', s.tours.created], ['Average stops per custom tour', s.tours.avg_stops ?? 0],
-        ['Clicks to businesses & partners', s.totals.outbound_clicks], ['Parking / EV / bike category opened', s.mobility_category_views],
-      ] },
-      { title: 'Visitors by day', head: ['Day', 'Visitors', 'Visits'], rows: tables.daily },
-      { title: 'Countries', head: ['Country', 'Visitors', 'Share'], rows: tables.countries },
-      { title: 'Cities / states', head: ['Place', 'Visitors'], rows: tables.regions },
-      { title: 'Language', head: ['Language', 'Visitors', 'Pages viewed'], rows: tables.languages },
-      { title: 'Location pages viewed', head: ['Location', 'Views', 'Visitors'], rows: tables.viewed },
-      { title: 'Destinations selected for tours', head: ['Location', 'Times selected', 'Visitors'], rows: tables.selected },
-      { title: 'Categories explored', head: ['Category', 'Times opened', 'Visitors'], rows: tables.categories },
-      { title: 'Clicks to businesses & partners', head: ['Website', 'From location', 'Clicks', 'Visitors'], rows: tables.outbound },
-      { title: 'Parking, bike & EV information', head: ['Location', 'Views', 'Visitors'], rows: tables.mobility },
-    ]);
+    if (!s || !data) return;
+    const label = RANGES.find((r) => r.days === data.days)?.label ?? `Last ${data.days} days`;
+    const url = URL.createObjectURL(new Blob([reportCsv(s, label)], { type: 'text/csv' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${data.org.slug}-analytics-last-${data.days}-days.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -267,6 +202,7 @@ export default function AnalyticsPage() {
               <Table head={['Location', 'Views', 'Visitors']} rows={tables.mobility} />
             </Section>
 
+            {data && <ReportEmailSettings orgSlug={data.org.slug} />}
             <Section title="Visitors by day">
               <Table head={['Day', 'Visitors', 'Visits']} rows={[...tables.daily].reverse()} />
             </Section>
