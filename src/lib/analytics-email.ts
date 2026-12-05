@@ -81,8 +81,8 @@ export async function sendAnalyticsReport(
   recipients: string[],
   period: { key: string; from: Date; to: Date; label: string }
 ): Promise<string[]> {
-  const apiKey = process.env.SENDGRID_API_KEY;
-  const fromEmail = process.env.SENDGRID_FROM_EMAIL;
+  const apiKey = process.env.SENDGRID_API_KEY?.trim().replace(/^["']|["']$/g, '');
+  const fromEmail = process.env.SENDGRID_FROM_EMAIL?.trim();
   if (!apiKey || !fromEmail) throw new Error('Email is not set up: SENDGRID_API_KEY and SENDGRID_FROM_EMAIL must be set in Vercel.');
   if (recipients.length === 0) throw new Error('No recipients are set for the monthly report.');
 
@@ -94,6 +94,7 @@ export async function sendAnalyticsReport(
 
   const sgMail = (await import('@sendgrid/mail')).default;
   sgMail.setApiKey(apiKey);
+  try {
   await sgMail.send({
     to: recipients,
     from: { email: fromEmail, name: org.app_name || org.name },
@@ -109,5 +110,12 @@ export async function sendAnalyticsReport(
     // Recipients see only their own address
     isMultiple: true,
   });
+  } catch (err) {
+    const e = err as { code?: number; response?: { body?: { errors?: { message?: string }[] } } };
+    const detail = e.response?.body?.errors?.map((x) => x.message).filter(Boolean).join('; ');
+    if (e.code === 401) throw new Error('SendGrid rejected the API key (SENDGRID_API_KEY). Check the key in Vercel Production and redeploy.');
+    if (e.code === 403) throw new Error(`SendGrid refused to send${detail ? `: ${detail}` : ''}. The From address (${fromEmail}) must be a verified sender in SendGrid.`);
+    throw new Error(`SendGrid error${e.code ? ` ${e.code}` : ''}${detail ? `: ${detail}` : ''}`);
+  }
   return recipients;
 }
