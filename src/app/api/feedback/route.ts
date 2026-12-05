@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { sendEmail, emailProvider, defaultFromEmail } from '@/lib/send-email';
 import { createClient } from '@/lib/supabase/server';
 
 // Fallback destination for the public Southampton tour (server-side only)
@@ -34,21 +35,18 @@ export async function POST(request: Request) {
       }
     }
 
-    const sendGridApiKey = process.env.SENDGRID_API_KEY;
-    const fromEmail = process.env.CONTACT_EMAIL_TO;
+    const fromEmail = defaultFromEmail() ?? process.env.CONTACT_EMAIL_TO;
 
-    if (sendGridApiKey && fromEmail) {
+    if (emailProvider() && fromEmail) {
       try {
-        const sgMail = await import('@sendgrid/mail');
-        sgMail.default.setApiKey(sendGridApiKey);
 
         const stars = rating ? '⭐'.repeat(Number(rating)) + ` (${rating}/5)` : 'Not rated';
         const displayName = name?.trim() || 'Anonymous';
         const tourLabel = orgSlug ? `${orgSlug} Walking Tour` : 'Southampton Village Walking Tour';
 
-        await sgMail.default.send({
+        await sendEmail({
           to: feedbackTo,
-          from: fromEmail,
+          fromEmail,
           subject: `[Walking Tour Feedback] ${stars}`,
           text: [
             `New feedback from the ${tourLabel} app:`,

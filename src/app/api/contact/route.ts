@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { sendEmail, emailProvider } from '@/lib/send-email';
 import { createClient } from '@/lib/supabase/server';
 
 export async function POST(request: Request) {
@@ -54,16 +55,10 @@ export async function POST(request: Request) {
     }
 
     // Send email notification if SendGrid is configured
-    const sendGridApiKey = process.env.SENDGRID_API_KEY;
-
-    if (sendGridApiKey && recipientEmail) {
+    if (emailProvider() && recipientEmail) {
       try {
-        const sgMail = await import('@sendgrid/mail');
-        sgMail.default.setApiKey(sendGridApiKey);
-
-        await sgMail.default.send({
+        await sendEmail({
           to: recipientEmail,
-          from: process.env.SENDGRID_FROM_EMAIL ?? recipientEmail, // Must be a verified sender
           replyTo: email,
           subject: `[Village Walking Tours] ${subject || 'New Contact Form Submission'}`,
           text: `

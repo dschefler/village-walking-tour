@@ -1,3 +1,4 @@
+import { sendEmail as sendAppEmail } from '@/lib/send-email';
 import { NextRequest, NextResponse } from 'next/server';
 import { getStripe } from '@/lib/stripe';
 import { createServiceClient } from '@/lib/supabase/server';
@@ -15,14 +16,8 @@ const PLAN_LABELS: Record<string, string> = {
 };
 
 async function sendEmail(to: string, subject: string, html: string) {
-  const apiKey = process.env.SENDGRID_API_KEY;
-  const from = process.env.SENDGRID_FROM_EMAIL; // verified sender (info@walkingtourbuilder.com)
-  if (!apiKey || !from) return;
-
   try {
-    const sgMail = await import('@sendgrid/mail');
-    sgMail.default.setApiKey(apiKey);
-    await sgMail.default.send({ to, from, subject, html });
+    await sendAppEmail({ to, subject, html });
   } catch (err) {
     console.error('Email send error:', err);
   }
