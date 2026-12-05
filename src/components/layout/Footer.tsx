@@ -77,10 +77,10 @@ export function Footer() {
               href="https://thorncreativemarketing.us/"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex flex-col items-center md:items-end gap-0.5 text-sm text-white/80 hover:text-white transition-colors"
+              className="flex flex-col items-center gap-0.5 text-sm text-white/80 hover:text-white transition-colors"
             >
-              <span className="whitespace-nowrap">{t('App developed by')}</span>
-              <span className="whitespace-nowrap underline underline-offset-2">Thorn Creative Marketing</span>
+              <span className="whitespace-nowrap">{t('App developed by:')}</span>
+              <span className="whitespace-nowrap">Thorn Creative Marketing</span>
             </a>
           )}
         </div>

@@ -26,7 +26,7 @@ export const ES: Record<string, string> = {
   "Allow location access so your route starts from the nearest site": "Permite el acceso a tu ubicación para que la ruta comience en el sitio más cercano",
   "Allow location access to see your position on the map": "Permite el acceso a tu ubicación para ver dónde estás en el mapa",
   "Allow location access when prompted — this is required for arrival alerts": "Permite el acceso a tu ubicación cuando se te pida; es necesario para los avisos de llegada",
-  "App developed by": "App desarrollada por",
+  "App developed by:": "App desarrollada por:",
   "Arrival Alerts (GPS Notifications)": "Avisos de llegada (notificaciones por GPS)",
   "Art galleries": "Galerías de arte",
   "Art Gallery": "Galería de arte",
