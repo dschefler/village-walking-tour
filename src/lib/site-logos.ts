@@ -6,6 +6,10 @@
 const SITE_LOGOS: Record<string, { src: string; alt: string }> = {
   // Santa Barbara ARTS District, the arch-and-star mark from its logo
   '772b4346-a2b0-4a77-aa81-ee176791bce8': { src: '/area-logos/arts-district-mark.png', alt: 'ARTS District' },
+  // Presidio Neighborhood, the color-square grid
+  '1da0313f-071c-4a6d-9985-c07f17161fc8': { src: '/area-logos/presidio-mark.png', alt: 'Presidio Neighborhood' },
+  // The Funk Zone wordmark
+  'ee7f7fde-82c9-45c9-974a-34266f67a27e': { src: '/area-logos/funk-zone-mark.png', alt: 'The Funk Zone' },
 };
 
 export function getSiteLogo(siteId: string): { src: string; alt: string } | null {
