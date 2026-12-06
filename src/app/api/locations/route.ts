@@ -30,6 +30,12 @@ export async function GET(request: NextRequest) {
         .single();
       if (membership) orgId = membership.organization_id;
     }
+    // Un-prefixed public pages are the Southampton tour; never return every tour's stops
+    if (!orgId) {
+      const { data: org } = await supabase.from('organizations').select('id').eq('slug', 'southampton').single();
+      if (!org) return NextResponse.json([]);
+      orgId = org.id;
+    }
   }
 
   // Get all published locations with their media

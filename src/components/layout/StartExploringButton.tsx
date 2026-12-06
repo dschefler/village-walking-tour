@@ -30,7 +30,7 @@ export function StartExploringButton({ orgSlug }: StartExploringButtonProps) {
   useEffect(() => {
     async function fetchLocations() {
       try {
-        const url = orgSlug ? `/api/locations?orgSlug=${orgSlug}` : '/api/locations';
+        const url = `/api/locations?orgSlug=${orgSlug ?? 'southampton'}`;
         const response = await fetch(url);
         if (!response.ok) throw new Error('Failed to fetch');
         const data = await response.json();

@@ -46,7 +46,7 @@ export function NearbyLocations({
   useEffect(() => {
     async function fetchLocations() {
       try {
-        const response = await fetch(orgSlug ? `/api/locations?orgSlug=${orgSlug}` : '/api/locations');
+        const response = await fetch(`/api/locations?orgSlug=${orgSlug ?? 'southampton'}`);
         if (!response.ok) throw new Error('Failed to fetch');
         const data: LocationWithMedia[] = await response.json();
 

@@ -19,7 +19,7 @@ function loadSites(orgSlug?: string): Promise<OrgSiteItem[]> {
   const key = orgSlug ?? '';
   let p = cache.get(key);
   if (!p) {
-    p = fetch(orgSlug ? `/api/locations?orgSlug=${orgSlug}` : '/api/locations')
+    p = fetch(`/api/locations?orgSlug=${orgSlug ?? 'southampton'}`)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error('Failed to fetch'))))
       .catch((err) => {
         cache.delete(key);

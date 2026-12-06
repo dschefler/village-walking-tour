@@ -29,7 +29,7 @@ export function LocationsDropdown({ transparent = false }: LocationsDropdownProp
   useEffect(() => {
     async function fetchLocations() {
       try {
-        const response = await fetch('/api/locations');
+        const response = await fetch('/api/locations?orgSlug=southampton');
         if (!response.ok) throw new Error('Failed to fetch');
         const data = await response.json();
         setLocations(data);
