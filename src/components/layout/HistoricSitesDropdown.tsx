@@ -81,7 +81,7 @@ export function HistoricSitesDropdown({ transparent = false, orgSlug }: Historic
         <DropdownMenuItem asChild>
           <Link
             href={`${prefix}/historic-sites`}
-            className="flex items-center gap-2 cursor-pointer font-medium text-primary"
+            className="flex items-center justify-center gap-2 cursor-pointer font-medium text-primary"
           >
             <Map className="w-4 h-4" />
             {t('View All Sites & Map')}
@@ -103,11 +103,11 @@ export function HistoricSitesDropdown({ transparent = false, orgSlug }: Historic
             <DropdownMenuItem key={location.id} asChild>
               <Link
                 href={`${prefix}/location/${location.slug || location.id}`}
-                className="flex flex-col items-start gap-0.5 cursor-pointer text-left w-full"
+                className="flex flex-col items-center gap-0.5 cursor-pointer text-center w-full"
               >
-                <span className="font-medium text-left">{localized(location, 'name', locale)}</span>
+                <span className="font-medium text-center">{localized(location, 'name', locale)}</span>
                 {location.address && (
-                  <span className="text-xs text-secondary line-clamp-1 text-left">
+                  <span className="text-xs text-secondary line-clamp-1 text-center">
                     {location.address}
                   </span>
                 )}
