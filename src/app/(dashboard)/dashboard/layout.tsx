@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Map, Image, LogOut, Home, Settings, Wand2, Bookmark, LineChart } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
+import { tenantIconMetadata } from '@/lib/tenant-icons';
 import { Button } from '@/components/ui/button';
 
 async function signOut() {
@@ -24,15 +25,17 @@ export async function generateMetadata() {
 
   const { data: membership } = await supabase
     .from('organization_members')
-    .select('organization:organizations(name)')
+    .select('organization:organizations(name, slug)')
     .eq('user_id', user.id)
     .limit(1)
     .single();
 
   const orgName = (membership?.organization as unknown as { name: string } | null)?.name;
+  const orgSlug = (membership?.organization as unknown as { slug: string } | null)?.slug;
+  const icons = tenantIconMetadata(orgSlug);
   if (!orgName) return {};
 
-  return { title: { absolute: `${orgName} — Dashboard` } };
+  return { title: { absolute: `${orgName} — Dashboard` }, ...(icons ? { icons } : {}) };
 }
 
 export default async function DashboardLayout({

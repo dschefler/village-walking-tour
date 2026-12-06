@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { tenantIcons } from '@/lib/tenant-icons';
 
 export async function GET(
   _request: Request,
@@ -27,7 +28,7 @@ export async function GET(
     background_color: '#ffffff',
     theme_color: org.primary_color || '#3B82F6',
     orientation: 'portrait',
-    icons: [
+    icons: (!org.icon_url && tenantIcons(org.slug)?.manifest) || [
       {
         src: org.icon_url || '/icons/icon-192x192.png',
         sizes: '192x192',
