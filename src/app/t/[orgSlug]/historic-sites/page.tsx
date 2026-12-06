@@ -18,7 +18,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { getStorageMediaUrl, siteAddressLabel } from '@/lib/utils';
 import { AreaBadge } from '@/components/location/AreaBadge';
 import { CategoryBadges } from '@/components/location/CategoryBadge';
-import { SITE_CATEGORIES, normalizeCategory, siteCategoryKeys, type SiteCategory } from '@/lib/site-categories';
+import { SITE_CATEGORIES, normalizeCategory, siteCategoryKeys, showsAreaTag, type SiteCategory } from '@/lib/site-categories';
 import { useLocale } from '@/lib/i18n/client';
 import { localizeRow, SITE_TEXT_FIELDS, type Translations } from '@/lib/i18n';
 import { siteThumbnail } from '@/lib/site-images';
@@ -280,7 +280,7 @@ export default function TenantHistoricSitesPage() {
                       <p className="font-semibold text-gray-900 leading-snug">{popupSite.name}</p>
                       <div className="flex flex-wrap gap-1 mt-1 empty:hidden">
                         <CategoryBadges site={popupSite} />
-                        {popupSite.is_area && <AreaBadge />}
+                        {showsAreaTag(popupSite) && <AreaBadge />}
                       </div>
                       {siteAddressLabel(popupSite, true, t) && <p className="text-xs text-gray-500 mt-0.5">{siteAddressLabel(popupSite, true, t)}</p>}
                       {popupSite.description && <p className="text-xs text-gray-600 mt-1 line-clamp-2">{popupSite.description}</p>}
@@ -355,7 +355,7 @@ export default function TenantHistoricSitesPage() {
                           <h3 className="font-semibold text-gray-900 text-sm leading-snug">{site.name}</h3>
                           <div className="flex flex-wrap gap-1 mt-1 empty:hidden">
                             <CategoryBadges site={site} />
-                            {site.is_area && <AreaBadge />}
+                            {showsAreaTag(site) && <AreaBadge />}
                           </div>
                           {siteAddressLabel(site, true, t) && (
                             <p className="text-xs text-[#014487] flex items-center gap-1 mt-0.5">

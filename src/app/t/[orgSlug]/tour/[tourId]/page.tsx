@@ -30,6 +30,7 @@ import { FeedbackModal } from '@/components/tour/FeedbackModal';
 import { useTenantOptional } from '@/lib/context/tenant-context';
 import { useTourStore } from '@/stores/tour-store';
 import { getTourFromCacheOrNetwork, syncTourForOffline } from '@/lib/offline/sync';
+import { showsAreaTag } from '@/lib/site-categories';
 import { AreaBadge } from '@/components/location/AreaBadge';
 import { CategoryBadges } from '@/components/location/CategoryBadge';
 import { cn, arrivalRadius, formatDistance, calculateDistance, calculateWalkingTime, formatWalkingTime, calculateSteps, formatSteps, calculateDrivingTime, formatDrivingTime } from '@/lib/utils';
@@ -547,7 +548,7 @@ export default function TenantTourPage() {
                             </span>
                             <CardTitle className="text-base">{site.name}</CardTitle>
                             <CategoryBadges site={site} />
-                            {site.is_area && <AreaBadge />}
+                            {showsAreaTag(site) && <AreaBadge />}
                           </div>
                           <div
                             className={cn(
@@ -595,7 +596,7 @@ export default function TenantTourPage() {
                   <CategoryBadges site={selectedSiteWithMedia} className="mt-1" />
                   {selectedSiteWithMedia.is_area && (
                     <p className="text-sm text-muted-foreground mt-0.5">
-                      <AreaBadge className="mr-2" />
+                      {showsAreaTag(selectedSiteWithMedia) && <AreaBadge className="mr-2" />}
                       {selectedSiteWithMedia.start_point?.trim() ? `Start: ${selectedSiteWithMedia.start_point.trim()}` : 'Explore the surrounding blocks'}
                     </p>
                   )}

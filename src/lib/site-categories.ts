@@ -138,3 +138,8 @@ export function siteMarkerStyle(site: CategorizedSite): { color: string; backgro
     : primary.color;
   return { color: primary.color, background, icon: primary.icon };
 }
+
+/** The separate "Neighborhood" tag, only for area stops not already showing the Neighborhoods category */
+export function showsAreaTag(site: CategorizedSite & { is_area?: boolean | null }): boolean {
+  return !!site.is_area && !siteCategoryKeys(site).includes('neighborhoods');
+}

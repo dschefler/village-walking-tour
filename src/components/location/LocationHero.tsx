@@ -6,7 +6,7 @@ import type { Media } from '@/types';
 import { getStorageMediaUrl } from '@/lib/utils';
 import { AreaBadge } from './AreaBadge';
 import { CategoryBadges } from './CategoryBadge';
-import { siteCategoryKeys } from '@/lib/site-categories';
+import { siteCategoryKeys, showsAreaTag } from '@/lib/site-categories';
 import { useLocale } from '@/lib/i18n/client';
 
 interface LocationHeroProps {
@@ -59,7 +59,7 @@ export function LocationHero({ name, primaryImage, address, isArea, category, ca
           {(category || categories?.length || isArea) && (
             <div className="flex flex-wrap gap-2 mb-2">
               <CategoryBadges site={{ category, categories }} />
-              {isArea && <AreaBadge className="bg-black/40 text-white" />}
+              {showsAreaTag({ is_area: isArea, category, categories }) && <AreaBadge className="bg-black/40 text-white" />}
             </div>
           )}
           <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-2 break-words leading-tight [text-shadow:0_1px_4px_rgba(0,0,0,0.6)]">

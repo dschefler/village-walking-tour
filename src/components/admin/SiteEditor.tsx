@@ -742,12 +742,15 @@ export function SiteEditor({ tourId, site, displayOrder, onClose, organizationId
                 variant="outline"
                 title={description}
                 aria-pressed={active}
-                onClick={() => setFormData((prev) => ({
-                  ...prev,
-                  categories: prev.categories.includes(key)
-                    ? prev.categories.filter((k) => k !== key)
-                    : [...prev.categories, key],
-                }))}
+                onClick={() => setFormData((prev) => {
+                  const on = !prev.categories.includes(key);
+                  return {
+                    ...prev,
+                    categories: on ? [...prev.categories, key] : prev.categories.filter((k) => k !== key),
+                    // The Neighborhoods category and the neighborhood switch below are one setting
+                    ...(key === 'neighborhoods' ? { is_area: on } : {}),
+                  };
+                })}
                 style={active ? { backgroundColor: color, borderColor: color, color: '#fff' } : { borderColor: color, color }}
               >
                 <Icon className="w-4 h-4 mr-1" aria-hidden="true" />
@@ -765,16 +768,25 @@ export function SiteEditor({ tourId, site, displayOrder, onClose, organizationId
       <div className="space-y-3 rounded-lg border p-4">
         <div className="flex items-center justify-between gap-4">
           <div className="space-y-0.5">
-            <Label htmlFor="is-area">This stop is an area</Label>
+            <Label htmlFor="is-area">This stop is a neighborhood</Label>
             <p className="text-xs text-muted-foreground">
-              For neighborhoods or districts without one address. Visitors see a &quot;Neighborhood&quot; tag, a shaded
-              circle on the map, and the stop counts as reached anywhere inside the circle.
+              Same as picking the Neighborhoods category above; turning one on turns on the other. For neighborhoods
+              or districts without one address: visitors see a shaded area on the map, and the stop counts as reached
+              anywhere inside it.
             </p>
           </div>
           <Switch
             id="is-area"
             checked={formData.is_area}
-            onCheckedChange={(checked) => setFormData((prev) => ({ ...prev, is_area: checked }))}
+            onCheckedChange={(checked) => setFormData((prev) => ({
+              ...prev,
+              is_area: checked,
+              // Kept in step with the Neighborhoods category. Added only to stops that already use
+              // categories, so turning it on in an uncategorized tour doesn't switch that tour to categories.
+              categories: checked
+                ? (prev.categories.length === 0 || prev.categories.includes('neighborhoods') ? prev.categories : [...prev.categories, 'neighborhoods'])
+                : prev.categories.filter((k) => k !== 'neighborhoods'),
+            }))}
           />
         </div>
         {formData.is_area && (
