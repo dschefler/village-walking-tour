@@ -12,6 +12,8 @@ import { getLocale } from '@/lib/i18n/server';
 import { offersSpanish } from '@/lib/i18n';
 import type { Organization } from '@/types';
 import { tenantIconMetadata } from '@/lib/tenant-icons';
+import { TermsGate } from '@/components/terms/TermsGate';
+import { termsInitScript } from '@/lib/terms';
 
 async function getOrganization(slug: string): Promise<Organization | null> {
   const supabase = createClient();
@@ -230,6 +232,7 @@ export default async function TenantLayout({
       />
       <style dangerouslySetInnerHTML={{ __html: A11Y_CSS }} />
       <script dangerouslySetInnerHTML={{ __html: A11Y_INIT_SCRIPT }} />
+      {termsInitScript(params.orgSlug) && <script dangerouslySetInnerHTML={{ __html: termsInitScript(params.orgSlug)! }} />}
       <AnalyticsTracker orgSlug={params.orgSlug} />
       <div
         className={`tenant-theme ${isDark ? 'dark' : ''}`}
@@ -245,6 +248,7 @@ export default async function TenantLayout({
         <UpdatePrompt />
         {children}
         <AccessibilityMenu />
+        <TermsGate orgSlug={params.orgSlug} />
       </div>
       </LocaleProvider>
     </TenantProvider>

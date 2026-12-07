@@ -254,6 +254,7 @@ export const ES: Record<string, string> = {
   "The map route updates automatically when you switch modes": "La ruta del mapa se actualiza automáticamente al cambiar de modo",
   "the walking tour": "el recorrido a pie",
   "this area": "esta zona",
+  "Terms of Use": "Términos de uso",
   "This stop is a neighborhood. Start at this spot and explore the surrounding blocks.": "Esta parada es un barrio. Empieza en este punto y explora las cuadras de alrededor.",
   "This walking tour app brings local history to life. Browse historic sites, build a custom route, and explore at your own pace — whether you're a first-time visitor or a longtime local.": "Esta app de recorridos a pie da vida a la historia local. Explora los sitios históricos, crea tu propia ruta y recorre a tu ritmo, ya sea tu primera visita o vivas aquí desde hace años.",
   "Tips for the Best Experience": "Consejos para aprovecharla al máximo",

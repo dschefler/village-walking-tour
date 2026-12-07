@@ -5,7 +5,8 @@ import type { OrgCuratedTour } from '@/types';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Image from 'next/image';
-import { Menu, X, MapPin, HelpCircle, Mail, Route, RefreshCw, Info, Bookmark, Search } from 'lucide-react';
+import { Menu, X, MapPin, HelpCircle, Mail, Route, RefreshCw, Info, Bookmark, Search, FileText } from 'lucide-react';
+import { termsFor } from '@/lib/terms';
 import { Button } from '@/components/ui/button';
 import { HistoricSitesDropdown } from './HistoricSitesDropdown';
 import { CuratedToursDropdown } from './CuratedToursDropdown';
@@ -240,6 +241,16 @@ export function NavigationHeader({ transparent = false, orgSlug }: NavigationHea
               <Mail className={`w-5 h-5 ${iconAccent}`} />
               <span>{t('Contact')}</span>
             </Link>
+            {termsFor(orgSlug) && (
+              <Link
+                href={`${prefix}/terms`}
+                className={`flex items-center gap-3 px-2 py-2 rounded-lg ${hoverClass} ${textClass}`}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                <FileText className={`w-5 h-5 ${iconAccent}`} />
+                <span>{t('Terms of Use')}</span>
+              </Link>
+            )}
             <button
               className={`flex items-center gap-3 px-2 py-2 rounded-lg w-full text-left ${hoverClass} ${textClass}`}
               onClick={() => { setMobileMenuOpen(false); refreshApp(); }}

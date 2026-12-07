@@ -14,7 +14,7 @@ function randomId(): string {
   try { return crypto.randomUUID(); } catch { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
 }
 
-function visitorId(): string {
+export function visitorId(): string {
   try {
     let id = localStorage.getItem(VISITOR_KEY);
     if (!id) { id = randomId(); localStorage.setItem(VISITOR_KEY, id); }

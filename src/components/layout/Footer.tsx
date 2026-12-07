@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { MapPin, HelpCircle, Mail, Heart, Info, Route, Bookmark } from 'lucide-react';
+import { MapPin, HelpCircle, Mail, Heart, Info, Route, Bookmark, FileText } from 'lucide-react';
+import { termsFor } from '@/lib/terms';
 import { ShareAppButton } from '@/components/ShareAppButton';
 import { useTenantOptional } from '@/lib/context/tenant-context';
 import { useLocale } from '@/lib/i18n/client';
@@ -47,6 +48,12 @@ export function Footer() {
             <Heart className="w-4 h-4 text-primary shrink-0" />
             {t('Support Us')}
           </Link>
+          {termsFor(org?.slug) && (
+            <Link href={p('/terms')} className="flex items-center gap-2 text-sm text-gray-700 hover:text-primary transition-colors">
+              <FileText className="w-4 h-4 text-primary shrink-0" />
+              {t('Terms of Use')}
+            </Link>
+          )}
           <ShareAppButton />
         </div>
       </div>
