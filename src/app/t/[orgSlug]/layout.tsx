@@ -13,6 +13,7 @@ import { offersSpanish } from '@/lib/i18n';
 import type { Organization } from '@/types';
 import { tenantIconMetadata } from '@/lib/tenant-icons';
 import { TermsGate } from '@/components/terms/TermsGate';
+import { InstallChoice } from '@/components/pwa/InstallChoice';
 import { termsInitScript } from '@/lib/terms';
 
 async function getOrganization(slug: string): Promise<Organization | null> {
@@ -249,6 +250,7 @@ export default async function TenantLayout({
         {children}
         <AccessibilityMenu />
         <TermsGate orgSlug={params.orgSlug} />
+        <InstallChoice orgSlug={params.orgSlug} appName={org.app_short_name || org.app_name || org.name} />
       </div>
       </LocaleProvider>
     </TenantProvider>

@@ -7,6 +7,8 @@ import { usePathname } from 'next/navigation';
 import Image from 'next/image';
 import { Menu, X, MapPin, HelpCircle, Mail, Route, RefreshCw, Info, Bookmark, Search, FileText } from 'lucide-react';
 import { termsFor } from '@/lib/terms';
+import { OpenInstallButton } from '@/components/pwa/OpenInstallButton';
+import { HideWhenInstalled } from '@/components/pwa/HideWhenInstalled';
 import { Button } from '@/components/ui/button';
 import { HistoricSitesDropdown } from './HistoricSitesDropdown';
 import { CuratedToursDropdown } from './CuratedToursDropdown';
@@ -250,6 +252,14 @@ export function NavigationHeader({ transparent = false, orgSlug }: NavigationHea
                 <FileText className={`w-5 h-5 ${iconAccent}`} />
                 <span>{t('Terms of Use')}</span>
               </Link>
+            )}
+            {isTenant && (
+              <HideWhenInstalled>
+                <OpenInstallButton
+                  className={`flex items-center gap-3 px-2 py-2 rounded-lg w-full text-left ${hoverClass} ${textClass}`}
+                  onClick={() => setMobileMenuOpen(false)}
+                />
+              </HideWhenInstalled>
             )}
             <button
               className={`flex items-center gap-3 px-2 py-2 rounded-lg w-full text-left ${hoverClass} ${textClass}`}

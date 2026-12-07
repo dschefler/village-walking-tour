@@ -8,6 +8,7 @@ import { NavigationHeader } from '@/components/layout/NavigationHeader';
 import { Footer } from '@/components/layout/Footer';
 import { HideWhenInstalled } from '@/components/pwa/HideWhenInstalled';
 import { WalkingPerson } from '@/components/WalkingPerson';
+import { OpenInstallButton } from '@/components/pwa/OpenInstallButton';
 import type { Tour } from '@/types';
 import { getT } from '@/lib/i18n/server';
 import { localized } from '@/lib/i18n';
@@ -177,10 +178,10 @@ export default async function TenantHomePage({
           <div className="container mx-auto px-4 text-center">
             <Smartphone className="w-10 h-10 mx-auto mb-4" style={{ color: primaryColor }} />
             <h2 className="text-2xl md:text-3xl font-bold mb-3 text-gray-900">
-              {t('Get the App on Your Phone')}
+              {t('Two Ways to Use the App')}
             </h2>
             <p className="text-gray-600 mb-8 max-w-md mx-auto">
-              {t('Scan the QR code with your phone camera to open the tour. Then tap “Add to Home Screen” to install it as an app.')}
+              {t('Use it right in your phone’s browser, with nothing to download, or add it to your home screen so it opens like an app.')}
             </p>
 
             {qrSvg && (
@@ -194,11 +195,7 @@ export default async function TenantHomePage({
             )}
 
             <div className="md:hidden">
-              <p className="text-sm text-gray-500">
-                {t('On iPhone: tap the Share button, then “Add to Home Screen.”')}
-                <br />
-                {t('On Android: tap the menu, then “Install app.”')}
-              </p>
+              <OpenInstallButton className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground font-semibold shadow" />
             </div>
           </div>
         </section>
