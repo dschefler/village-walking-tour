@@ -5,7 +5,7 @@ import type { TourTerms } from './types';
 
 export const PASEO_TERMS: TourTerms = {
   version: '1.0',
-  effective: null, // e.g. 'December 15, 2026' once the client sets it
+  effective: 'December 7, 2026',
   title: 'PASEO Terms of Use and Release of Liability',
 
   gate: {
