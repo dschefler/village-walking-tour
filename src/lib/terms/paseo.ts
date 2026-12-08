@@ -19,6 +19,20 @@ export const PASEO_TERMS: TourTerms = {
     button: 'Continue',
   },
 
+  // Spanish screen text supplied by the client (December 8, 2026), verbatim
+  gateTranslations: {
+    es: {
+      heading: 'Antes de comenzar tu recorrido',
+      paragraphs: [
+        'PASEO es un recorrido que puedes realizar por tu cuenta. Caminas bajo tu propia responsabilidad por calles públicas donde hay tráfico, ciclistas, banquetas irregulares y mucha gente. Mantente atento a tu entorno, respeta las señales de tránsito y no ingreses a propiedades privadas.',
+        'Al continuar, aceptas los Términos de Uso y la Exención de Responsabilidad de PASEO, que incluyen la renuncia a presentar reclamaciones contra Friends of State Street (FSS), incluso por reclamaciones relacionadas por su propia negligencia.',
+      ],
+      checkbox:
+        'He leído y acepto los Términos de Uso y la Exención de Responsabilidad. Tengo 18 años o más, o soy el padre, madre o tutor legal de cada menor que utiliza PASEO conmigo, y acepto estos términos en su nombre.',
+      button: 'Continuar',
+    },
+  },
+
   summary: {
     heading: 'Key terms at a glance',
     note: 'This summary is for convenience only; the full Terms below control.',

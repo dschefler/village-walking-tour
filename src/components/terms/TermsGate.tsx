@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { TermsText } from './TermsText';
 import { termsFor, termsStorageKey } from '@/lib/terms';
 import { visitorId } from '@/lib/analytics';
+import { useLocale } from '@/lib/i18n/client';
+import { LanguageToggle } from '@/components/layout/LanguageToggle';
 
 /**
  * Click-through acceptance screen. Covers the whole app until the visitor
@@ -20,6 +22,7 @@ export function TermsGate({ orgSlug }: { orgSlug: string }) {
   const [accepted, setAccepted] = useState(false);
   const [checked, setChecked] = useState(false);
   const [showFull, setShowFull] = useState(false);
+  const { locale } = useLocale();
   const headingId = useId();
   const checkboxId = useId();
 
@@ -32,6 +35,9 @@ export function TermsGate({ orgSlug }: { orgSlug: string }) {
 
   // The full Terms page itself stays readable without accepting first
   if (!terms || accepted || pathname?.endsWith('/terms')) return null;
+
+  const es = locale === 'es' && terms.gateTranslations?.es;
+  const gate = es || terms.gate;
 
   const accept = () => {
     if (!checked) return;
@@ -60,8 +66,11 @@ export function TermsGate({ orgSlug }: { orgSlug: string }) {
       `}</style>
       <div className="w-full sm:max-w-lg max-h-[100dvh] sm:max-h-[90dvh] flex flex-col bg-background text-foreground sm:rounded-xl shadow-2xl">
         <div className="overflow-y-auto overscroll-contain px-5 pt-6 pb-4">
-          <h2 id={headingId} className="text-xl font-bold mb-3">{terms.gate.heading}</h2>
-          {terms.gate.paragraphs.map((p) => (
+          <div className="flex items-start justify-between gap-3 mb-3">
+            <h2 id={headingId} className="text-xl font-bold">{gate.heading}</h2>
+            {terms.gateTranslations?.es && <div className="shrink-0 pt-0.5"><LanguageToggle /></div>}
+          </div>
+          {gate.paragraphs.map((p) => (
             <p key={p} className="text-sm leading-relaxed mb-3">{p}</p>
           ))}
 
@@ -71,7 +80,9 @@ export function TermsGate({ orgSlug }: { orgSlug: string }) {
             className="text-sm font-semibold text-primary underline underline-offset-2 mb-3"
             aria-expanded={showFull}
           >
-            {showFull ? 'Hide the full Terms' : `Read the full ${terms.title}`}
+            {es
+              ? (showFull ? 'Ocultar los Términos completos' : 'Leer los Términos completos (en inglés)')
+              : (showFull ? 'Hide the full Terms' : `Read the full ${terms.title}`)}
           </button>
           {showFull && (
             <div className="rounded-lg border p-4 mb-3">
@@ -89,10 +100,10 @@ export function TermsGate({ orgSlug }: { orgSlug: string }) {
               onChange={(e) => setChecked(e.target.checked)}
               className="mt-0.5 h-5 w-5 shrink-0 accent-[hsl(var(--primary))]"
             />
-            <span>{terms.gate.checkbox}</span>
+            <span>{gate.checkbox}</span>
           </label>
           <Button className="w-full mt-4" size="lg" disabled={!checked} onClick={accept}>
-            {terms.gate.button}
+            {gate.button}
           </Button>
         </div>
       </div>
