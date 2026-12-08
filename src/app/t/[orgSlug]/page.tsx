@@ -117,11 +117,17 @@ export default async function TenantHomePage({
               {heading || t('Welcome to the Walking Tour')}
             </h1>
           )}
-          {intro && (
+          {intro && (branding?.introFirstLineNoWrap ? (
+            <p className="text-[15px] min-[400px]:text-base sm:text-lg md:text-xl font-semibold mb-8 max-w-2xl mx-auto drop-shadow-[0_1px_4px_rgba(0,0,0,0.7)]">
+              {intro.split('\n').map((line, i) => (
+                <span key={i} className={`block ${i === 0 ? 'whitespace-nowrap' : 'text-balance'}`}>{line.trim()}</span>
+              ))}
+            </p>
+          ) : (
             <p className="whitespace-pre-line text-lg md:text-xl font-semibold mb-8 max-w-2xl mx-auto drop-shadow-[0_1px_4px_rgba(0,0,0,0.7)]">
               {intro}
             </p>
-          )}
+          ))}
 
           {usesCategories ? (
             <Link
