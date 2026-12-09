@@ -25,6 +25,11 @@ import { Footer } from '@/components/layout/Footer';
 import { createClient } from '@/lib/supabase/server';
 import { getT } from '@/lib/i18n/server';
 import { rich } from '@/lib/i18n/rich';
+import { tenantPageMetadata } from '@/lib/seo';
+
+export async function generateMetadata({ params }: { params: { orgSlug: string } }) {
+  return (await tenantPageMetadata(params.orgSlug, 'how-to-use')) ?? {};
+}
 
 async function getOrg(slug: string) {
   const supabase = createClient();

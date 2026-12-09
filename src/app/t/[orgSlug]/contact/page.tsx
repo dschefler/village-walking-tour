@@ -7,6 +7,11 @@ import { ContactForm } from '@/components/contact/ContactForm';
 import { DonationSection } from '@/components/contact/DonationSection';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { Sponsor } from '@/types';
+import { tenantPageMetadata } from '@/lib/seo';
+
+export async function generateMetadata({ params }: { params: { orgSlug: string } }) {
+  return (await tenantPageMetadata(params.orgSlug, 'contact')) ?? {};
+}
 
 async function getOrg(slug: string) {
   const supabase = createClient();

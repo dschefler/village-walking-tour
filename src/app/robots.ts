@@ -1,11 +1,14 @@
 import { MetadataRoute } from 'next';
 import { headers } from 'next/headers';
+import { tenantForHost } from '@/lib/tenant-domains';
 
 export const dynamic = 'force-dynamic';
 
 export default function robots(): MetadataRoute.Robots {
   const host = headers().get('host') || '';
   const isWTB = host.includes('walkingtourbuilder.com');
+  const tenant = tenantForHost(host);
+  const tenantHost = host.split(':')[0].replace(/^www\./, '');
 
   return {
     rules: {
@@ -13,8 +16,10 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       disallow: ['/api/', '/dashboard/', '/admin/'],
     },
-    sitemap: isWTB
-      ? 'https://walkingtourbuilder.com/sitemap.xml'
-      : 'https://southamptonwalkingtour.com/sitemap.xml',
+    sitemap: tenant
+      ? `https://${tenantHost}/sitemap.xml`
+      : isWTB
+        ? 'https://walkingtourbuilder.com/sitemap.xml'
+        : 'https://southamptonwalkingtour.com/sitemap.xml',
   };
 }

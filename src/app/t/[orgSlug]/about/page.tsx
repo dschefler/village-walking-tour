@@ -6,6 +6,11 @@ import { AboutGallery } from '@/components/about/AboutGallery';
 import type { AboutGalleryLayout, AboutPhoto } from '@/types';
 import { getT } from '@/lib/i18n/server';
 import { localized, type Translations } from '@/lib/i18n';
+import { tenantPageMetadata } from '@/lib/seo';
+
+export async function generateMetadata({ params }: { params: { orgSlug: string } }) {
+  return (await tenantPageMetadata(params.orgSlug, 'about')) ?? {};
+}
 
 async function getOrg(slug: string) {
   const supabase = createClient();

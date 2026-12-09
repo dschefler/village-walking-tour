@@ -1,10 +1,7 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
-/** Tenants with their own domain (www. is stripped before lookup) */
-const TENANT_DOMAINS: Record<string, string> = {
-  'explorestatestreet.com': 'state-street',
-};
+import { tenantForHost } from '@/lib/tenant-domains';
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({
@@ -85,7 +82,7 @@ export async function updateSession(request: NextRequest) {
   // A tenant's own domain serves its app at the root (explorestatestreet.com/
   // → /t/state-street). App links keep their /t/<slug>/… paths, which work
   // as-is; any other page path is mapped into the tenant.
-  const tenantSlug = TENANT_DOMAINS[hostname.split(':')[0].replace(/^www\./, '')];
+  const tenantSlug = tenantForHost(hostname);
   if (
     tenantSlug &&
     !pathname.startsWith('/t/') &&

@@ -7,6 +7,11 @@ import { Footer } from '@/components/layout/Footer';
 import { createClient } from '@/lib/supabase/server';
 import { withCategorySites } from '@/lib/curated-category';
 import type { OrgCuratedTour } from '@/types';
+import { tenantPageMetadata } from '@/lib/seo';
+
+export async function generateMetadata({ params }: { params: { orgSlug: string } }) {
+  return (await tenantPageMetadata(params.orgSlug, 'curated-tours')) ?? {};
+}
 
 async function getCuratedTours(orgSlug: string) {
   const supabase = createClient();

@@ -22,6 +22,7 @@ import { WebsiteLink } from '@/components/location/WebsiteLink';
 import { TrackLocationView } from '@/components/analytics/AnalyticsTracker';
 import { siteCategoryKeys } from '@/lib/site-categories';
 import type { Media, SiteHours } from '@/types';
+import { tenantSeo, tenantPath, tenantSiteUrl, getSeoOrg } from '@/lib/seo';
 
 interface LocationWithMedia {
   id: string;
@@ -126,12 +127,9 @@ export async function generateMetadata({
   if (!location) return { title: 'Location Not Found' };
 
   // Tab title carries the app's name (e.g. PASEO), falling back to the tour's
-  const { data: org } = await createClient()
-    .from('organizations')
-    .select('app_name, name')
-    .eq('slug', params.orgSlug)
-    .single();
+  const org = await getSeoOrg(params.orgSlug);
   const appName = org?.app_name || location.tour_name || org?.name || 'Walking Tour';
+  const seo = tenantSeo(params.orgSlug);
 
   const slug = location.slug || location.id;
   const desc = (location.description || `Visit ${location.name} on a self-guided walking tour.`)
@@ -144,9 +142,9 @@ export async function generateMetadata({
   const ogImage = path ? getStorageMediaUrl(path) : undefined;
 
   return {
-    title: { absolute: `${location.name} — ${appName}` },
+    title: { absolute: seo ? seo.locationTitle(location.name, appName) : `${location.name} — ${appName}` },
     description: desc,
-    alternates: { canonical: `/t/${params.orgSlug}/location/${slug}` },
+    alternates: { canonical: tenantPath(params.orgSlug, `/location/${slug}`, org?.custom_domain) },
     openGraph: {
       type: 'article',
       title: location.name,
@@ -180,8 +178,25 @@ export default async function TenantLocationPage({
   const images = location.media?.filter((m) => m.file_type === 'image' && m.id !== primaryImage?.id) || [];
   const funFacts = (await getFunFacts(location.id)).map((f) => ({ ...f, fact_text: localized(f, 'fact_text', locale) ?? f.fact_text }));
 
+  // Structured data so search engines know each stop is a Santa Barbara attraction
+  const seo = tenantSeo(params.orgSlug);
+  const seoOrg = seo ? await getSeoOrg(params.orgSlug) : null;
+  const jsonLd = seo && original.latitude && original.longitude ? {
+    '@context': 'https://schema.org',
+    '@type': 'TouristAttraction',
+    name: original.name,
+    description: (original.description || '').replace(/\s+/g, ' ').slice(0, 500) || undefined,
+    url: tenantSiteUrl(params.orgSlug, seoOrg?.custom_domain) + tenantPath(params.orgSlug, `/location/${original.slug || original.id}`, seoOrg?.custom_domain),
+    image: primaryImage?.storage_path ? getStorageMediaUrl(primaryImage.storage_path) : undefined,
+    geo: { '@type': 'GeoCoordinates', latitude: original.latitude, longitude: original.longitude },
+    address: { '@type': 'PostalAddress', ...(original.address ? { streetAddress: original.address } : {}), addressLocality: seo.place.name, addressRegion: seo.place.region, addressCountry: seo.place.country },
+    containedInPlace: { '@type': 'City', name: seo.place.name },
+    ...(original.website_url ? { sameAs: original.website_url } : {}),
+  } : null;
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
+      {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />}
       <NavigationHeader orgSlug={params.orgSlug} />
       <TrackLocationView siteId={location.id} categories={siteCategoryKeys(location)} />
 

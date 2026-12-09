@@ -6,8 +6,11 @@ import { Footer } from '@/components/layout/Footer';
 import { createClient } from '@/lib/supabase/server';
 import { getOrgCategoryCounts } from '@/lib/org-categories';
 import { getT } from '@/lib/i18n/server';
+import { tenantPageMetadata } from '@/lib/seo';
 
 export async function generateMetadata({ params }: { params: { orgSlug: string } }) {
+  const seo = await tenantPageMetadata(params.orgSlug, 'start');
+  if (seo) return seo;
   const { data: org } = await createClient()
     .from('organizations')
     .select('app_name, name')

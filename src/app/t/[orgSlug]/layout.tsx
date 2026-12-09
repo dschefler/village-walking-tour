@@ -64,6 +64,7 @@ export async function generateMetadata({ params }: { params: { orgSlug: string }
     // `absolute` bypasses the root layout's title template
     // ('%s | Southampton Village Walking Tour') — without it, every
     // tenant's title silently got Southampton's name appended.
+    ...(org.custom_domain ? { metadataBase: new URL(`https://${org.custom_domain}`) } : {}),
     title: { absolute: title },
     description,
     keywords: org.seo_keywords || undefined,
@@ -88,6 +89,12 @@ export async function generateMetadata({ params }: { params: { orgSlug: string }
       images: org.logo_url ? [org.logo_url] : undefined,
     },
   };
+}
+
+// Browser toolbar color follows the tour's own primary color
+export async function generateViewport({ params }: { params: { orgSlug: string } }) {
+  const org = await getOrganization(params.orgSlug);
+  return org?.primary_color ? { themeColor: org.primary_color } : {};
 }
 
 function buildThemeCSS(org: Organization): string {

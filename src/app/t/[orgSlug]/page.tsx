@@ -12,6 +12,7 @@ import { OpenInstallButton } from '@/components/pwa/OpenInstallButton';
 import type { Tour } from '@/types';
 import { getT } from '@/lib/i18n/server';
 import { localized } from '@/lib/i18n';
+import { tenantSeo, tenantPath, homeJsonLd, getSeoOrg } from '@/lib/seo';
 
 async function getOrgAndTour(orgSlug: string) {
   const supabase = createClient();
@@ -40,6 +41,12 @@ async function getOrgAndTour(orgSlug: string) {
     .not('category', 'is', null);
 
   return { org, tour: tour as Tour | null, usesCategories: (categorized ?? 0) > 0 };
+}
+
+export async function generateMetadata({ params }: { params: { orgSlug: string } }) {
+  if (!tenantSeo(params.orgSlug)) return {};
+  const org = await getSeoOrg(params.orgSlug);
+  return { alternates: { canonical: tenantPath(params.orgSlug, '', org?.custom_domain) } };
 }
 
 export default async function TenantHomePage({
@@ -73,12 +80,15 @@ export default async function TenantHomePage({
   }
 
   const branding = heroBrandingFor(params.orgSlug);
+  const seoOrg = tenantSeo(params.orgSlug) ? await getSeoOrg(params.orgSlug) : null;
+  const jsonLd = seoOrg ? homeJsonLd(params.orgSlug, seoOrg) : null;
 
   const cardClass =
     'flex items-center gap-2.5 px-4 py-3 bg-primary hover:bg-primary/80 text-white rounded-lg shadow transition-colors border border-transparent hover:border-secondary';
 
   return (
     <div className="min-h-screen flex flex-col bg-black">
+      {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />}
       <div className="absolute top-0 left-0 right-0 z-50">
         <NavigationHeader transparent orgSlug={params.orgSlug} />
       </div>
@@ -102,7 +112,7 @@ export default async function TenantHomePage({
         <div className="relative z-10 container mx-auto px-4 text-center text-white">
           {branding ? (
             <h1 className="mb-6">
-              <span className="sr-only">{heading || t('Welcome to the Walking Tour')}</span>
+              <span className="sr-only">{(locale === 'en' && tenantSeo(params.orgSlug)?.homeHeading) || heading || t('Welcome to the Walking Tour')}</span>
               <Image
                 src={branding.logo.src}
                 alt=""
