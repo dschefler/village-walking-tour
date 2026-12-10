@@ -18,6 +18,77 @@ function ringCenter(ring: number[][]): [number, number] {
   ];
 }
 
+/** Signed area of a ring (positive when counter-clockwise in lng/lat) */
+function ringArea(ring: number[][]): number {
+  let a = 0;
+  for (let i = 0; i < ring.length - 1; i++) a += ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1];
+  return a / 2;
+}
+
+/**
+ * Overlap of two areas (Sutherland–Hodgman; the clip shape must be convex,
+ * which the street-block outlines are). Closed ring, or null if they don't meet.
+ */
+function ringOverlap(subject: number[][], clip: number[][]): number[][] | null {
+  const c = clip.slice(0, -1);
+  if (ringArea(clip) < 0) c.reverse();
+  let out = subject.slice(0, -1);
+  for (let i = 0; i < c.length && out.length; i++) {
+    const [a, b] = [c[i], c[(i + 1) % c.length]];
+    const inside = (p: number[]) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) >= 0;
+    const cross = (p: number[], q: number[]) => {
+      const [dx, dy] = [q[0] - p[0], q[1] - p[1]];
+      const t = ((a[0] - p[0]) * (b[1] - a[1]) - (a[1] - p[1]) * (b[0] - a[0])) / (dx * (b[1] - a[1]) - dy * (b[0] - a[0]));
+      return [p[0] + t * dx, p[1] + t * dy];
+    };
+    const input = out;
+    out = [];
+    input.forEach((p, k) => {
+      const prev = input[(k + input.length - 1) % input.length];
+      if (inside(p)) {
+        if (!inside(prev)) out.push(cross(prev, p));
+        out.push(p);
+      } else if (inside(prev)) out.push(cross(prev, p));
+    });
+  }
+  return out.length >= 3 ? [...out, out[0]] : null;
+}
+
+/** Registers a diagonal-line fill pattern in the given color; returns its image name */
+function useHatchPattern(color: string | undefined): string | null {
+  const { current: map } = useMap();
+  const name = color ? `hatch-${color.replace('#', '')}` : null;
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const m = map?.getMap();
+    if (!m || !name || !color) return;
+    const add = () => {
+      if (!m.hasImage(name)) {
+        const size = 16;
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = size;
+        const ctx = canvas.getContext('2d')!;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = 'square';
+        // Three strokes so the lines join up seamlessly from tile to tile
+        for (const o of [-size, 0, size]) {
+          ctx.beginPath();
+          ctx.moveTo(o, size);
+          ctx.lineTo(o + size, 0);
+          ctx.stroke();
+        }
+        m.addImage(name, ctx.getImageData(0, 0, size, size), { pixelRatio: 2 });
+      }
+      setReady(true);
+    };
+    add();
+    m.on('style.load', add);
+    return () => { m.off('style.load', add); };
+  }, [map, name, color]);
+  return ready ? name : null;
+}
+
 // Base-map layer the overlays are slipped under, so street names stay on top
 const BASE_LABELS = 'road-label';
 
@@ -65,6 +136,15 @@ export function AreaCircles({ sites, idSuffix = '' }: { sites: AreaSite[]; idSuf
     })),
   ];
 
+  // Overlapping areas: diagonal lines in the first area's color over the shared part
+  const hatches = (design?.hatchedOverlaps ?? []).flatMap(([top, under]) => {
+    const a = shapes.find((s) => s.name?.toLowerCase() === top.toLowerCase());
+    const b = shapes.find((s) => s.name?.toLowerCase() === under.toLowerCase());
+    const ring = a && b ? ringOverlap(b.ring, a.ring) : null;
+    return ring ? [{ tint: a!.tint, ring }] : [];
+  });
+  const hatchImage = useHatchPattern(hatches[0]?.tint);
+
   const data = {
     type: 'FeatureCollection' as const,
     features: shapes.map(({ id, tint, ring }) => ({
@@ -80,7 +160,7 @@ export function AreaCircles({ sites, idSuffix = '' }: { sites: AreaSite[]; idSuf
       .map(({ name, ring }) => ({
         type: 'Feature' as const,
         properties: { name: name! },
-        geometry: { type: 'Point' as const, coordinates: ringCenter(ring) },
+        geometry: { type: 'Point' as const, coordinates: design?.labelPoints?.[name!] ?? ringCenter(ring) },
       })),
   };
 
@@ -118,6 +198,24 @@ export function AreaCircles({ sites, idSuffix = '' }: { sites: AreaSite[]; idSuf
               />
             </>
           )}
+        </Source>
+      )}
+
+      {hatchImage && hatches.length > 0 && (
+        <Source
+          id={`area-hatch${idSuffix}`}
+          type="geojson"
+          data={{
+            type: 'FeatureCollection',
+            features: hatches.map(({ ring }) => ({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring] } })),
+          }}
+        >
+          <Layer
+            id={`area-hatch${idSuffix}`}
+            type="fill"
+            beforeId={beforeId}
+            paint={{ 'fill-pattern': hatchImage, 'fill-opacity': 0.55 }}
+          />
         </Source>
       )}
 

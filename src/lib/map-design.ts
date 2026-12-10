@@ -24,6 +24,10 @@ export interface MapDesign {
   blockNumbers: [string, number, number][];
   /** Districts shown on the map until a published neighborhood stop of the same name takes over */
   districts: { name: string; color: string; ring: [number, number][] }[];
+  /** Where an area's name is drawn, when the middle of its shape is a poor spot (e.g. right on the main street) */
+  labelPoints?: Record<string, [number, number]>;
+  /** Where two areas overlap, the overlap gets diagonal lines in the color of the area named first */
+  hatchedOverlaps?: [string, string][];
   /** Area overlays draw a dashed edge in their own color (instead of the tour colors) */
   tintedEdges: boolean;
 }
@@ -72,6 +76,13 @@ const MAP_DESIGNS: Record<string, MapDesign> = {
         ],
       },
     ],
+    // Cultural Center (Chapala to Anacapa) straddles State Street; its State to
+    // Anacapa half is shared with the Presidio, so its name goes in the middle
+    // of the Chapala half and the shared half is hatched in Presidio teal
+    labelPoints: {
+      'Cultural Center': [-119.6998941, 34.4190861],
+    },
+    hatchedOverlaps: [['Presidio Neighborhood', 'Cultural Center']],
     tintedEdges: true,
   },
 };
