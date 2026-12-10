@@ -91,6 +91,7 @@ function useHatchPattern(color: string | undefined): string | null {
 
 // Base-map layer the overlays are slipped under, so street names stay on top
 const BASE_LABELS = 'road-label';
+const POI_LABELS = 'poi-label';
 
 // Shaded circles (or exact outlines, see area-shapes) for stops that are a
 // neighborhood rather than one building. Each area has its own tint and its
@@ -214,7 +215,7 @@ export function AreaCircles({ sites, idSuffix = '' }: { sites: AreaSite[]; idSuf
             id={`area-hatch${idSuffix}`}
             type="fill"
             beforeId={beforeId}
-            paint={{ 'fill-pattern': hatchImage, 'fill-opacity': 0.55 }}
+            paint={{ 'fill-pattern': hatchImage, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 15, 0.55, 17, 0.3, 18, 0.2] }}
           />
         </Source>
       )}
@@ -279,6 +280,27 @@ function MainStreet({ design, idSuffix, beforeId }: { design: MapDesign; idSuffi
       ]);
       m.setPaintProperty(BASE_LABELS, 'text-color', ['case', major, '#1F2D36', '#000000']);
       m.setPaintProperty(BASE_LABELS, 'text-halo-width', ['case', major, 1.6, 1]);
+      // Place names (cafés, plazas, theaters…) sit on top of the shaded
+      // neighborhoods; the base map draws them thin with a faint halo, which
+      // washes out on a phone. Bold, slightly larger, darker, solid white edge.
+      if (m.getLayer(POI_LABELS)) {
+        m.setLayoutProperty(POI_LABELS, 'text-font', ['DIN Pro Bold', 'Arial Unicode MS Bold']);
+        m.setLayoutProperty(POI_LABELS, 'text-size', [
+          'step', ['zoom'], ['step', ['get', 'sizerank'], 19, 5, 13], 17, ['step', ['get', 'sizerank'], 19, 13, 13.5],
+        ]);
+        m.setPaintProperty(POI_LABELS, 'text-color', [
+          'match', ['get', 'class'],
+          'food_and_drink', 'hsl(30, 85%, 30%)',
+          'park_like', 'hsl(110, 70%, 18%)',
+          'education', 'hsl(30, 60%, 22%)',
+          'medical', 'hsl(10, 65%, 35%)',
+          'sport_and_leisure', 'hsl(210, 65%, 30%)',
+          'hsl(340, 12%, 26%)',
+        ]);
+        m.setPaintProperty(POI_LABELS, 'text-halo-color', '#FFFFFF');
+        m.setPaintProperty(POI_LABELS, 'text-halo-width', 1.8);
+        m.setPaintProperty(POI_LABELS, 'text-halo-blur', 0);
+      }
       const filter = m.getFilter(BASE_LABELS) as unknown[] | undefined;
       if (filter && !JSON.stringify(filter).includes(design.mainStreet.name)) {
         m.setFilter(BASE_LABELS, ['all', filter, ['!', isMain]] as never);
