@@ -1,9 +1,11 @@
 'use client';
 
-import { Source, Layer } from 'react-map-gl';
+import { useEffect, useState } from 'react';
+import { Source, Layer, Marker, useMap } from 'react-map-gl';
 import { useTenantOptional } from '@/lib/context/tenant-context';
 import { circleRing } from '@/lib/utils';
 import { getAreaShape, getAreaTint } from '@/lib/area-shapes';
+import { mapDesignFor, type MapDesign } from '@/lib/map-design';
 
 type AreaSite = { id: string; name?: string; latitude: number; longitude: number; is_area?: boolean; area_radius_m?: number };
 
@@ -16,59 +18,109 @@ function ringCenter(ring: number[][]): [number, number] {
   ];
 }
 
+// Base-map layer the overlays are slipped under, so street names stay on top
+const BASE_LABELS = 'road-label';
+
 // Shaded circles (or exact outlines, see area-shapes) for stops that are a
 // neighborhood rather than one building. Each area has its own tint and its
-// name in the middle; the edge is a dashed line in the tour's two colors.
+// name in the middle; the edge is a dashed line in the tour's two colors, or
+// in the area's own color for tours with a map design (see map-design).
 // Render inside a react-map-gl <Map>; layer ids are suffixed so several maps
 // on one page don't clash.
 export function AreaCircles({ sites, idSuffix = '' }: { sites: AreaSite[]; idSuffix?: string }) {
   const tenant = useTenantOptional();
-  const areas = sites.filter((s) => s.is_area);
-  if (areas.length === 0) return null;
+  const design = mapDesignFor(tenant?.organization.slug);
+  const { current: map } = useMap();
+  // Children can render before the base style has loaded; redraw once it has,
+  // so the overlays can be placed under the base map's street names
+  const [styleReady, setStyleReady] = useState(() => !!map?.getMap().isStyleLoaded());
+  useEffect(() => {
+    const m = map?.getMap();
+    if (!m) return;
+    if (m.isStyleLoaded()) { setStyleReady(true); return; }
+    const done = () => setStyleReady(true);
+    m.once('load', done);
+    m.once('idle', done);
+    return () => { m.off('load', done); m.off('idle', done); };
+  }, [map]);
+  const hasBaseLabels = styleReady && !!map?.getMap().getLayer(BASE_LABELS);
+  const beforeId = hasBaseLabels ? BASE_LABELS : undefined;
 
   const trackColor = tenant?.organization.secondary_color || tenant?.organization.primary_color || '#3B82F6';
   const dashColor = tenant?.organization.primary_color || '#1E3A8A';
-  const shapes = areas.map((s) => ({
-    site: s,
-    ring: getAreaShape(s.id) ?? circleRing(s.latitude, s.longitude, s.area_radius_m || 150),
-  }));
+  const shapes = [
+    ...sites.filter((s) => s.is_area).map((s) => ({
+      id: s.id,
+      name: s.name?.trim(),
+      tint: getAreaTint(s.id),
+      ring: getAreaShape(s.id) ?? circleRing(s.latitude, s.longitude, s.area_radius_m || 150),
+    })),
+    ...(design?.districts ?? []).map((d) => ({
+      id: `district:${d.name}`,
+      name: d.name,
+      tint: d.color,
+      ring: [...d.ring, d.ring[0]],
+    })),
+  ];
 
   const data = {
     type: 'FeatureCollection' as const,
-    features: shapes.map(({ site, ring }) => ({
+    features: shapes.map(({ id, tint, ring }) => ({
       type: 'Feature' as const,
-      properties: { id: site.id, tint: getAreaTint(site.id) },
+      properties: { id, tint },
       geometry: { type: 'Polygon' as const, coordinates: [ring] },
     })),
   };
   const labels = {
     type: 'FeatureCollection' as const,
     features: shapes
-      .filter(({ site }) => site.name)
-      .map(({ site, ring }) => ({
+      .filter((s) => s.name)
+      .map(({ name, ring }) => ({
         type: 'Feature' as const,
-        properties: { name: site.name!.trim() },
+        properties: { name: name! },
         geometry: { type: 'Point' as const, coordinates: ringCenter(ring) },
       })),
   };
 
   return (
     <>
-      <Source id={`area-circles${idSuffix}`} type="geojson" data={data}>
-        <Layer id={`area-fill${idSuffix}`} type="fill" paint={{ 'fill-color': ['get', 'tint'], 'fill-opacity': 0.22 }} />
-        <Layer
-          id={`area-track${idSuffix}`}
-          type="line"
-          layout={{ 'line-join': 'round' }}
-          paint={{ 'line-color': trackColor, 'line-width': 3, 'line-opacity': 0.8 }}
-        />
-        <Layer
-          id={`area-outline${idSuffix}`}
-          type="line"
-          layout={{ 'line-join': 'round' }}
-          paint={{ 'line-color': dashColor, 'line-width': 3, 'line-dasharray': [2, 2] }}
-        />
-      </Source>
+      {shapes.length > 0 && (
+        <Source id={`area-circles${idSuffix}`} type="geojson" data={data}>
+          <Layer
+            id={`area-fill${idSuffix}`}
+            type="fill"
+            beforeId={design ? beforeId : undefined}
+            paint={{ 'fill-color': ['get', 'tint'], 'fill-opacity': design ? 0.3 : 0.22 }}
+          />
+          {design?.tintedEdges ? (
+            <Layer
+              id={`area-outline${idSuffix}`}
+              type="line"
+              beforeId={beforeId}
+              layout={{ 'line-join': 'round' }}
+              paint={{ 'line-color': ['get', 'tint'], 'line-width': 2.5, 'line-dasharray': [2, 1.5] }}
+            />
+          ) : (
+            <>
+              <Layer
+                id={`area-track${idSuffix}`}
+                type="line"
+                layout={{ 'line-join': 'round' }}
+                paint={{ 'line-color': trackColor, 'line-width': 3, 'line-opacity': 0.8 }}
+              />
+              <Layer
+                id={`area-outline${idSuffix}`}
+                type="line"
+                layout={{ 'line-join': 'round' }}
+                paint={{ 'line-color': dashColor, 'line-width': 3, 'line-dasharray': [2, 2] }}
+              />
+            </>
+          )}
+        </Source>
+      )}
+
+      {design && styleReady && <MainStreet design={design} idSuffix={idSuffix} beforeId={beforeId} />}
+
       {labels.features.length > 0 && (
         <Source id={`area-labels${idSuffix}`} type="geojson" data={labels}>
           <Layer
@@ -84,10 +136,148 @@ export function AreaCircles({ sites, idSuffix = '' }: { sites: AreaSite[]; idSuf
               'text-max-width': 8,
               'text-allow-overlap': true,
             }}
-            paint={{ 'text-color': dashColor, 'text-halo-color': '#FFFFFF', 'text-halo-width': 1.5 }}
+            paint={
+              design
+                ? { 'text-color': '#22313A', 'text-halo-color': '#FFFFFF', 'text-halo-width': 1.8 }
+                : { 'text-color': dashColor, 'text-halo-color': '#FFFFFF', 'text-halo-width': 1.5 }
+            }
           />
         </Source>
       )}
+
+      {design && <BlockNumbers design={design} />}
+    </>
+  );
+}
+
+/**
+ * The tour's main street drawn big and white with a dark edge and its own
+ * label, plus bolder names for the major cross streets. Uses the base map's
+ * own street geometry, so the highlight follows the real street.
+ */
+function MainStreet({ design, idSuffix, beforeId }: { design: MapDesign; idSuffix: string; beforeId?: string }) {
+  const { current: map } = useMap();
+  const isMain: unknown[] = ['in', design.mainStreet.name, ['coalesce', ['get', 'name'], '']];
+
+  // Restyle the base map's street names once: major streets bold, the main
+  // street's own small label hidden (it gets the big one below)
+  useEffect(() => {
+    const m = map?.getMap();
+    if (!m) return;
+    const apply = () => {
+      if (!m.getLayer(BASE_LABELS)) return;
+      const major = ['any', ...design.majorStreets.map((n) => ['in', n, ['coalesce', ['get', 'name'], '']])];
+      m.setLayoutProperty(BASE_LABELS, 'text-font', [
+        'case', major, ['literal', ['DIN Pro Bold', 'Arial Unicode MS Bold']],
+        ['literal', ['DIN Pro Regular', 'Arial Unicode MS Regular']],
+      ]);
+      m.setLayoutProperty(BASE_LABELS, 'text-size', [
+        'interpolate', ['linear'], ['zoom'],
+        12, ['case', major, 11, 9],
+        16, ['case', major, 15, 12],
+        18, ['case', major, 18, 14],
+      ]);
+      m.setPaintProperty(BASE_LABELS, 'text-color', ['case', major, '#1F2D36', '#000000']);
+      m.setPaintProperty(BASE_LABELS, 'text-halo-width', ['case', major, 1.6, 1]);
+      const filter = m.getFilter(BASE_LABELS) as unknown[] | undefined;
+      if (filter && !JSON.stringify(filter).includes(design.mainStreet.name)) {
+        m.setFilter(BASE_LABELS, ['all', filter, ['!', isMain]] as never);
+      }
+    };
+    // isStyleLoaded() is false while tiles are still loading, so also try at
+    // the first idle; reapply if the style is ever swapped
+    apply();
+    m.once('idle', apply);
+    m.on('style.load', apply);
+    return () => { m.off('idle', apply); m.off('style.load', apply); };
+  }, [map, design]);
+
+  if (!map?.getMap().getSource('composite')) return null;
+
+  return (
+    <>
+      <Layer
+        id={`main-street-case${idSuffix}`}
+        type="line"
+        source="composite"
+        source-layer="road"
+        beforeId={beforeId}
+        filter={isMain as never}
+        layout={{ 'line-join': 'round', 'line-cap': 'round' }}
+        paint={{
+          'line-color': '#31434E',
+          'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 12, 5, 14, 11, 16, 22, 18, 52],
+        }}
+      />
+      <Layer
+        id={`main-street${idSuffix}`}
+        type="line"
+        source="composite"
+        source-layer="road"
+        beforeId={beforeId}
+        filter={isMain as never}
+        layout={{ 'line-join': 'round', 'line-cap': 'round' }}
+        paint={{
+          'line-color': '#FFFFFF',
+          'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 12, 3, 14, 8, 16, 18, 18, 46],
+        }}
+      />
+      <Source
+        id={`main-street-labels${idSuffix}`}
+        type="geojson"
+        data={{
+          type: 'FeatureCollection',
+          features: design.mainStreet.labelPoints.map((coordinates) => ({
+            type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates },
+          })),
+        }}
+      >
+        <Layer
+          id={`main-street-label${idSuffix}`}
+          type="symbol"
+          minzoom={13}
+          layout={{
+            'text-field': design.mainStreet.label,
+            'text-font': ['DIN Pro Bold', 'Arial Unicode MS Bold'],
+            'text-size': ['interpolate', ['linear'], ['zoom'], 13, 11, 16, 15, 18, 20],
+            'text-letter-spacing': 0.15,
+            'text-rotate': design.mainStreet.labelAngle,
+            'text-rotation-alignment': 'map',
+            'text-allow-overlap': true,
+          }}
+          paint={{ 'text-color': '#22313A', 'text-halo-color': '#FFFFFF', 'text-halo-width': 2 }}
+        />
+      </Source>
+    </>
+  );
+}
+
+/** Small "block number" pills beside the main street, shown once zoomed in */
+function BlockNumbers({ design }: { design: MapDesign }) {
+  const { current: map } = useMap();
+  const [zoom, setZoom] = useState(() => map?.getZoom() ?? 0);
+
+  useEffect(() => {
+    if (!map) return;
+    const onZoom = () => setZoom(map.getZoom());
+    onZoom();
+    map.on('zoomend', onZoom);
+    return () => { map.off('zoomend', onZoom); };
+  }, [map]);
+
+  if (zoom < 14.5) return null;
+  return (
+    <>
+      {design.blockNumbers.map(([label, lng, lat]) => (
+        <Marker key={label} longitude={lng} latitude={lat} anchor="center" style={{ pointerEvents: 'none', zIndex: 0 }}>
+          <span
+            className="block rounded-full bg-[#22313A] text-white text-[10px] font-extrabold leading-none px-1.5 py-[3px] border border-white shadow-sm select-none"
+            aria-hidden="true"
+          >
+            {label}
+          </span>
+        </Marker>
+      ))}
     </>
   );
 }

@@ -5,26 +5,27 @@
  * from OpenStreetMap street intersections.
  */
 const AREA_SHAPES: Record<string, [number, number][]> = {
-  // Presidio Neighborhood — State, Ortega, Garden and Carrillo Streets
+  // Presidio Neighborhood — from the client's district map (December 2026)
   '1da0313f-071c-4a6d-9985-c07f17161fc8': [
-    [-119.7018996, 34.4214773], // State & Carrillo
-    [-119.6984874, 34.4246713], // Garden & Carrillo
-    [-119.6946682, 34.4218649], // Garden & Ortega
-    [-119.698062, 34.4186788], // State & Ortega
+    [-119.7018878, 34.4214342],
+    [-119.6985812, 34.4246892],
+    [-119.6947854, 34.4218218],
+    [-119.6981671, 34.4186604],
   ],
-  // Haley Corridor — State, Cota, Milpas and Montecito Streets
+  // Haley Corridor — from the client's district map (December 2026)
   '14fc2ecb-c844-4958-8d5c-88944f1bf7ee': [
-    [-119.6967864, 34.417739], // State & Cota
-    [-119.6866413, 34.4272767], // Milpas & Cota
-    [-119.6827908, 34.4244583], // Milpas & Montecito
-    [-119.692935, 34.4149309], // State & Montecito
+    [-119.6962166, 34.4172833],
+    [-119.6860027, 34.4268008],
+    [-119.6853611, 34.4263406],
+    [-119.6840565, 34.4253884],
+    [-119.6942425, 34.4158849],
   ],
-  // The Funk Zone — State, Montecito (US 101), Garden and Cabrillo
+  // The Funk Zone — from the client's district map (December 2026)
   'ee7f7fde-82c9-45c9-974a-34266f67a27e': [
-    [-119.692935, 34.4149309], // State & Montecito
-    [-119.6893001, 34.417953], // Garden & Montecito (Garden passes under 101 here)
-    [-119.6867684, 34.4143046], // Garden & Cabrillo
-    [-119.689196, 34.4121844], // State & Cabrillo
+    [-119.6927104, 34.4149095],
+    [-119.6893458, 34.4177294],
+    [-119.6867323, 34.414012],
+    [-119.6891077, 34.4120577],
   ],
   // Santa Barbara Farmers Market — a cross of closed streets about 30 m wide:
   // State from Cañon Perdido to Figueroa (900–1000 blocks) and Carrillo from
@@ -43,22 +44,19 @@ const AREA_SHAPES: Record<string, [number, number][]> = {
     [-119.7030824, 34.4225252], // State at Figueroa
     [-119.7032996, 34.422324],
   ],
-  // Old Town — the 400, 500 and 600 blocks of State Street, Gutierrez to
-  // Ortega, about 40 m either side of the street to take in the storefronts
+  // Old Town — the 400 to 600 blocks, from the client's district map (December 2026)
   '433cbf0c-60b5-4859-9395-5068e71a69a5': [
-    [-119.6939311, 34.4161216], // State & Gutierrez, Anacapa side
-    [-119.6977731, 34.4189495], // State & Ortega, Anacapa side
-    [-119.6983509, 34.4184081], // State & Ortega, Chapala side
-    [-119.6945089, 34.4155802], // State & Gutierrez, Chapala side
+    [-119.6992421, 34.4176196],
+    [-119.697032, 34.4197614],
+    [-119.6931481, 34.4169293],
+    [-119.6953583, 34.4148051],
   ],
-  // ARTS District — bounded by Sola (north), Anacapa (east),
-  // Carrillo (south) and Chapala (west). Sola & Anacapa is completed from the
-  // other three corners; OpenStreetMap was unreachable for that one.
+  // Arts District — from the client's district map (December 2026)
   '772b4346-a2b0-4a77-aa81-ee176791bce8': [
-    [-119.7081684, 34.4241589], // Sola & Chapala
-    [-119.7058813, 34.4263074], // Sola & Anacapa
-    [-119.7007536, 34.4225457], // Carrillo & Anacapa (OSM node 13348462397)
-    [-119.7030190, 34.4203970], // Carrillo & Chapala (OSM node 165420618)
+    [-119.7082264, 34.4242042],
+    [-119.7059991, 34.4263158],
+    [-119.7011003, 34.4226325],
+    [-119.7031753, 34.4205084],
   ],
   // Stearns Wharf — the whole pier, traced from OpenStreetMap way 37312248
   '52f42fc1-f5c9-47c3-8216-83ab207cee2b': [
@@ -102,13 +100,13 @@ export function getAreaShape(siteId: string): [number, number][] | null {
  */
 const AREA_TINTS = ['#F59E0B', '#10B981', '#8B5CF6', '#EC4899', '#06B6D4', '#EF4444', '#84CC16', '#6366F1'];
 const AREA_TINT_BY_ID: Record<string, string> = {
-  '1da0313f-071c-4a6d-9985-c07f17161fc8': '#F59E0B', // Presidio Neighborhood — amber
-  '14fc2ecb-c844-4958-8d5c-88944f1bf7ee': '#10B981', // Haley Corridor — emerald
-  'ee7f7fde-82c9-45c9-974a-34266f67a27e': '#8B5CF6', // The Funk Zone — violet
+  '1da0313f-071c-4a6d-9985-c07f17161fc8': '#247D83', // Presidio Neighborhood — teal (client's district map)
+  '14fc2ecb-c844-4958-8d5c-88944f1bf7ee': '#4BA98B', // Haley Corridor — green (client's district map)
+  'ee7f7fde-82c9-45c9-974a-34266f67a27e': '#9C84CF', // The Funk Zone — lavender (client's district map)
   'b014dc05-c5d1-4a16-a7a3-c5394db28712': '#EC4899', // Farmers Market — pink
-  '52f42fc1-f5c9-47c3-8216-83ab207cee2b': '#06B6D4', // Stearns Wharf — cyan
-  '772b4346-a2b0-4a77-aa81-ee176791bce8': '#B79B5C', // ARTS District — the gold from its logo
-  '433cbf0c-60b5-4859-9395-5068e71a69a5': '#EF4444', // Old Town — red
+  '52f42fc1-f5c9-47c3-8216-83ab207cee2b': '#3498C6', // Stearns Wharf — blue (client's district map)
+  '772b4346-a2b0-4a77-aa81-ee176791bce8': '#FFEB42', // Arts District — yellow (client's district map)
+  '433cbf0c-60b5-4859-9395-5068e71a69a5': '#E28D67', // Old Town — terracotta (client's district map)
 };
 
 export function getAreaTint(siteId: string): string {
