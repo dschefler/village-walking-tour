@@ -22,7 +22,7 @@ export interface MapDesign {
   majorStreets: string[];
   /** Block-number pills beside the main street: [label, longitude, latitude] */
   blockNumbers: [string, number, number][];
-  /** Districts shown on the map that are not stops */
+  /** Districts shown on the map until a published neighborhood stop of the same name takes over */
   districts: { name: string; color: string; ring: [number, number][] }[];
   /** Area overlays draw a dashed edge in their own color (instead of the tour colors) */
   tintedEdges: boolean;
@@ -69,22 +69,6 @@ const MAP_DESIGNS: Record<string, MapDesign> = {
           [-119.7006154, 34.4225581],
           [-119.697032, 34.4197614],
           [-119.6992421, 34.4176196],
-        ],
-      },
-      {
-        // The whole pier, traced from OpenStreetMap way 37312248
-        name: 'Stearns Wharf',
-        color: '#3498C6',
-        ring: [
-          [-119.6870921, 34.4107032], [-119.6871122, 34.4106824], [-119.6869941, 34.4106048],
-          [-119.6870875, 34.410508], [-119.6859507, 34.4097611], [-119.6859182, 34.4097948],
-          [-119.6857463, 34.4097759], [-119.6854547, 34.4092728], [-119.6855493, 34.4092355],
-          [-119.6854701, 34.4090988], [-119.685412, 34.4090827], [-119.685276, 34.4088362],
-          [-119.6851996, 34.4088134], [-119.685092, 34.4086318], [-119.6851113, 34.4080262],
-          [-119.6848385, 34.4080203], [-119.6848088, 34.4089492], [-119.685915, 34.41096],
-          [-119.6860347, 34.4109151], [-119.6856493, 34.4102145], [-119.6859288, 34.4101098],
-          [-119.6865745, 34.4105334], [-119.6865945, 34.4105127], [-119.6887965, 34.4119576],
-          [-119.6888767, 34.4118744],
         ],
       },
     ],

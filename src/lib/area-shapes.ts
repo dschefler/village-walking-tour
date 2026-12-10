@@ -58,6 +58,13 @@ const AREA_SHAPES: Record<string, [number, number][]> = {
     [-119.7011003, 34.4226325],
     [-119.7031753, 34.4205084],
   ],
+  // Cultural Center — from the client's district map (December 2026)
+  '4384a30e-0491-4055-83f4-cf658ca5fa11': [
+    [-119.7029328, 34.4204341],
+    [-119.7006154, 34.4225581],
+    [-119.697032, 34.4197614],
+    [-119.6992421, 34.4176196],
+  ],
   // Stearns Wharf — the whole pier, traced from OpenStreetMap way 37312248
   '52f42fc1-f5c9-47c3-8216-83ab207cee2b': [
     [-119.6870921, 34.4107032],
@@ -106,6 +113,7 @@ const AREA_TINT_BY_ID: Record<string, string> = {
   'b014dc05-c5d1-4a16-a7a3-c5394db28712': '#EC4899', // Farmers Market — pink
   '52f42fc1-f5c9-47c3-8216-83ab207cee2b': '#3498C6', // Stearns Wharf — blue (client's district map)
   '772b4346-a2b0-4a77-aa81-ee176791bce8': '#FFEB42', // Arts District — yellow (client's district map)
+  '4384a30e-0491-4055-83f4-cf658ca5fa11': '#FF45AA', // Cultural Center — pink (client's district map)
   '433cbf0c-60b5-4859-9395-5068e71a69a5': '#E28D67', // Old Town — terracotta (client's district map)
 };
 

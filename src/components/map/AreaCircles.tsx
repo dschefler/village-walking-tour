@@ -55,7 +55,9 @@ export function AreaCircles({ sites, idSuffix = '' }: { sites: AreaSite[]; idSuf
       tint: getAreaTint(s.id),
       ring: getAreaShape(s.id) ?? circleRing(s.latitude, s.longitude, s.area_radius_m || 150),
     })),
-    ...(design?.districts ?? []).map((d) => ({
+    ...(design?.districts ?? [])
+      .filter((d) => !sites.some((s) => s.is_area && s.name?.trim().toLowerCase() === d.name.toLowerCase()))
+      .map((d) => ({
       id: `district:${d.name}`,
       name: d.name,
       tint: d.color,
