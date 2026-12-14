@@ -171,6 +171,9 @@ function estimateSteps(distanceMeters: number): string {
   return `${(steps / 1000).toFixed(1)}k steps`;
 }
 
+/** Beyond this the visitor isn't walking from where they are (about 2 miles) */
+const MAX_APPROACH_METERS = 3200;
+
 function TourNotificationContainer({
   createdRoute,
   userLocation,
@@ -300,9 +303,18 @@ export default function CreateYourTourPage() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sites]);
 
-  const totalDistance = useMemo(() => {
-    return calculateTotalDistance(createdRoute);
-  }, [createdRoute]);
+  // Walk from where the visitor started to the first stop, once GPS has them.
+  // Left out of the totals when they're far away (not walking there).
+  const approachMeters = useMemo(() => {
+    if (!savedLocation || createdRoute.length === 0) return null;
+    const first = createdRoute[0];
+    return calculateDistance(savedLocation.latitude, savedLocation.longitude, first.latitude, first.longitude);
+  }, [savedLocation, createdRoute]);
+  const approachCounted = approachMeters !== null && approachMeters <= MAX_APPROACH_METERS;
+  const totalDistance = useMemo(
+    () => calculateTotalDistance(createdRoute) + (approachCounted ? approachMeters! : 0),
+    [createdRoute, approachCounted, approachMeters],
+  );
 
   // Sites filtered by selected curated tour category
   const filteredSites = useMemo(() => {
@@ -405,7 +417,8 @@ export default function CreateYourTourPage() {
   // Auto-load Mapbox route whenever the tour is created or travel mode changes.
   // This removes the need for any button click — route appears automatically.
   useEffect(() => {
-    if (!tourCreated || createdRoute.length < 2) {
+    // One stop still gets a route when we know where the visitor is starting from
+    if (!tourCreated || createdRoute.length === 0 || (createdRoute.length < 2 && !savedLocation)) {
       setMapboxRoute(null);
       setNavSteps([]);
       setMapboxFailed(false);
@@ -724,6 +737,25 @@ export default function CreateYourTourPage() {
                       </div>
                     )}
                   </div>
+
+                  {/* What the totals cover: the walk from you to stop 1 is included once GPS has you */}
+                  {approachMeters !== null ? (
+                    approachCounted ? (
+                      <p className="mt-1 text-xs text-gray-500">
+                        Includes {formatDistanceImperial(approachMeters)} from your location to the first stop.
+                      </p>
+                    ) : (
+                      <p className="mt-1 text-xs text-gray-500">
+                        You&apos;re {formatDistanceImperial(approachMeters)} from the first stop. Totals are for the walk between stops.
+                      </p>
+                    )
+                  ) : (
+                    <p className="mt-1 text-xs text-gray-500">
+                      {createdRoute.length === 1
+                        ? 'Finding your location to measure the walk to this stop…'
+                        : 'Walk between stops. The distance from you to the first stop is added once your location is found.'}
+                    </p>
+                  )}
 
                   {/* Route Order */}
                   <div className="mt-4 space-y-2">
