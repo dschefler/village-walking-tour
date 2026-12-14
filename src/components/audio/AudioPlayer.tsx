@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Play, Pause, SkipBack, SkipForward, Volume2, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
@@ -56,12 +56,15 @@ export function AudioPlayer({
     }
   }, [audioUrl, siteId, currentSiteId, load]);
 
-  // Auto-play if requested
+  // Auto-play once when opened. Without the guard, finishing (isPlaying going
+  // false) re-ran this and started the narration over, so it looped forever.
+  const autoPlayedFor = useRef<string | null>(null);
   useEffect(() => {
-    if (autoPlay && !isLoading && currentSiteId === siteId && !isPlaying) {
+    if (autoPlay && !isLoading && currentSiteId === siteId && !isPlaying && autoPlayedFor.current !== audioUrl) {
+      autoPlayedFor.current = audioUrl;
       play();
     }
-  }, [autoPlay, isLoading, currentSiteId, siteId, isPlaying, play]);
+  }, [autoPlay, isLoading, currentSiteId, siteId, isPlaying, play, audioUrl]);
 
   const handleSeek = (value: number[]) => {
     seekPercent(value[0]);

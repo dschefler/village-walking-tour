@@ -58,7 +58,7 @@ export function useAudioPlayer() {
         },
         onend: () => {
           setIsPlaying(false);
-          setProgress(duration);
+          setProgress(howlRef.current?.duration() || 0);
         },
         onplayerror: () => {
           setIsPlaying(false);
@@ -66,7 +66,7 @@ export function useAudioPlayer() {
         },
       });
     },
-    [setIsLoading, setError, setCurrentSiteId, setProgress, setDuration, setIsPlaying, duration]
+    [setIsLoading, setError, setCurrentSiteId, setProgress, setDuration, setIsPlaying]
   );
 
   const play = useCallback(() => {
