@@ -1,0 +1,9 @@
+/**
+ * Features a tour can switch off. Everything is on unless listed here.
+ */
+const STAMPS_OFF = new Set(['state-street']);
+
+/** Digital stamp card: stamp per stop, "stamp earned" animation, stamps on Tour Complete */
+export function stampsEnabled(orgSlug?: string | null): boolean {
+  return !orgSlug || !STAMPS_OFF.has(orgSlug);
+}

@@ -7,6 +7,7 @@ import type { AboutGalleryLayout, AboutPhoto } from '@/types';
 import { getT } from '@/lib/i18n/server';
 import { localized, type Translations } from '@/lib/i18n';
 import { tenantPageMetadata } from '@/lib/seo';
+import { stampsEnabled } from '@/lib/tenant-features';
 
 export async function generateMetadata({ params }: { params: { orgSlug: string } }) {
   return (await tenantPageMetadata(params.orgSlug, 'about')) ?? {};
@@ -77,7 +78,9 @@ export default async function TenantAboutPage({
             {t('Each stop on the tour includes photos, descriptions, and audio guides to help you connect with the stories and people behind the places you visit.')}
           </p>
           <p className="leading-relaxed">
-            {t('Use the app to create a personalized tour from any combination of sites, choose walking or driving directions, and let GPS guide you from stop to stop. Earn stamps as you visit each location, and unlock fun facts along the way.')}
+            {stampsEnabled(params.orgSlug)
+              ? t('Use the app to create a personalized tour from any combination of sites, choose walking or driving directions, and let GPS guide you from stop to stop. Earn stamps as you visit each location, and unlock fun facts along the way.')
+              : t('Use the app to create a personalized tour from any combination of sites, choose walking or driving directions, and let GPS guide you from stop to stop, with audio and photos at each location.')}
           </p>
           {org?.contact_address && (
             <p className="leading-relaxed text-muted-foreground">

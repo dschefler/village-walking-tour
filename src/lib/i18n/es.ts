@@ -73,6 +73,8 @@ export const ES: Record<string, string> = {
   "Downtown parking info": "Información de estacionamiento en el centro",
   "Each location can have multiple facts — they rotate as you visit": "Cada lugar puede tener varios datos curiosos, que van cambiando en cada visita",
   "Each stop on the tour includes photos, descriptions, and audio guides to help you connect with the stories and people behind the places you visit.": "Cada parada del recorrido incluye fotos, descripciones y audioguías para que conectes con las historias y las personas detrás de los lugares que visitas.",
+  "Everything you need to get started — from installing the app and enabling GPS to building your own route and exploring each stop.": "Todo lo que necesitas para empezar: desde instalar la app y activar el GPS hasta crear tu propia ruta y explorar cada parada.",
+  "Use the app to create a personalized tour from any combination of sites, choose walking or driving directions, and let GPS guide you from stop to stop, with audio and photos at each location.": "Usa la app para crear un recorrido personalizado con los sitios que elijas, escoge indicaciones a pie o en auto y deja que el GPS te guíe de parada en parada, con audio y fotos en cada lugar.",
   "Earn a digital stamp each time you visit a location during your tour. Collect all the stamps to complete the tour.": "Gana un sello digital cada vez que visites un lugar durante tu recorrido. Reúne todos los sellos para completarlo.",
   "Enable GPS & Location Access": "Activa el GPS y el acceso a tu ubicación",
   "Enable location for in-app directions": "Activa tu ubicación para ver indicaciones en la app",

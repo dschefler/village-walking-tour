@@ -24,6 +24,7 @@ import { ImageGallery } from '@/components/gallery/ImageGallery';
 import { SyncButton } from '@/components/pwa/OfflineIndicator';
 import { StampCard } from '@/components/tour/StampCard';
 import { StampEarnedOverlay } from '@/components/tour/StampEarnedOverlay';
+import { stampsEnabled } from '@/lib/tenant-features';
 import { TourCompleteOverlay } from '@/components/tour/TourCompleteOverlay';
 import { DidYouKnowPopup } from '@/components/tour/DidYouKnowPopup';
 import { FeedbackModal } from '@/components/tour/FeedbackModal';
@@ -48,6 +49,7 @@ export default function TenantTourPage() {
   const router = useRouter();
   const tourId = params.tourId as string;
   const orgSlug = params.orgSlug as string;
+  const stamps = stampsEnabled(orgSlug);
 
   const tenant = useTenantOptional();
   const orgName = tenant?.organization.name ?? '';
@@ -393,12 +395,14 @@ export default function TenantTourPage() {
             <SyncButton onSync={handleSync} isSyncing={isSyncing} className="hidden md:flex" />
           </div>
         </div>
-        <StampCard
-          sites={tour.sites}
-          visitedSiteIds={progress?.visitedSites || []}
-          justStampedSiteId={justStampedSiteId}
-          accent
-        />
+        {stamps && (
+          <StampCard
+            sites={tour.sites}
+            visitedSiteIds={progress?.visitedSites || []}
+            justStampedSiteId={justStampedSiteId}
+            accent
+          />
+        )}
 
         {/* Navigation bar */}
         {navigatingToSite ? (
@@ -711,7 +715,7 @@ export default function TenantTourPage() {
         </div>
       )}
 
-      {showStampEarned && (
+      {stamps && showStampEarned && (
         <StampEarnedOverlay
           siteOrder={stampedSiteOrder}
           visitedCount={visitedCount}
@@ -733,6 +737,7 @@ export default function TenantTourPage() {
 
       {showTourComplete && (
         <TourCompleteOverlay
+          showStamps={stamps}
           sites={tour.sites}
           visitedSiteIds={progress?.visitedSites || []}
           onBrowseSites={() => {

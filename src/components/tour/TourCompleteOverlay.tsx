@@ -8,6 +8,8 @@ import { useTenantOptional } from '@/lib/context/tenant-context';
 import type { Site } from '@/types';
 
 interface TourCompleteOverlayProps {
+  /** Show the stamp card (off for tours without stamps) */
+  showStamps?: boolean;
   sites: Site[];
   visitedSiteIds: string[];
   onBrowseSites: () => void;
@@ -18,6 +20,7 @@ interface TourCompleteOverlayProps {
 const EXTRA_CONFETTI = ['#FFD700', '#22C55E', '#F97316', '#A855F7', '#EC4899', '#06B6D4'];
 
 export function TourCompleteOverlay({
+  showStamps = true,
   sites,
   visitedSiteIds,
   onBrowseSites,
@@ -85,14 +88,18 @@ export function TourCompleteOverlay({
         </div>
 
         {/* Stamp card with shimmer */}
-        <div className="relative px-2 py-4">
-          <StampCard
-            sites={sites}
-            visitedSiteIds={visitedSiteIds}
-          />
-          {/* Shimmer overlay */}
-          <div className="absolute inset-0 animate-shimmer pointer-events-none rounded-lg" />
-        </div>
+        {showStamps ? (
+          <div className="relative px-2 py-4">
+            <StampCard
+              sites={sites}
+              visitedSiteIds={visitedSiteIds}
+            />
+            {/* Shimmer overlay */}
+            <div className="absolute inset-0 animate-shimmer pointer-events-none rounded-lg" />
+          </div>
+        ) : (
+          <div className="pt-4" />
+        )}
 
         {phase === 'celebrate' ? (
           /* Phase 1 — celebration CTAs */

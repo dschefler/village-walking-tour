@@ -26,6 +26,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getT } from '@/lib/i18n/server';
 import { rich } from '@/lib/i18n/rich';
 import { tenantPageMetadata } from '@/lib/seo';
+import { stampsEnabled } from '@/lib/tenant-features';
 
 export async function generateMetadata({ params }: { params: { orgSlug: string } }) {
   return (await tenantPageMetadata(params.orgSlug, 'how-to-use')) ?? {};
@@ -59,7 +60,9 @@ export default async function TenantHowToUsePage({
         <div className="container mx-auto px-4">
           <h1 className="text-3xl md:text-4xl font-bold mb-4">{t('How to Use')}</h1>
           <p className="text-lg opacity-90 max-w-2xl">
-            {t('Everything you need to get started — from installing the app and enabling GPS to building your own route and collecting stamps at each stop.')}
+            {stampsEnabled(params.orgSlug)
+              ? t('Everything you need to get started — from installing the app and enabling GPS to building your own route and collecting stamps at each stop.')
+              : t('Everything you need to get started — from installing the app and enabling GPS to building your own route and exploring each stop.')}
           </p>
         </div>
       </header>
@@ -331,27 +334,29 @@ export default async function TenantHowToUsePage({
               </CardContent>
             </Card>
 
-            {/* Stamp Card */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-3">
-                  <div className="p-2 bg-primary/10 rounded-lg"><Stamp className="w-5 h-5 text-primary" /></div>
-                  {t("Stamp Card")}
-                </CardTitle>
-                <CardDescription>
-                  {t("Earn a digital stamp each time you visit a location during your tour. Collect all the stamps to complete the tour.")}
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <ol className="list-decimal list-inside space-y-2 text-sm text-muted-foreground">
-                  <li>{t("Stamps are earned automatically when an arrival alert fires at a stop")}</li>
-                  <li>{t("A stamp animation plays on screen — look for it when you arrive")}</li>
-                  <li>{t("View your collected stamps in the tour progress section")}</li>
-                  <li>{rich(t("When all stops are visited, a **Tour Complete** screen appears"))}</li>
-                  <li>{t("Stamps are saved to your device — they persist if you close and reopen the app")}</li>
-                </ol>
-              </CardContent>
-            </Card>
+            {/* Stamp Card (not on tours without stamps) */}
+            {stampsEnabled(params.orgSlug) && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-3">
+                    <div className="p-2 bg-primary/10 rounded-lg"><Stamp className="w-5 h-5 text-primary" /></div>
+                    {t("Stamp Card")}
+                  </CardTitle>
+                  <CardDescription>
+                    {t("Earn a digital stamp each time you visit a location during your tour. Collect all the stamps to complete the tour.")}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ol className="list-decimal list-inside space-y-2 text-sm text-muted-foreground">
+                    <li>{t("Stamps are earned automatically when an arrival alert fires at a stop")}</li>
+                    <li>{t("A stamp animation plays on screen — look for it when you arrive")}</li>
+                    <li>{t("View your collected stamps in the tour progress section")}</li>
+                    <li>{rich(t("When all stops are visited, a **Tour Complete** screen appears"))}</li>
+                    <li>{t("Stamps are saved to your device — they persist if you close and reopen the app")}</li>
+                  </ol>
+                </CardContent>
+              </Card>
+            )}
 
             {/* Fun Facts */}
             <Card>
