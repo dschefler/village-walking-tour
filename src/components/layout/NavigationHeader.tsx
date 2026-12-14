@@ -1,5 +1,6 @@
 'use client';
 
+import { showsNameBesideLogo } from '@/lib/tenant-features';
 import { useState, useEffect } from 'react';
 import type { OrgCuratedTour } from '@/types';
 import Link from 'next/link';
@@ -94,7 +95,7 @@ export function NavigationHeader({ transparent = false, orgSlug }: NavigationHea
               height={48}
               className="rounded-full"
             />
-            <span className="text-sm">{siteName}</span>
+            {showsNameBesideLogo(isTenant ? orgSlug : null) && <span className="text-sm">{siteName}</span>}
           </Link>
 
           {/* Desktop Navigation */}

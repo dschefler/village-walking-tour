@@ -7,3 +7,10 @@ const STAMPS_OFF = new Set(['state-street']);
 export function stampsEnabled(orgSlug?: string | null): boolean {
   return !orgSlug || !STAMPS_OFF.has(orgSlug);
 }
+
+/** Tours whose logo already spells out the name, so the menu bar shows the logo alone */
+const LOGO_HAS_NAME = new Set(['state-street']);
+
+export function showsNameBesideLogo(orgSlug?: string | null): boolean {
+  return !orgSlug || !LOGO_HAS_NAME.has(orgSlug);
+}
