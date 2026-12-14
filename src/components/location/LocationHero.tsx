@@ -1,7 +1,8 @@
 'use client';
 
 import Image from 'next/image';
-import { MapPin } from 'lucide-react';
+import { MapPin, ArrowLeft } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import type { Media } from '@/types';
 import { getStorageMediaUrl } from '@/lib/utils';
 import { AreaBadge } from './AreaBadge';
@@ -16,6 +17,8 @@ interface LocationHeroProps {
   isArea?: boolean;
   category?: string | null;
   categories?: string[] | null;
+  /** Shows a "Back to Locations" button over the top of the photo */
+  backHref?: string;
 }
 
 const getImageUrl = getStorageMediaUrl;
@@ -24,8 +27,19 @@ const getImageUrl = getStorageMediaUrl;
 const hidesAddress = (site: { category?: string | null; categories?: string[] | null }) =>
   siteCategoryKeys(site).includes('street_names');
 
-export function LocationHero({ name, primaryImage, address, isArea, category, categories }: LocationHeroProps) {
+export function LocationHero({ name, primaryImage, address, isArea, category, categories, backHref }: LocationHeroProps) {
   const { t } = useLocale();
+  const router = useRouter();
+  // Coming from inside the app (map, list, filter), go back so the list keeps its place;
+  // arriving from Google or a shared link, go to the locations page
+  const goBack = (e: React.MouseEvent) => {
+    try {
+      if (document.referrer && new URL(document.referrer).origin === window.location.origin && window.history.length > 1) {
+        e.preventDefault();
+        router.back();
+      }
+    } catch { /* fall through to the link */ }
+  };
   return (
     // The text sits in normal flow at the bottom of the box, so a long title grows the header
     // instead of being cut off; the photo fills the box behind it.
@@ -52,6 +66,17 @@ export function LocationHero({ name, primaryImage, address, isArea, category, ca
         </>
       ) : (
         <div className="absolute inset-0 bg-gradient-to-br from-primary to-primary/80" />
+      )}
+
+      {backHref && (
+        <a
+          href={backHref}
+          onClick={goBack}
+          className="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-black/55 px-3.5 py-2 text-sm font-semibold text-white backdrop-blur-sm hover:bg-black/70 transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          {t('Back to Locations')}
+        </a>
       )}
 
       <div className="relative px-4 pt-16 pb-6 md:p-8">

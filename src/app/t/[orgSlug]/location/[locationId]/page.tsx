@@ -207,6 +207,7 @@ export default async function TenantLocationPage({
         isArea={location.is_area}
         category={location.category}
         categories={location.categories}
+        backHref={`/t/${params.orgSlug}/historic-sites`}
       />
 
       <main className="container mx-auto px-4 py-8">
