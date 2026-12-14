@@ -91,7 +91,16 @@ const POI_LABELS = 'poi-label';
 // in the area's own color for tours with a map design (see map-design).
 // Render inside a react-map-gl <Map>; layer ids are suffixed so several maps
 // on one page don't clash.
-export function AreaCircles({ sites, idSuffix = '' }: { sites: AreaSite[]; idSuffix?: string }) {
+export function AreaCircles({
+  sites,
+  idSuffix = '',
+  onAreaClick,
+}: {
+  sites: AreaSite[];
+  idSuffix?: string;
+  /** Tapping inside a neighborhood (not on a stop pin) opens that neighborhood */
+  onAreaClick?: (siteId: string) => void;
+}) {
   const tenant = useTenantOptional();
   const design = mapDesignFor(tenant?.organization.slug);
   const { current: map } = useMap();
@@ -109,6 +118,7 @@ export function AreaCircles({ sites, idSuffix = '' }: { sites: AreaSite[]; idSuf
   }, [map]);
   const hasBaseLabels = styleReady && !!map?.getMap().getLayer(BASE_LABELS);
   const beforeId = hasBaseLabels ? BASE_LABELS : undefined;
+
 
   const trackColor = tenant?.organization.secondary_color || tenant?.organization.primary_color || '#3B82F6';
   const dashColor = tenant?.organization.primary_color || '#1E3A8A';
@@ -128,6 +138,30 @@ export function AreaCircles({ sites, idSuffix = '' }: { sites: AreaSite[]; idSuf
       ring: [...d.ring, d.ring[0]],
     })),
   ];
+
+  const shapesKey = shapes.map((x) => x.id).join(',');
+  // Tap anywhere in a neighborhood's shaded area to open it. Stop pins stop
+  // their own clicks, so tapping a stop inside the area still opens the stop.
+  useEffect(() => {
+    const m = map?.getMap();
+    if (!m || !onAreaClick || !styleReady) return;
+    const layer = `area-fill${idSuffix}`;
+    const size = new Map(shapes.filter((x) => !x.id.startsWith('district:')).map((x) => [x.id, Math.abs(ringArea(x.ring))]));
+    const pick = (e: { point: { x: number; y: number } }) => {
+      if (!m.getLayer(layer)) return null;
+      // Where areas overlap, open the smaller (more specific) one
+      const hits = m.queryRenderedFeatures([e.point.x, e.point.y] as never, { layers: [layer] })
+        .map((f) => String(f.properties?.id ?? ''))
+        .filter((id) => size.has(id))
+        .sort((a, b) => size.get(a)! - size.get(b)!);
+      return hits[0] ?? null;
+    };
+    const onClick = (e: { point: { x: number; y: number } }) => { const id = pick(e); if (id) onAreaClick(id); };
+    const onMove = (e: { point: { x: number; y: number } }) => { m.getCanvas().style.cursor = pick(e) ? 'pointer' : ''; };
+    m.on('click', onClick);
+    m.on('mousemove', onMove);
+    return () => { m.off('click', onClick); m.off('mousemove', onMove); m.getCanvas().style.cursor = ''; };
+  }, [map, onAreaClick, styleReady, idSuffix, shapesKey]);
 
   // Overlapping areas: diagonal lines in the first area's color over the shared part
   const hatches = (design?.hatchedOverlaps ?? []).flatMap(([top, under]) => {

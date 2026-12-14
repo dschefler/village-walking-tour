@@ -148,7 +148,10 @@ export function TourMap({ sites, onSiteClick, showRoute = true, className }: Tou
           }}
         />
 
-        <AreaCircles sites={sites} />
+        <AreaCircles
+        sites={sites}
+        onAreaClick={(id) => { const s = sites.find((x) => x.id === id); if (s) onSiteClick?.(s); }}
+      />
         <AmenityMarkers amenities={amenities} />
 
         {/* Route line */}

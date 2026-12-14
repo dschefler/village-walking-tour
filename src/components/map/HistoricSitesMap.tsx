@@ -121,7 +121,10 @@ export function HistoricSitesMap({
     >
       <NavigationControl position="top-right" />
 
-      <AreaCircles sites={sites} />
+      <AreaCircles
+        sites={sites}
+        onAreaClick={(id) => { const s = sites.find((x) => x.id === id); if (s) onSiteClick?.(s); }}
+      />
 
       {/* Parking / EV / bike layer sits under the tour-site pins */}
       <AmenityMarkers amenities={amenities} />
