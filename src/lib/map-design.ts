@@ -90,3 +90,36 @@ const MAP_DESIGNS: Record<string, MapDesign> = {
 export function mapDesignFor(slug?: string | null): MapDesign | undefined {
   return slug ? MAP_DESIGNS[slug] : undefined;
 }
+
+/** Middle of a closed ring (vertex average), where an area's name is drawn by default */
+export function ringCenter(ring: number[][]): [number, number] {
+  const pts = ring.slice(0, -1);
+  return [
+    pts.reduce((sum, p) => sum + p[0], 0) / pts.length,
+    pts.reduce((sum, p) => sum + p[1], 0) / pts.length,
+  ];
+}
+
+/** Where an area's name is drawn: the tour's chosen spot, else the middle of its shape */
+export function areaLabelPoint(
+  name: string | undefined,
+  ring: number[][],
+  slug?: string | null,
+): [number, number] {
+  const custom = name ? mapDesignFor(slug)?.labelPoints?.[name.trim()] : undefined;
+  return custom ?? ringCenter(ring);
+}
+
+/**
+ * Pixel offset that puts a bottom-anchored pin just above an area's name.
+ * The name is centered on its point and wraps at about 10 capital letters,
+ * so a two-line name needs the pin lifted further.
+ */
+export function areaPinOffset(name: string | undefined): [number, number] {
+  let lines = 1;
+  let len = 0;
+  for (const word of (name || '').trim().split(/\s+/)) {
+    if (len && len + 1 + word.length > 10) { lines++; len = word.length; } else len += (len ? 1 : 0) + word.length;
+  }
+  return [0, -(lines * 8 + 4)];
+}

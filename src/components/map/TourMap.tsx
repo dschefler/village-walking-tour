@@ -10,6 +10,7 @@ import { getOrgAmenities } from '@/lib/map-amenities';
 import { useTenantOptional } from '@/lib/context/tenant-context';
 import { siteCategoryKeys, siteMarkerStyle } from '@/lib/site-categories';
 import { getSiteLogo } from '@/lib/site-logos';
+import { sitePinPosition } from '@/lib/area-pin';
 import { useTourStore } from '@/stores/tour-store';
 import { useGeolocation } from '@/hooks/use-geolocation';
 import { cn, calculateDistance, formatDistance } from '@/lib/utils';
@@ -40,7 +41,8 @@ export function TourMap({ sites, onSiteClick, showRoute = true, className }: Tou
   const { userLocation, isTracking, startTracking } = useGeolocation();
   const [mapLoaded, setMapLoaded] = useState(false);
   const [hoveredSite, setHoveredSite] = useState<(Site | SiteWithMedia) | null>(null);
-  const amenities = getOrgAmenities(useTenantOptional()?.organization.slug);
+  const orgSlug = useTenantOptional()?.organization.slug;
+  const amenities = getOrgAmenities(orgSlug);
   const { t } = useLocale();
 
   const visitedSiteIds = currentTour
@@ -170,9 +172,10 @@ export function TourMap({ sites, onSiteClick, showRoute = true, className }: Tou
           return (
           <Marker
             key={site.id}
-            longitude={site.longitude}
-            latitude={site.latitude}
+            {...sitePinPosition(site, orgSlug)}
             anchor="bottom"
+            // Neighborhood icons stay on top of the stop pins around them
+            style={site.is_area ? { zIndex: 2 } : undefined}
             onClick={(e) => {
               e.originalEvent.stopPropagation();
               onSiteClick?.(site);

@@ -5,18 +5,10 @@ import { Source, Layer, Marker, useMap } from 'react-map-gl';
 import { useTenantOptional } from '@/lib/context/tenant-context';
 import { circleRing } from '@/lib/utils';
 import { getAreaShape, getAreaTint } from '@/lib/area-shapes';
-import { mapDesignFor, type MapDesign } from '@/lib/map-design';
+import { mapDesignFor, areaLabelPoint, type MapDesign } from '@/lib/map-design';
 
 type AreaSite = { id: string; name?: string; latitude: number; longitude: number; is_area?: boolean; area_radius_m?: number };
 
-/** Middle of a closed ring (vertex average), where the area's name is drawn */
-function ringCenter(ring: number[][]): [number, number] {
-  const pts = ring.slice(0, -1);
-  return [
-    pts.reduce((sum, p) => sum + p[0], 0) / pts.length,
-    pts.reduce((sum, p) => sum + p[1], 0) / pts.length,
-  ];
-}
 
 /** Signed area of a ring (positive when counter-clockwise in lng/lat) */
 function ringArea(ring: number[][]): number {
@@ -161,7 +153,7 @@ export function AreaCircles({ sites, idSuffix = '' }: { sites: AreaSite[]; idSuf
       .map(({ name, ring }) => ({
         type: 'Feature' as const,
         properties: { name: name! },
-        geometry: { type: 'Point' as const, coordinates: design?.labelPoints?.[name!] ?? ringCenter(ring) },
+        geometry: { type: 'Point' as const, coordinates: areaLabelPoint(name, ring, tenant?.organization.slug) },
       })),
   };
 

@@ -10,6 +10,7 @@ import { getOrgAmenities } from '@/lib/map-amenities';
 import { useTenantOptional } from '@/lib/context/tenant-context';
 import { siteMarkerStyle } from '@/lib/site-categories';
 import { getSiteLogo } from '@/lib/site-logos';
+import { sitePinPosition } from '@/lib/area-pin';
 import 'mapbox-gl/dist/mapbox-gl.css';
 
 interface SiteItem {
@@ -41,7 +42,8 @@ export function HistoricSitesMap({
 }: HistoricSitesMapProps) {
   const mapRef = useRef<MapRef>(null);
   const [mapLoaded, setMapLoaded] = useState(false);
-  const amenities = getOrgAmenities(useTenantOptional()?.organization.slug);
+  const orgSlug = useTenantOptional()?.organization.slug;
+  const amenities = getOrgAmenities(orgSlug);
 
   // Calculate map bounds from sites
   const getBounds = useCallback(() => {
@@ -133,9 +135,10 @@ export function HistoricSitesMap({
         return (
           <Marker
             key={site.id}
-            longitude={site.longitude}
-            latitude={site.latitude}
+            {...sitePinPosition(site, orgSlug)}
             anchor="bottom"
+            // Neighborhood icons stay on top of the stop pins around them
+            style={site.is_area ? { zIndex: 2 } : undefined}
             onClick={(e) => {
               e.originalEvent.stopPropagation();
               onSiteClick?.(site);
