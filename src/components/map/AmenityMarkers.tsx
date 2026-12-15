@@ -6,13 +6,17 @@ import { Bike, ExternalLink, SquareParking, Zap, type LucideIcon } from 'lucide-
 import { AMENITY_STYLES, type AmenityKind, type MapAmenity } from '@/lib/map-amenities';
 import { useLocale } from '@/lib/i18n/client';
 
-const ICONS: Record<AmenityKind, LucideIcon> = {
+const ICONS: Record<Exclude<AmenityKind, 'loop'>, LucideIcon> = {
   parking: SquareParking,
   ev: Zap,
   bike: Bike,
 };
 
-const KINDS: AmenityKind[] = ['parking', 'ev', 'bike'];
+const KINDS: AmenityKind[] = ['parking', 'ev', 'bike', 'loop'];
+
+/** Loop shuttle stops show the Loop logo instead of an icon */
+const LOOP_MARK = '/map-icons/loop-mark.png';
+const LOOP_LOGO = '/map-icons/loop-logo.png';
 
 /**
  * Parking / EV / bike markers with a one-line legend along the map's top edge.
@@ -45,9 +49,39 @@ export function AmenityMarkers({ amenities }: { amenities: MapAmenity[] }) {
         // A lot with chargers shows as EV while EV is highlighted
         const litKind = amenity.kinds.find((k) => highlighted.has(k));
         const shownKind = litKind ?? amenity.kinds[0];
-        const Icon = ICONS[shownKind];
         const color = AMENITY_STYLES[shownKind].color;
         const hasEvBadge = shownKind !== 'ev' && amenity.kinds.includes('ev');
+
+        if (shownKind === 'loop') {
+          return (
+            <Marker
+              key={amenity.id}
+              longitude={amenity.longitude}
+              latitude={amenity.latitude}
+              anchor="center"
+              style={{ zIndex: litKind ? 5 : 3 }}
+              onClick={(e) => {
+                e.originalEvent.stopPropagation();
+                setOpen(amenity);
+              }}
+            >
+              <button
+                type="button"
+                aria-label={amenity.name}
+                className={`relative min-h-0 min-w-0 block w-[15px] h-[23px] rounded-[3px] bg-white p-px shadow ring-1 ring-[#3F6FB5]/40 cursor-pointer transition-transform ${
+                  litKind ? 'scale-150' : 'hover:scale-110'
+                }`}
+              >
+                {litKind && (
+                  <span className="absolute inset-0 -z-10 rounded animate-ping" style={{ backgroundColor: color }} aria-hidden="true" />
+                )}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={LOOP_MARK} alt="" className="w-full h-full object-contain" />
+              </button>
+            </Marker>
+          );
+        }
+        const Icon = ICONS[shownKind];
 
         return (
           <Marker
@@ -95,8 +129,13 @@ export function AmenityMarkers({ amenities }: { amenities: MapAmenity[] }) {
           closeOnClick={false}
           onClose={() => setOpen(null)}
           maxWidth="260px"
+          style={{ zIndex: 10 }}
         >
           <div className="pr-3 text-gray-900">
+            {open.kinds.includes('loop') && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={LOOP_LOGO} alt="State Street Loop" className="float-right ml-2 h-14 w-auto" />
+            )}
             <h4 className="font-semibold text-sm">{open.name}</h4>
             {open.address && <p className="text-xs text-gray-600">{open.address}</p>}
             {open.details.length > 0 && (
@@ -127,7 +166,6 @@ export function AmenityMarkers({ amenities }: { amenities: MapAmenity[] }) {
       {/* Legend: one line on the map's top edge; tap to make that kind pulse */}
       <div className="absolute top-0 left-0 right-10 z-10 flex items-center gap-3 overflow-x-auto whitespace-nowrap rounded-br-md bg-white/90 px-2 py-1 shadow-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {presentKinds.map((kind) => {
-          const Icon = ICONS[kind];
           const on = highlighted.has(kind);
           return (
             <button
@@ -139,12 +177,17 @@ export function AmenityMarkers({ amenities }: { amenities: MapAmenity[] }) {
                 on ? 'font-bold underline underline-offset-2' : 'font-medium'
               }`}
             >
-              <span
-                className={`flex items-center justify-center w-3.5 h-3.5 rounded-sm ${on ? 'animate-pulse' : ''}`}
-                style={{ backgroundColor: AMENITY_STYLES[kind].color }}
-              >
-                <Icon className="w-2.5 h-2.5 text-white" />
-              </span>
+              {kind === 'loop' ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={LOOP_MARK} alt="" className={`h-4 w-auto ${on ? 'animate-pulse' : ''}`} />
+              ) : (
+                <span
+                  className={`flex items-center justify-center w-3.5 h-3.5 rounded-sm ${on ? 'animate-pulse' : ''}`}
+                  style={{ backgroundColor: AMENITY_STYLES[kind].color }}
+                >
+                  {(() => { const Icon = ICONS[kind]; return <Icon className="w-2.5 h-2.5 text-white" />; })()}
+                </span>
+              )}
               {t(AMENITY_STYLES[kind].label)}
             </button>
           );

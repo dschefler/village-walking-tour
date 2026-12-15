@@ -9,7 +9,7 @@
  * EV charging list.
  */
 
-export type AmenityKind = 'parking' | 'ev' | 'bike';
+export type AmenityKind = 'parking' | 'ev' | 'bike' | 'loop';
 
 export interface AmenityLink {
   label: string;
@@ -32,6 +32,7 @@ export const AMENITY_STYLES: Record<AmenityKind, { label: string; color: string 
   parking: { label: 'Parking', color: '#2563EB' },
   ev: { label: 'EV Charging', color: '#16A34A' },
   bike: { label: 'Secure Bike Parking', color: '#0D9488' },
+  loop: { label: 'Free Loop Shuttle', color: '#3F6FB5' },
 };
 
 const SB_PARKING: AmenityLink = {
@@ -138,8 +139,37 @@ const SANTA_BARBARA: MapAmenity[] = [
   },
 ];
 
+// State Street Loop: free shuttle run by Friends of State Street. Its 11 stops
+// (painted stars) from the 2026 Loop map, placed at the curb on the side of
+// State Street the map shows; southbound on the west side, northbound on the east.
+const LOOP_INFO: AmenityLink = { label: 'State Street Loop info', url: 'https://friendsofstatestreet.org/loop/' };
+const LOOP_DETAILS = ['Free shuttle, Thursday – Sunday, 12 – 7 pm', 'No set times: wait at the painted star and watch for the shuttle'];
+const loopStop = (n: number, where: string, latitude: number, longitude: number, extra: string[] = []): MapAmenity => ({
+  id: `sb-loop-${n}`,
+  kinds: ['loop'],
+  name: `Loop Stop · ${where}`,
+  details: [...extra, ...LOOP_DETAILS],
+  latitude,
+  longitude,
+  links: [LOOP_INFO],
+});
+
+const SB_LOOP: MapAmenity[] = [
+  loopStop(1, '1200 block, near Victoria', 34.424264, -119.705331, ['Start and end of the Loop']),
+  loopStop(2, '1100 block, near Figueroa', 34.422621, -119.703408),
+  loopStop(3, '1000 block, near Figueroa', 34.422417, -119.702757),
+  loopStop(4, '900 block, near Cañon Perdido', 34.420662, -119.700679),
+  loopStop(5, '800 block, near Cañon Perdido', 34.420456, -119.700392),
+  loopStop(6, '700 block, near De la Guerra', 34.419659, -119.698915),
+  loopStop(7, '600 block, near Cota', 34.418315, -119.697408),
+  loopStop(8, '500 block, near Cota', 34.417719, -119.696211),
+  loopStop(9, '400 block', 34.41665, -119.694721),
+  loopStop(10, '200 block, by Amtrak', 34.414589, -119.692215),
+  loopStop(11, 'Cabrillo, by the Dolphin Fountain', 34.4123, -119.689076),
+];
+
 const AMENITIES_BY_ORG: Record<string, MapAmenity[]> = {
-  'state-street': SANTA_BARBARA,
+  'state-street': [...SANTA_BARBARA, ...SB_LOOP],
 };
 
 export function getOrgAmenities(orgSlug: string | null | undefined): MapAmenity[] {
