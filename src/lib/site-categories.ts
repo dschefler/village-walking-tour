@@ -64,7 +64,7 @@ export const SITE_CATEGORIES: CategoryDef[] = ([
   { key: 'public_art', label: 'Public Art & Murals', description: 'Art installations, sculptures, murals and notable public works', color: '#7C3AED', icon: Palette },
   { key: 'family', label: 'Family & Kids', description: 'Family and kid-friendly activities and stores', color: '#16A34A', icon: FamilyIcon },
   { key: 'plaza', label: 'Plazas', description: 'Plazas, paseos and arcades', color: '#0891B2', icon: Columns3 },
-  { key: 'photo_ops', label: 'Iconic Photo Opportunity', description: 'Iconic, picture-perfect spots for photos', color: '#D4AF37', icon: Camera },
+  { key: 'photo_ops', label: 'Scenic Photo Op', description: 'Scenic, picture-perfect spots for photos', color: '#D4AF37', icon: Camera },
   { key: 'women_of_vision', label: 'Women of Vision', description: 'Women of Vision', color: '#1E3A8A', icon: Sparkles, inMenu: false },
   { key: 'art_galleries', label: 'Art Gallery', description: 'Art galleries', color: '#DB2777', icon: Paintbrush },
   { key: 'coffee_shops', label: 'Coffee Shop', description: 'Coffee shops', color: '#EA580C', icon: Coffee },
