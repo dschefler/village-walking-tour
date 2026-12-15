@@ -7,11 +7,14 @@ import { donateUrl } from '@/lib/tenant-features';
 import { ShareAppButton } from '@/components/ShareAppButton';
 import { useTenantOptional } from '@/lib/context/tenant-context';
 import { useLocale } from '@/lib/i18n/client';
+import { useOrgSites } from '@/hooks/use-org-sites';
 
 export function Footer() {
   const tenant = useTenantOptional();
   const org = tenant?.organization;
   const { t } = useLocale();
+  // Same label as the menu: tours with site categories call the list "All Sites"
+  const { categories } = useOrgSites(org?.slug);
   const currentYear = new Date().getFullYear();
 
   const p = (path: string) => org ? `/t/${org.slug}${path}` : path;
@@ -31,7 +34,7 @@ export function Footer() {
           </Link>
           <Link href={p('/historic-sites')} className="flex items-center gap-2 text-sm text-gray-700 hover:text-primary transition-colors">
             <MapPin className="w-4 h-4 text-primary shrink-0" />
-            {t('Historic Sites')}
+            {t(categories.length > 0 ? 'All Sites' : 'Historic Sites')}
           </Link>
           <Link href={p('/create-your-tour')} className="flex items-center gap-2 text-sm text-gray-700 hover:text-primary transition-colors">
             <Route className="w-4 h-4 text-primary shrink-0" />

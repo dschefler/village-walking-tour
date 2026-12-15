@@ -53,12 +53,13 @@ export default async function TenantAboutPage({
         <section className="container mx-auto px-4 pt-10 pb-6 max-w-3xl text-center">
           {org?.logo_url && (
             <div className="flex justify-center mb-6">
-              <div className="relative w-36 h-36 md:w-44 md:h-44 rounded-full overflow-hidden">
+              {/* Shown whole: a circle crop flattened the edges of logos that fill their square */}
+              <div className="relative w-36 h-36 md:w-44 md:h-44">
                 <Image
                   src={org.logo_url}
                   alt={displayName}
                   fill
-                  className="object-cover"
+                  className="object-contain"
                   sizes="176px"
                   priority
                 />
