@@ -14,3 +14,12 @@ const LOGO_HAS_NAME = new Set(['state-street']);
 export function showsNameBesideLogo(orgSlug?: string | null): boolean {
   return !orgSlug || !LOGO_HAS_NAME.has(orgSlug);
 }
+
+/** Tours whose "Support Us" goes to their own donation page instead of the in-app one */
+const DONATE_URLS: Record<string, string> = {
+  'state-street': 'https://friendsofstatestreet.org/donate/',
+};
+
+export function donateUrl(orgSlug?: string | null): string | undefined {
+  return orgSlug ? DONATE_URLS[orgSlug] : undefined;
+}

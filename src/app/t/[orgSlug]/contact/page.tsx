@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { donateUrl } from '@/lib/tenant-features';
 import { Mail, Heart, MessageSquare, Phone, MapPin } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import { NavigationHeader } from '@/components/layout/NavigationHeader';
@@ -82,7 +83,15 @@ export default async function TenantContactPage({
               </div>
             </div>
           )}
-          {org?.contact_address ? (
+          {donateUrl(params.orgSlug) ? (
+            <a href={donateUrl(params.orgSlug)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 p-4 bg-muted/50 rounded-lg hover:bg-muted/70 transition-colors">
+              <Heart className="w-5 h-5 text-red-500 flex-shrink-0" />
+              <div>
+                <p className="font-medium">Support Us</p>
+                <p className="text-sm text-muted-foreground">Donate to Friends of State Street</p>
+              </div>
+            </a>
+          ) : org?.contact_address ? (
             <div className="flex items-center gap-3 p-4 bg-muted/50 rounded-lg">
               <MapPin className="w-5 h-5 text-primary flex-shrink-0" />
               <div>

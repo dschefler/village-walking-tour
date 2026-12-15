@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { MapPin, HelpCircle, Mail, Heart, Info, Route, Bookmark, FileText } from 'lucide-react';
 import { termsFor } from '@/lib/terms';
+import { donateUrl } from '@/lib/tenant-features';
 import { ShareAppButton } from '@/components/ShareAppButton';
 import { useTenantOptional } from '@/lib/context/tenant-context';
 import { useLocale } from '@/lib/i18n/client';
@@ -44,10 +45,17 @@ export function Footer() {
             <Mail className="w-4 h-4 text-primary shrink-0" />
             {t('Contact')}
           </Link>
-          <Link href={p('/contact')} className="flex items-center gap-2 text-sm text-gray-700 hover:text-primary transition-colors">
-            <Heart className="w-4 h-4 text-primary shrink-0" />
-            {t('Support Us')}
-          </Link>
+          {donateUrl(org?.slug) ? (
+            <a href={donateUrl(org?.slug)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-gray-700 hover:text-primary transition-colors">
+              <Heart className="w-4 h-4 text-primary shrink-0" />
+              {t('Support Us')}
+            </a>
+          ) : (
+            <Link href={p('/contact')} className="flex items-center gap-2 text-sm text-gray-700 hover:text-primary transition-colors">
+              <Heart className="w-4 h-4 text-primary shrink-0" />
+              {t('Support Us')}
+            </Link>
+          )}
           {termsFor(org?.slug) && (
             <Link href={p('/terms')} className="flex items-center gap-2 text-sm text-gray-700 hover:text-primary transition-colors">
               <FileText className="w-4 h-4 text-primary shrink-0" />
