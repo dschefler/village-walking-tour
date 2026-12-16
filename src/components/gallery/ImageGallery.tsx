@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import Image from 'next/image';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { cn, getStorageMediaUrl } from '@/lib/utils';
 import type { Media } from '@/types';
@@ -55,21 +54,20 @@ export function ImageGallery({ images, className }: ImageGalleryProps) {
 
   return (
     <div className={cn('', className)}>
-      {/* Uniform 3-column grid — all images same size */}
-      <div className="grid grid-cols-3 gap-2">
+      {/* Photos at the shape they were uploaded (no square crop), in flowing columns */}
+      <div className="columns-2 sm:columns-3 gap-2">
         {sortedImages.map((image, index) => (
           <button
             key={image.id}
             onClick={() => setSelectedIndex(index)}
-            className="relative aspect-square rounded-lg overflow-hidden bg-muted group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="relative block w-full mb-2 break-inside-avoid rounded-lg overflow-hidden bg-muted group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <Image
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
               src={getImageUrl(image)}
               alt={image.alt_text || image.filename}
-              fill
-              className="object-cover transition-transform duration-200 group-hover:scale-105"
-              sizes="(max-width: 640px) 33vw, (max-width: 1024px) 22vw, 16vw"
-              quality={85}
+              loading="lazy"
+              className="block w-full h-auto transition-transform duration-200 group-hover:scale-105"
             />
           </button>
         ))}
