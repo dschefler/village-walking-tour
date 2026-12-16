@@ -64,18 +64,9 @@ const MAP_DESIGNS: Record<string, MapDesign> = {
       ['500', -119.6972895, 34.4163982],
       ['400', -119.6959591, 34.41546],
     ],
-    districts: [
-      {
-        name: 'Cultural Center',
-        color: '#FF45AA',
-        ring: [
-          [-119.7029328, 34.4204341],
-          [-119.7006154, 34.4225581],
-          [-119.697032, 34.4197614],
-          [-119.6992421, 34.4176196],
-        ],
-      },
-    ],
+    // Cultural Center is a published neighborhood stop now (its outline is in
+    // area-shapes.ts), so no stand-in district: it would show while filtered out
+    districts: [],
     // Cultural Center (Chapala to Anacapa) straddles State Street; its State to
     // Anacapa half is shared with the Presidio, so its name goes in the middle
     // of the Chapala half and the shared half is hatched in Presidio teal
