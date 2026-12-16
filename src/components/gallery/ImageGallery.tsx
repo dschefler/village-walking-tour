@@ -97,7 +97,7 @@ export function ImageGallery({ images, className }: ImageGalleryProps) {
             {selectedIndex + 1} / {sortedImages.length}
           </div>
 
-          {/* Image — max 50vw wide, auto height preserves aspect ratio */}
+          {/* Image — whole picture, nearly full width on phones, auto height preserves aspect ratio */}
           <div
             className="relative z-10"
             onClick={(e) => e.stopPropagation()}
@@ -105,7 +105,7 @@ export function ImageGallery({ images, className }: ImageGalleryProps) {
             <img
               src={getImageUrl(selectedImage)}
               alt={selectedImage.alt_text || selectedImage.filename}
-              style={{ maxWidth: '50vw', maxHeight: '85vh', width: 'auto', height: 'auto' }}
+              style={{ maxWidth: 'min(94vw, 1100px)', maxHeight: '85vh', width: 'auto', height: 'auto' }}
               className="rounded-lg drop-shadow-2xl"
             />
           </div>

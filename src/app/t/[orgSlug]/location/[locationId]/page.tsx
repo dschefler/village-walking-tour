@@ -175,7 +175,8 @@ export default async function TenantLocationPage({
   const location = localizeRow(original, [...SITE_TEXT_FIELDS], locale);
   const tourName = localized({ name: location.tour_name, translations: location.tour_translations }, 'name', locale);
   const primaryImage = location.media?.find((m) => m.is_primary) || location.media?.[0];
-  const images = location.media?.filter((m) => m.file_type === 'image' && m.id !== primaryImage?.id) || [];
+  // Every photo is in the gallery, the cover too, so the whole (uncropped) picture can be opened
+  const images = location.media?.filter((m) => m.file_type === 'image') || [];
   const funFacts = (await getFunFacts(location.id)).map((f) => ({ ...f, fact_text: localized(f, 'fact_text', locale) ?? f.fact_text }));
 
   // Structured data so search engines know each stop is a Santa Barbara attraction
