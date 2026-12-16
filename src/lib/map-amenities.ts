@@ -140,8 +140,8 @@ const SANTA_BARBARA: MapAmenity[] = [
 ];
 
 // State Street Loop: free shuttle run by Friends of State Street. Its 11 stops
-// (painted stars) from the 2026 Loop map, placed at the curb on the side of
-// State Street the map shows; southbound on the west side, northbound on the east.
+// (painted stars) from the 2026 Loop map, placed on State Street itself
+// (nearest point on the street line) in the block the map shows.
 const LOOP_INFO: AmenityLink = { label: 'State Street Loop info', url: 'https://friendsofstatestreet.org/loop/' };
 const LOOP_DETAILS = ['Free shuttle, Thursday – Sunday, 12 – 7 pm', 'No set times: wait at the painted star and watch for the shuttle'];
 const loopStop = (n: number, where: string, latitude: number, longitude: number, extra: string[] = []): MapAmenity => ({
@@ -155,17 +155,17 @@ const loopStop = (n: number, where: string, latitude: number, longitude: number,
 });
 
 const SB_LOOP: MapAmenity[] = [
-  loopStop(1, '1200 block, near Victoria', 34.424264, -119.705331, ['Start and end of the Loop']),
-  loopStop(2, '1100 block, near Figueroa', 34.422621, -119.703408),
-  loopStop(3, '1000 block, near Figueroa', 34.422417, -119.702757),
-  loopStop(4, '900 block, near Cañon Perdido', 34.420662, -119.700679),
-  loopStop(5, '800 block, near Cañon Perdido', 34.420456, -119.700392),
-  loopStop(6, '700 block, near De la Guerra', 34.419659, -119.698915),
-  loopStop(7, '600 block, near Cota', 34.418315, -119.697408),
-  loopStop(8, '500 block, near Cota', 34.417719, -119.696211),
-  loopStop(9, '400 block', 34.41665, -119.694721),
-  loopStop(10, '200 block, by Amtrak', 34.414589, -119.692215),
-  loopStop(11, 'Cabrillo, by the Dolphin Fountain', 34.4123, -119.689076),
+  loopStop(1, '1200 block, near Victoria', 34.4241375, -119.7054676, ['Start and end of the Loop']),
+  loopStop(2, '1100 block, near Figueroa', 34.422603, -119.7034288),
+  loopStop(3, '1000 block, near Figueroa', 34.4222447, -119.7029447),
+  loopStop(4, '900 block, near Cañon Perdido', 34.4206205, -119.7007279),
+  loopStop(5, '800 block, near Cañon Perdido', 34.4204094, -119.7004411),
+  loopStop(6, '700 block, near De la Guerra', 34.4194572, -119.6991335),
+  loopStop(7, '600 block, near Cota', 34.4182456, -119.6974856),
+  loopStop(8, '500 block, near Cota', 34.4174992, -119.6964557),
+  loopStop(9, '400 block', 34.4164098, -119.6949794),
+  loopStop(10, '200 block, by Amtrak', 34.4145136, -119.6923021),
+  loopStop(11, 'Cabrillo, by the Dolphin Fountain', 34.412184, -119.6891959),
 ];
 
 const AMENITIES_BY_ORG: Record<string, MapAmenity[]> = {
