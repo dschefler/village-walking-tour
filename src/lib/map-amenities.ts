@@ -32,7 +32,7 @@ export const AMENITY_STYLES: Record<AmenityKind, { label: string; color: string 
   parking: { label: 'Parking', color: '#2563EB' },
   ev: { label: 'EV Charging', color: '#16A34A' },
   bike: { label: 'Secure Bike Parking', color: '#0D9488' },
-  loop: { label: 'Free Loop Shuttle', color: '#3F6FB5' },
+  loop: { label: 'Free Loop Shuttle', color: '#4676B8' },
 };
 
 const SB_PARKING: AmenityLink = {

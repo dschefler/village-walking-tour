@@ -14,8 +14,15 @@ const ICONS: Record<Exclude<AmenityKind, 'loop'>, LucideIcon> = {
 
 const KINDS: AmenityKind[] = ['parking', 'ev', 'bike', 'loop'];
 
-/** Loop shuttle stops show the Loop logo instead of an icon */
-const LOOP_MARK = '/map-icons/loop-mark.png';
+/** Loop shuttle stops: the blue circle with a pink star painted at each stop (as on the Loop map) */
+function LoopStar({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <circle cx="12" cy="12" r="12" fill="#3F76BC" />
+      <path fill="#EF97A3" d="M12.00 4.50 L14.03 9.91 L19.80 10.17 L15.28 13.77 L16.82 19.33 L12.00 16.15 L7.18 19.33 L8.72 13.77 L4.20 10.17 L9.97 9.91Z" />
+    </svg>
+  );
+}
 const LOOP_LOGO = '/map-icons/loop-logo.png';
 
 /**
@@ -68,15 +75,14 @@ export function AmenityMarkers({ amenities }: { amenities: MapAmenity[] }) {
               <button
                 type="button"
                 aria-label={amenity.name}
-                className={`relative min-h-0 min-w-0 block w-[15px] h-[23px] rounded-[3px] bg-white p-px shadow ring-1 ring-[#3F6FB5]/40 cursor-pointer transition-transform ${
+                className={`relative min-h-0 min-w-0 block w-5 h-5 rounded-full shadow-md cursor-pointer transition-transform ${
                   litKind ? 'scale-150' : 'hover:scale-110'
                 }`}
               >
                 {litKind && (
-                  <span className="absolute inset-0 -z-10 rounded animate-ping" style={{ backgroundColor: color }} aria-hidden="true" />
+                  <span className="absolute inset-0 -z-10 rounded-full animate-ping" style={{ backgroundColor: color }} aria-hidden="true" />
                 )}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={LOOP_MARK} alt="" className="w-full h-full object-contain" />
+                <LoopStar className="block w-full h-full" />
               </button>
             </Marker>
           );
@@ -178,8 +184,7 @@ export function AmenityMarkers({ amenities }: { amenities: MapAmenity[] }) {
               }`}
             >
               {kind === 'loop' ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={LOOP_MARK} alt="" className={`h-4 w-auto ${on ? 'animate-pulse' : ''}`} />
+                <LoopStar className={`w-3.5 h-3.5 ${on ? 'animate-pulse' : ''}`} />
               ) : (
                 <span
                   className={`flex items-center justify-center w-3.5 h-3.5 rounded-sm ${on ? 'animate-pulse' : ''}`}
