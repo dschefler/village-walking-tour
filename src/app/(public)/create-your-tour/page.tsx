@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { MapPin, Route, Check, Loader2, Navigation, Bell, BellOff, MapPinned, Car, Footprints, X, Map, List, Bookmark, Volume2, VolumeX, ChevronRight } from 'lucide-react';
 import { warmUpSpeech, setSpeechMuted, isSpeechMuted, speak } from '@/lib/speech';
 import { cn, getStorageMediaUrl } from '@/lib/utils';
-import { CURATED_TOURS, matchesLocation, type CuratedTour } from '@/lib/curated-tours';
+import { CURATED_TOURS, sitesForCuratedNames, type CuratedTour } from '@/lib/curated-tours';
 import { NavigationHeader } from '@/components/layout/NavigationHeader';
 import { Breadcrumb } from '@/components/layout/Breadcrumb';
 import { Footer } from '@/components/layout/Footer';
@@ -321,9 +321,7 @@ export default function CreateYourTourPage() {
     if (!categoryFilter) return sites;
     const tour = CURATED_TOURS.find((t) => t.slug === categoryFilter);
     if (!tour) return sites;
-    return sites.filter((site) =>
-      tour.locations.some((loc) => matchesLocation(site.name, loc))
-    );
+    return sitesForCuratedNames(sites, tour.locations);
   }, [sites, categoryFilter]);
 
   // Pre-computed synchronously — used in <a> tags so iOS never blocks it
@@ -542,13 +540,13 @@ export default function CreateYourTourPage() {
               </div>
               <div className="divide-y">
                 {CURATED_TOURS.map((tour) => {
-                  const matchCount = sites.filter(s => tour.locations.some(loc => matchesLocation(s.name, loc))).length;
+                  const matchCount = sitesForCuratedNames(sites, tour.locations).length;
                   return (
                     <button
                       key={tour.slug}
                       onClick={() => {
                         const ids = new Set(
-                          sites.filter(s => tour.locations.some(loc => matchesLocation(s.name, loc))).map(s => s.id)
+                          sitesForCuratedNames(sites, tour.locations).map(s => s.id)
                         );
                         setSelectedIds(ids);
                         setCategoryFilter(null);

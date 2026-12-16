@@ -57,6 +57,22 @@ export function getCuratedTour(slug: string): CuratedTour | undefined {
   return CURATED_TOURS.find((t) => t.slug === slug);
 }
 
+const norm = (s: string) => s.toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
+
+/**
+ * The stops a curated tour lists. Each listed name takes the stop with exactly
+ * that name; only a name with no exact match falls back to a partial match.
+ * (Otherwise "Anapamu Street Name Marker" would also pull in "Anapamu Street".)
+ */
+export function sitesForCuratedNames<S extends { name: string }>(sites: S[], names: string[]): S[] {
+  const picked = new Set<S>();
+  for (const name of names) {
+    const exact = sites.filter((s) => norm(s.name) === norm(name));
+    (exact.length ? exact : sites.filter((s) => matchesLocation(s.name, name))).forEach((s) => picked.add(s));
+  }
+  return sites.filter((s) => picked.has(s));
+}
+
 export function matchesLocation(siteName: string, curatedName: string): boolean {
   const sn = siteName.toLowerCase();
   const cn = curatedName.toLowerCase();

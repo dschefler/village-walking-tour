@@ -16,7 +16,7 @@ import { useTenantOptional } from '@/lib/context/tenant-context';
 import { ProximityNotificationContainer } from '@/components/pwa/ProximityNotification';
 import { TourCompletePromptContainer } from '@/components/pwa/TourCompletePrompt';
 import { cn, getStorageMediaUrl } from '@/lib/utils';
-import { matchesLocation } from '@/lib/curated-tours';
+import { sitesForCuratedNames } from '@/lib/curated-tours';
 import type { OrgCuratedTour } from '@/types';
 import { siteThumbnail } from '@/lib/site-images';
 
@@ -173,7 +173,7 @@ export function CuratedTourClient({ orgSlug, tour }: CuratedTourClientProps) {
   }, [orgSlug]);
 
   const curatedSites = useMemo(
-    () => sites.filter((site) => tour.site_names.some((loc) => matchesLocation(site.name, loc))),
+    () => sitesForCuratedNames(sites, tour.site_names),
     [sites, tour]
   );
 
