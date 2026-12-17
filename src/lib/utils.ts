@@ -158,7 +158,7 @@ export function formatWalkingTime(minutes: number, t: Fmt = english): string {
 }
 
 /** Distance within which a visitor counts as having arrived at a stop */
-export const ARRIVAL_RADIUS_M = 50;
+export const ARRIVAL_RADIUS_M = 9; // ~30 ft: stop pins now sit on the sidewalk in front of the stop
 
 type AreaSite = {
   is_area?: boolean;
