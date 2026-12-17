@@ -1,7 +1,11 @@
 'use client';
 
 let _voices: SpeechSynthesisVoice[] = [];
-let _muted = true; // Voice off by default — user opts in via the Voice toggle
+// Voice on by default; a visitor who turns it off stays off on this device
+const MUTE_KEY = 'wt-voice-muted';
+let _muted = (() => {
+  try { return typeof window !== 'undefined' && window.localStorage.getItem(MUTE_KEY) === '1'; } catch { return false; }
+})();
 let _lang: 'en' | 'es' = 'en'; // set by the tour's language switch
 
 /** Speak announcements in the visitor's chosen language */
@@ -79,6 +83,7 @@ export function cancelSpeech() {
 
 export function setSpeechMuted(muted: boolean) {
   _muted = muted;
+  try { window.localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch { /* private mode */ }
   if (muted) cancelSpeech();
 }
 
