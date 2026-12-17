@@ -17,6 +17,8 @@ interface ProximityNotificationProps {
   onDismiss?: () => void;
   nextStop?: { name: string; distanceMeters: number };
   isFinalStop?: boolean;
+  /** Tapping Next Stop: show the way there (e.g. bring the route map into view) */
+  onNextStop?: () => void;
 }
 
 function formatFt(meters: number): string {
@@ -30,6 +32,7 @@ export function ProximityNotification({
   onDismiss,
   nextStop,
   isFinalStop = false,
+  onNextStop,
 }: ProximityNotificationProps) {
   const { dismissAlert } = useNotificationStore();
   const [visible, setVisible] = useState(true);
@@ -165,6 +168,7 @@ export function ProximityNotification({
                 onClick={() => {
                   speak(t('Now heading to {name}.', { name: nextStop.name }));
                   handleDismiss();
+                  onNextStop?.();
                 }}
                 className="flex-1 flex items-center justify-center gap-1.5 bg-gray-900 hover:bg-black text-white rounded-lg px-3 py-2 text-sm font-semibold"
               >

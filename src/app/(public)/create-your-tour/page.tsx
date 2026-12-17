@@ -1,7 +1,7 @@
 'use client';
 
 import { orderStops, ROUTE_FROM_WALKER_MIN_M } from '@/lib/route-order';
-import { saveTour, loadTour, clearTour, clearArrivals } from '@/lib/tour-session';
+import { saveTour, loadTour, clearTour, clearArrivals, arrivedIds, nextUnvisited } from '@/lib/tour-session';
 import { useEffect, useState, useMemo, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -127,9 +127,11 @@ const MAX_APPROACH_METERS = 3200;
 function TourNotificationContainer({
   createdRoute,
   userLocation,
+  onNextStop,
 }: {
   createdRoute: SiteItem[];
   userLocation: { latitude: number; longitude: number } | null;
+  onNextStop?: () => void;
 }) {
   const { recentAlerts, enabled, triggerTourComplete } = useNotificationStore();
   const [currentAlert, setCurrentAlert] = useState<ProximityAlert | null>(null);
@@ -144,17 +146,18 @@ function TourNotificationContainer({
 
   if (!currentAlert || createdRoute.length === 0) return null;
 
-  const currentIdx = createdRoute.findIndex((s) => s.id === currentAlert.siteId);
-  const nextSite =
-    currentIdx >= 0 && currentIdx < createdRoute.length - 1
-      ? createdRoute[currentIdx + 1]
-      : null;
+  // Next = the next stop not visited yet, in route order (stops can be
+  // reached out of order, and the last stop in the list isn't always last)
+  const arrived = arrivedIds(createdRoute.map((s) => s.id));
+  arrived.add(currentAlert.siteId);
+  const nextSite = nextUnvisited(createdRoute, arrived, currentAlert.siteId);
   const nextDist =
     nextSite && userLocation
       ? calculateDistance(userLocation.latitude, userLocation.longitude, nextSite.latitude, nextSite.longitude)
       : null;
-  // The hook decides whether this arrival finishes the tour (last stop, after most of the others)
-  const isFinalStop = !!finalSiteId && currentAlert.siteId === finalSiteId && currentAlert.isFinal !== false;
+  // Finished: the hook says this arrival ends the tour, or every stop has been reached
+  const isFinalStop =
+    (!!finalSiteId && currentAlert.siteId === finalSiteId && currentAlert.isFinal !== false) || !nextSite;
 
   const handleDismiss = () => {
     setCurrentAlert(null);
@@ -166,8 +169,9 @@ function TourNotificationContainer({
     <ProximityNotification
       alert={currentAlert}
       onDismiss={handleDismiss}
-      nextStop={nextSite ? { name: nextSite.name, distanceMeters: nextDist ?? 0 } : undefined}
+      nextStop={nextSite && !isFinalStop ? { name: nextSite.name, distanceMeters: nextDist ?? 0 } : undefined}
       isFinalStop={isFinalStop}
+      onNextStop={onNextStop}
     />
   );
 }
@@ -322,16 +326,18 @@ export default function CreateYourTourPage() {
     return `https://www.google.com/maps/dir/?api=1&destination=${dest.latitude},${dest.longitude}&waypoints=${encodeURIComponent(wps)}&travelmode=${mode}`;
   }, [createdRoute, travelMode]);
 
+  // The stop to head for: the next one not visited yet after the last arrival
+  // (before any arrival, the route's first stop, which is nearest the walker)
+  const { recentAlerts } = useNotificationStore();
   const nextStop = useMemo(() => {
     if (!userLocation || createdRoute.length === 0) return null;
-    let nearest = createdRoute[0];
-    let minDist = Infinity;
-    createdRoute.forEach(site => {
-      const d = calculateDistance(userLocation.latitude, userLocation.longitude, site.latitude, site.longitude);
-      if (d < minDist) { minDist = d; nearest = site; }
-    });
-    return { site: nearest, distanceMeters: minDist, index: createdRoute.indexOf(nearest) };
-  }, [userLocation, createdRoute]);
+    const arrived = arrivedIds(createdRoute.map((s) => s.id));
+    const lastId = recentAlerts.find((a) => createdRoute.some((s) => s.id === a.siteId))?.siteId ?? null;
+    const site = (lastId ? nextUnvisited(createdRoute, arrived, lastId) : null)
+      ?? createdRoute.find((s) => !arrived.has(s.id)) ?? createdRoute[createdRoute.length - 1];
+    const d = calculateDistance(userLocation.latitude, userLocation.longitude, site.latitude, site.longitude);
+    return { site, distanceMeters: d, index: createdRoute.indexOf(site) };
+  }, [userLocation, createdRoute, recentAlerts]);
 
   const activeStepIndex = useMemo(() => {
     if (!userLocation || navSteps.length === 0) return 0;
@@ -886,7 +892,7 @@ export default function CreateYourTourPage() {
                       {nextStop.index + 1}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs text-gray-400 uppercase tracking-wide">Nearest stop</p>
+                      <p className="text-xs text-gray-400 uppercase tracking-wide">Next stop</p>
                       <p className="font-semibold text-sm leading-snug mt-0.5">{nextStop.site.name}</p>
                       <p className="text-blue-400 text-sm mt-0.5">
                         {/* Within arrival range GPS can't do better than this, so don't show a jittery "40 ft" */}
@@ -967,7 +973,14 @@ export default function CreateYourTourPage() {
       )}
 
       {/* Route-aware arrival notification */}
-      <TourNotificationContainer createdRoute={createdRoute} userLocation={userLocation} />
+      <TourNotificationContainer
+        createdRoute={createdRoute}
+        userLocation={userLocation}
+        onNextStop={() => {
+          setFollowMode(true);
+          routeSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }}
+      />
 
       {/* Tour complete prompt - shows after reaching final destination */}
       <TourCompletePromptContainer />

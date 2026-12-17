@@ -54,3 +54,22 @@ export function clearArrivals() {
     }
   } catch { /* ignore */ }
 }
+
+/** Stops of this route the walker has already arrived at (written by the arrival hook) */
+export function arrivedIds(routeIds: string[]): Set<string> {
+  try {
+    const raw = sessionStorage.getItem('wt-arrived:' + [...routeIds].sort().join(','));
+    return new Set(raw ? (JSON.parse(raw) as string[]) : []);
+  } catch { return new Set(); }
+}
+
+/** The next stop not yet visited, in route order after `afterId` (wrapping round) */
+export function nextUnvisited<S extends { id: string }>(route: S[], arrived: Set<string>, afterId?: string | null): S | null {
+  if (route.length === 0) return null;
+  const start = afterId ? route.findIndex((s) => s.id === afterId) + 1 : 0;
+  for (let k = 0; k < route.length; k++) {
+    const s = route[(start + k) % route.length];
+    if (!arrived.has(s.id) && s.id !== afterId) return s;
+  }
+  return null;
+}
