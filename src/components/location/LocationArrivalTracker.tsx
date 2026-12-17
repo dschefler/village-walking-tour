@@ -1,6 +1,8 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { useProximityNotifications } from '@/hooks/use-proximity-notifications';
+import { activeTourHref } from '@/lib/tour-session';
 import { useNotificationStore } from '@/stores/notification-store';
 import { ProximityNotificationContainer } from '@/components/pwa/ProximityNotification';
 import { TourCompletePromptContainer } from '@/components/pwa/TourCompletePrompt';
@@ -23,9 +25,12 @@ export function LocationArrivalTracker({
   areaRadiusM,
 }: LocationArrivalTrackerProps) {
   const { enabled } = useNotificationStore();
+  // On a tour, the tour page handles arrivals; this page stays quiet
+  const [onTour, setOnTour] = useState(true);
+  useEffect(() => { setOnTour(!!activeTourHref()); }, []);
 
   // Create a single-site array for proximity tracking
-  const sites = [{
+  const sites = onTour ? [] : [{
     id: locationId,
     name: locationName,
     latitude,
@@ -44,7 +49,7 @@ export function LocationArrivalTracker({
   });
 
   // Only render notification components if notifications are enabled
-  if (!enabled) return null;
+  if (!enabled || onTour) return null;
 
   return (
     <>

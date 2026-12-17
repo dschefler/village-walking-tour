@@ -80,6 +80,7 @@ export const ES: Record<string, string> = {
   "You're {distance} from the nearest stop": "Estás a {distance} de la parada más cercana",
   "Show me": "Mostrarme",
   "Tap Full Details to learn more.": "Toca Ver detalles para saber más.",
+  "Back to Your Tour": "Volver a tu recorrido",
   "Downtown parking info": "Información de estacionamiento en el centro",
   "Each location can have multiple facts — they rotate as you visit": "Cada lugar puede tener varios datos curiosos, que van cambiando en cada visita",
   "Each stop on the tour includes photos, descriptions, and audio guides to help you connect with the stories and people behind the places you visit.": "Cada parada del recorrido incluye fotos, descripciones y audioguías para que conectes con las historias y las personas detrás de los lugares que visitas.",

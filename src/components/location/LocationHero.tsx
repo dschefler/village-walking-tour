@@ -1,9 +1,10 @@
 'use client';
 
 import Image from 'next/image';
+import { useEffect, useState } from 'react';
 import { MapPin, ArrowLeft } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { hasInAppHistory } from '@/lib/tour-session';
+import { hasInAppHistory, activeTourHref } from '@/lib/tour-session';
 import type { Media } from '@/types';
 import { getStorageMediaUrl } from '@/lib/utils';
 import { AreaBadge } from './AreaBadge';
@@ -33,9 +34,17 @@ export function LocationHero({ name, primaryImage, address, isArea, category, ca
   const router = useRouter();
   // Coming from inside the app (map, list, filter), go back so the list keeps its place;
   // arriving from Google or a shared link, go to the locations page
+  // With a tour in progress, this button leads straight back to it
+  const [tourHref, setTourHref] = useState<string | null>(null);
+  useEffect(() => { setTourHref(activeTourHref()); }, []);
   const goBack = (e: React.MouseEvent) => {
-    // Came here from another page of the app (a tour, the map, a list): go
-    // back to it as it was. Arrived from Google or a shared link: the link.
+    if (tourHref) {
+      e.preventDefault();
+      router.push(tourHref);
+      return;
+    }
+    // Came here from another page of the app (the map, a list): go back to it
+    // as it was. Arrived from Google or a shared link: the link.
     if (hasInAppHistory() && window.history.length > 1) {
       e.preventDefault();
       router.back();
@@ -71,12 +80,12 @@ export function LocationHero({ name, primaryImage, address, isArea, category, ca
 
       {backHref && (
         <a
-          href={backHref}
+          href={tourHref ?? backHref}
           onClick={goBack}
           className="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-black/55 px-3.5 py-2 text-sm font-semibold text-white backdrop-blur-sm hover:bg-black/70 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
-          {t('Back to Locations')}
+          {tourHref ? t('Back to Your Tour') : t('Back to Locations')}
         </a>
       )}
 

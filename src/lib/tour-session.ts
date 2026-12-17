@@ -13,8 +13,25 @@ export interface SavedTour {
 
 const MAX_AGE_MS = 8 * 60 * 60 * 1000;
 
+const ACTIVE_KEY = 'wt-active-tour';
+
 export function saveTour(key: string, tour: Omit<SavedTour, 'savedAt'>) {
-  try { sessionStorage.setItem(key, JSON.stringify({ ...tour, savedAt: Date.now() })); } catch { /* private mode */ }
+  try {
+    sessionStorage.setItem(key, JSON.stringify({ ...tour, savedAt: Date.now() }));
+    // The page this tour lives on, so a stop's details page can lead back to it
+    sessionStorage.setItem(ACTIVE_KEY, JSON.stringify({ key, href: window.location.pathname, savedAt: Date.now() }));
+  } catch { /* private mode */ }
+}
+
+/** Where the walker's tour in progress lives (null when there's none) */
+export function activeTourHref(): string | null {
+  try {
+    const raw = sessionStorage.getItem(ACTIVE_KEY);
+    if (!raw) return null;
+    const a = JSON.parse(raw) as { key: string; href: string; savedAt: number };
+    if (Date.now() - a.savedAt > MAX_AGE_MS || !sessionStorage.getItem(a.key)) return null;
+    return a.href;
+  } catch { return null; }
 }
 
 export function loadTour(key: string): SavedTour | null {
@@ -28,7 +45,11 @@ export function loadTour(key: string): SavedTour | null {
 }
 
 export function clearTour(key: string) {
-  try { sessionStorage.removeItem(key); } catch { /* ignore */ }
+  try {
+    sessionStorage.removeItem(key);
+    const a = JSON.parse(sessionStorage.getItem(ACTIVE_KEY) || 'null');
+    if (a?.key === key) sessionStorage.removeItem(ACTIVE_KEY);
+  } catch { /* ignore */ }
 }
 
 /** Pages visited inside the app this visit (set by InAppNavTracker) */

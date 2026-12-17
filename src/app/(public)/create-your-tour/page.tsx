@@ -285,6 +285,8 @@ export default function CreateYourTourPage() {
     keepOrderRef.current = true; // keep the walker's route order as it was
     savedLocationRef.current = false; // but learn where they are, for the way to the next stop
     startTracking();
+    // Back from a stop's page: land on the map and route, not the top of the list
+    setTimeout(() => routeSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sites]);
   useEffect(() => {
