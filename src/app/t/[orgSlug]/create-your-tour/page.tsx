@@ -360,13 +360,17 @@ export default function TenantCreateYourTourPage() {
     warmUpSpeech(); // Unlock iOS audio session on user gesture before GPS starts
     track('tour_created', { stops: ids.size, site_ids: Array.from(ids) });
     // Create tour immediately — GPS tracking starts in the background
-    setCreatedRoute(optimizeRoute(sites.filter((s) => ids.has(s.id)), null));
+    // GPS may already be running (a route built earlier on this visit): use
+    // where the walker is now, so the stop beside them comes first
+    const here = userLocation;
+    setCreatedRoute(optimizeRoute(sites.filter((s) => ids.has(s.id)), here));
+    if (here) setSavedLocation(here);
     setNotificationsEnabled(true);
     setFollowMode(true);
     setTourCreated(true);
     setShowWalkingGif(true);
     setTimeout(() => setShowWalkingGif(false), 3000);
-    savedLocationRef.current = false;
+    savedLocationRef.current = !!here;
     startTracking();
     setTimeout(() => {
       routeSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });

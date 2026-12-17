@@ -414,13 +414,17 @@ export default function CreateYourTourPage() {
   const createTour = () => {
     warmUpSpeech(); // Unlock iOS audio session on user gesture before GPS starts
     // Create tour immediately — GPS tracking starts in the background
-    setCreatedRoute(optimizeRoute(sites.filter((s) => selectedIds.has(s.id)), null));
+    // GPS may already be running (a route built earlier on this visit): use
+    // where the walker is now, so the stop beside them comes first
+    const here = userLocation;
+    setCreatedRoute(optimizeRoute(sites.filter((s) => selectedIds.has(s.id)), here));
+    if (here) setSavedLocation(here);
     setNotificationsEnabled(true);
     setFollowMode(true);
     setTourCreated(true);
     setShowWalkingGif(true);
     setTimeout(() => setShowWalkingGif(false), 3000);
-    savedLocationRef.current = false;
+    savedLocationRef.current = !!here;
     startTracking();
     // On mobile the route section is below the site list — scroll to it
     setTimeout(() => {
