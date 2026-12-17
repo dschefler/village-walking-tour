@@ -1,5 +1,6 @@
 'use client';
 
+import { orderStops } from '@/lib/route-order';
 import { useEffect, useState, useMemo, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -61,59 +62,7 @@ function optimizeRoute(
   sites: SiteItem[],
   userLocation?: { latitude: number; longitude: number } | null
 ): SiteItem[] {
-  if (sites.length === 0) return sites;
-  if (sites.length === 1) return sites;
-
-  const optimized: SiteItem[] = [];
-  const remaining = [...sites];
-
-  // If we have user location, find the nearest site to start with
-  if (userLocation) {
-    let nearestIndex = 0;
-    let nearestDistance = Infinity;
-
-    remaining.forEach((site, index) => {
-      const distance = calculateDistance(
-        userLocation.latitude,
-        userLocation.longitude,
-        site.latitude,
-        site.longitude
-      );
-      if (distance < nearestDistance) {
-        nearestDistance = distance;
-        nearestIndex = index;
-      }
-    });
-
-    optimized.push(remaining.splice(nearestIndex, 1)[0]);
-  } else {
-    // No user location, start with first site
-    optimized.push(remaining.shift()!);
-  }
-
-  // Continue with nearest neighbor for remaining sites
-  while (remaining.length > 0) {
-    const lastSite = optimized[optimized.length - 1];
-    let nearestIndex = 0;
-    let nearestDistance = Infinity;
-
-    remaining.forEach((site, index) => {
-      const distance = calculateDistance(
-        lastSite.latitude,
-        lastSite.longitude,
-        site.latitude,
-        site.longitude
-      );
-      if (distance < nearestDistance) {
-        nearestDistance = distance;
-        nearestIndex = index;
-      }
-    });
-
-    optimized.push(remaining.splice(nearestIndex, 1)[0]);
-  }
-
-  return optimized;
+  return orderStops(sites, userLocation);
 }
 
 // Calculate total walking distance

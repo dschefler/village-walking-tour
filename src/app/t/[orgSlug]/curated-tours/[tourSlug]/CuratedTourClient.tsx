@@ -1,5 +1,6 @@
 'use client';
 
+import { orderStops } from '@/lib/route-order';
 import { useEffect, useState, useMemo } from 'react';
 import Image from 'next/image';
 import { MapPin, Route, Check, Loader2, Navigation, Bell, BellOff, MapPinned, Car, Footprints, ArrowLeft, X } from 'lucide-react';
@@ -53,33 +54,7 @@ function optimizeRoute(
   sites: SiteItem[],
   userLocation?: { latitude: number; longitude: number } | null
 ): SiteItem[] {
-  if (sites.length <= 1) return sites;
-  const optimized: SiteItem[] = [];
-  const remaining = [...sites];
-
-  if (userLocation) {
-    let nearestIndex = 0;
-    let nearestDistance = Infinity;
-    remaining.forEach((site, index) => {
-      const distance = calculateDistance(userLocation.latitude, userLocation.longitude, site.latitude, site.longitude);
-      if (distance < nearestDistance) { nearestDistance = distance; nearestIndex = index; }
-    });
-    optimized.push(remaining.splice(nearestIndex, 1)[0]);
-  } else {
-    optimized.push(remaining.shift()!);
-  }
-
-  while (remaining.length > 0) {
-    const lastSite = optimized[optimized.length - 1];
-    let nearestIndex = 0;
-    let nearestDistance = Infinity;
-    remaining.forEach((site, index) => {
-      const distance = calculateDistance(lastSite.latitude, lastSite.longitude, site.latitude, site.longitude);
-      if (distance < nearestDistance) { nearestDistance = distance; nearestIndex = index; }
-    });
-    optimized.push(remaining.splice(nearestIndex, 1)[0]);
-  }
-  return optimized;
+  return orderStops(sites, userLocation);
 }
 
 function calculateTotalDistance(sites: SiteItem[]): number {
