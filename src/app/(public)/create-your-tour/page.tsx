@@ -224,14 +224,26 @@ export default function CreateYourTourPage() {
 
   // Capture first GPS fix after tour creation as Mapbox route starting point
   const savedLocationRef = useRef(false);
+  const keepOrderRef = useRef(false);
   useEffect(() => {
     if (!tourCreated || !userLocation || savedLocationRef.current) return;
     savedLocationRef.current = true;
     setSavedLocation(userLocation);
     // The route was laid out before GPS answered; now that we know where the
-    // walker is, start it at the stop nearest to them
+    // walker is, start it at the stop nearest to them (not for a tour brought
+    // back from earlier in the visit, which keeps its order)
+    if (keepOrderRef.current) { keepOrderRef.current = false; return; }
     setCreatedRoute((route) => (route.length > 1 ? optimizeRoute(route, userLocation) : route));
   }, [tourCreated, userLocation]);
+
+  // Until the first stop is reached, keep the way there drawn from where the
+  // walker is now (redrawn after they've moved a block or so)
+  useEffect(() => {
+    if (!tourCreated || !userLocation || !savedLocation || createdRoute.length === 0) return;
+    if (arrivedIds(createdRoute.map((s) => s.id)).size > 0) return;
+    const moved = calculateDistance(userLocation.latitude, userLocation.longitude, savedLocation.latitude, savedLocation.longitude);
+    if (moved > 150) setSavedLocation(userLocation);
+  }, [tourCreated, userLocation, savedLocation, createdRoute]);
 
   useEffect(() => {
     async function fetchSites() {
@@ -270,7 +282,8 @@ export default function CreateYourTourPage() {
     setNotificationsEnabled(true);
     setFollowMode(true);
     setTourCreated(true);
-    savedLocationRef.current = true; // keep the walker's route order as it was
+    keepOrderRef.current = true; // keep the walker's route order as it was
+    savedLocationRef.current = false; // but learn where they are, for the way to the next stop
     startTracking();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sites]);
@@ -427,10 +440,12 @@ export default function CreateYourTourPage() {
         if (savedLocation && fromWalker) parts.push(`${savedLocation.longitude},${savedLocation.latitude}`);
         parts.push(...createdRoute.map(s => `${s.longitude},${s.latitude}`));
         const mode = travelMode === 'driving' ? 'driving' : 'walking';
-        const res = await fetch(
-          `https://api.mapbox.com/directions/v5/mapbox/${mode}/${parts.join(';')}?steps=true&geometries=geojson&overview=full&access_token=${process.env.NEXT_PUBLIC_MAPBOX_TOKEN}`
-        );
-        const data = await res.json();
+        const fetchRoute = async (coords: string[]) => (await fetch(
+          `https://api.mapbox.com/directions/v5/mapbox/${mode}/${coords.join(';')}?steps=true&geometries=geojson&overview=full&access_token=${process.env.NEXT_PUBLIC_MAPBOX_TOKEN}`
+        )).json();
+        let data = await fetchRoute(parts);
+        // Too far to route from where they are (another city): still draw the tour itself
+        if (!data.routes?.length && fromWalker && parts.length > 2) data = await fetchRoute(parts.slice(1));
         if (cancelled) return;
         if (data.routes?.length) {
           const r = data.routes[0];

@@ -173,6 +173,8 @@ export function CuratedTourClient({ orgSlug, tour }: CuratedTourClientProps) {
           setTravelMode(saved.travelMode);
           setNotificationsEnabled(true);
           setTourCreated(true);
+          // Where the walker is now, for the way to the next stop
+          getCurrentPosition().then(setSavedLocation).catch(() => {});
           return;
         }
       }
@@ -210,10 +212,12 @@ export function CuratedTourClient({ orgSlug, tour }: CuratedTourClientProps) {
         if (savedLocation && fromWalker) parts.push(`${savedLocation.longitude},${savedLocation.latitude}`);
         parts.push(...createdRoute.map(s => `${s.longitude},${s.latitude}`));
         const mode = travelMode === 'driving' ? 'driving' : 'walking';
-        const res = await fetch(
-          `https://api.mapbox.com/directions/v5/mapbox/${mode}/${parts.join(';')}?steps=true&geometries=geojson&overview=full&access_token=${process.env.NEXT_PUBLIC_MAPBOX_TOKEN}`
-        );
-        const data = await res.json();
+        const fetchRoute = async (coords: string[]) => (await fetch(
+          `https://api.mapbox.com/directions/v5/mapbox/${mode}/${coords.join(';')}?steps=true&geometries=geojson&overview=full&access_token=${process.env.NEXT_PUBLIC_MAPBOX_TOKEN}`
+        )).json();
+        let data = await fetchRoute(parts);
+        // Too far to route from where they are (another city): still draw the tour itself
+        if (!data.routes?.length && fromWalker && parts.length > 2) data = await fetchRoute(parts.slice(1));
         if (cancelled) return;
         if (data.routes?.length) {
           const r = data.routes[0];
