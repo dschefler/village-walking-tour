@@ -131,7 +131,7 @@ export function useProximityNotifications({
         }
 
         // Try to show native notification if supported
-        showNativeNotification(alert);
+        showNativeNotification(alert, t("You've Arrived"), site.name);
 
         // Tour-complete prompt is triggered by TourNotificationContainer when user
         // dismisses the arrival card for the final stop (not on a timer).
@@ -184,7 +184,7 @@ export function useProximityNotifications({
   };
 }
 
-async function showNativeNotification(alert: ProximityAlert) {
+async function showNativeNotification(alert: ProximityAlert, title: string, body: string) {
   if (!('Notification' in window)) return;
 
   if (Notification.permission === 'default') {
@@ -192,12 +192,9 @@ async function showNativeNotification(alert: ProximityAlert) {
   }
 
   if (Notification.permission === 'granted') {
-    const distanceText = alert.distance < 100
-      ? `${Math.round(alert.distance)}m away`
-      : `${(alert.distance / 1000).toFixed(1)}km away`;
-
-    new Notification('Nearby Location', {
-      body: `${alert.siteName} is ${distanceText}`,
+    // An arrival, not a distance: "17m away" read as 17 minutes
+    new Notification(title, {
+      body,
       icon: '/icons/icon-192x192.png',
       tag: `proximity-${alert.siteId}`,
     });
