@@ -7,6 +7,7 @@ import { useTourStore } from '@/stores/tour-store';
 import { calculateDistance, getStorageMediaUrl } from '@/lib/utils';
 import { speakSequence } from '@/lib/speech';
 import { useAudioStore } from '@/stores/audio-store';
+import { arrivalsGeneration } from '@/lib/tour-session';
 import { useLocale } from '@/lib/i18n/client';
 import type { Site, ProximityAlert } from '@/types';
 import { siteThumbnail } from '@/lib/site-images';
@@ -47,8 +48,18 @@ export function useProximityNotifications({
   const { t } = useLocale();
 
   const lastCheckRef = useRef<number>(0);
-  /** Stops already announced on this walk (each is announced once) */
+  /** Stops already announced on this walk (each is announced once), kept for
+   *  the visit so returning from a stop's details page doesn't repeat it */
+  const walkKey = 'wt-arrived:' + sites.map((s) => s.id).sort().join(',');
   const alertedRef = useRef<Set<string>>(new Set());
+  const alertedKeyRef = useRef('');
+  const genKey = walkKey + '#' + arrivalsGeneration();
+  if (alertedKeyRef.current !== genKey) {
+    alertedKeyRef.current = genKey;
+    let saved: string[] = [];
+    try { saved = JSON.parse(sessionStorage.getItem(walkKey) || '[]'); } catch { /* none */ }
+    alertedRef.current = new Set(saved);
+  }
   /** The stop announced last, and when */
   const lastArrivalRef = useRef<{ id: string; at: number } | null>(null);
   const sitesRef = useRef(sites);
@@ -93,6 +104,7 @@ export function useProximityNotifications({
           : null;
 
         alertedRef.current.add(site.id);
+        try { sessionStorage.setItem(alertedKeyRef.current.split('#')[0], JSON.stringify(Array.from(alertedRef.current))); } catch { /* private mode */ }
         lastArrivalRef.current = { id: site.id, at: now };
 
         // The last stop only finishes the tour once the walker has been to at

@@ -1,7 +1,8 @@
 'use client';
 
 import { orderStops, ROUTE_FROM_WALKER_MIN_M } from '@/lib/route-order';
-import { useEffect, useState, useMemo } from 'react';
+import { clearArrivals, saveTour, loadTour, clearTour } from '@/lib/tour-session';
+import { useEffect, useState, useMemo, useRef } from 'react';
 import Image from 'next/image';
 import { MapPin, Route, Check, Loader2, Navigation, Bell, BellOff, MapPinned, Car, Footprints, ArrowLeft, X } from 'lucide-react';
 import Link from 'next/link';
@@ -152,11 +153,40 @@ export function CuratedTourClient({ orgSlug, tour }: CuratedTourClientProps) {
     [sites, tour]
   );
 
-  // Select all curated sites once they load
+  // Keep the built tour for the rest of the visit, so opening a stop's Full
+  // Details and coming back doesn't lose it
+  const tourKey = `wt-curated:${orgSlug}:${tour.slug}`;
+  const restoredRef = useRef(false);
+
+  // Select all curated sites once they load (or bring back the tour built earlier)
   useEffect(() => {
     if (curatedSites.length === 0) return;
+    if (!restoredRef.current) {
+      restoredRef.current = true;
+      const saved = loadTour(tourKey);
+      if (saved) {
+        const byId = new globalThis.Map(sites.map((s) => [s.id, s] as const));
+        const route = saved.routeIds.map((id) => byId.get(id)).filter(Boolean) as SiteItem[];
+        if (route.length > 0) {
+          setSelectedIds(new Set(saved.selectedIds.filter((id) => byId.has(id))));
+          setCreatedRoute(route);
+          setTravelMode(saved.travelMode);
+          setNotificationsEnabled(true);
+          setTourCreated(true);
+          return;
+        }
+      }
+    }
     setSelectedIds(new Set(curatedSites.map((s) => s.id)));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [curatedSites]);
+
+  useEffect(() => {
+    if (tourCreated && createdRoute.length > 0) {
+      saveTour(tourKey, { routeIds: createdRoute.map((s) => s.id), selectedIds: Array.from(selectedIds), travelMode });
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tourCreated, createdRoute, selectedIds, travelMode]);
 
   // Auto-load Mapbox route whenever the tour is created or travel mode changes.
   useEffect(() => {
@@ -222,13 +252,14 @@ export function CuratedTourClient({ orgSlug, tour }: CuratedTourClientProps) {
       newSet.has(siteId) ? newSet.delete(siteId) : newSet.add(siteId);
       return newSet;
     });
-    if (tourCreated) { setTourCreated(false); setCreatedRoute([]); }
+    if (tourCreated) { setTourCreated(false); clearTour(tourKey); setCreatedRoute([]); }
   };
 
   const selectAll = () => setSelectedIds(new Set(curatedSites.map((s) => s.id)));
-  const clearAll = () => { setSelectedIds(new Set()); setTourCreated(false); setCreatedRoute([]); setMapboxFailed(false); };
+  const clearAll = () => { setSelectedIds(new Set()); setTourCreated(false); clearTour(tourKey); setCreatedRoute([]); setMapboxFailed(false); };
 
   const createTour = async () => {
+    clearArrivals();
     setGettingLocation(true);
     try {
       const location = await getCurrentPosition();
@@ -404,7 +435,7 @@ export function CuratedTourClient({ orgSlug, tour }: CuratedTourClientProps) {
                       <Navigation className="w-5 h-5" style={{ color: primaryColor }} />
                       Your Optimized Route
                     </h3>
-                    <Button variant="outline" size="sm" onClick={() => { setTourCreated(false); setCreatedRoute([]); setMapboxRoute(null); setNavSteps([]); }}>
+                    <Button variant="outline" size="sm" onClick={() => { setTourCreated(false); clearTour(tourKey); setCreatedRoute([]); setMapboxRoute(null); setNavSteps([]); }}>
                       Edit Selection
                     </Button>
                   </div>

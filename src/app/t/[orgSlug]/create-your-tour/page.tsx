@@ -1,6 +1,7 @@
 'use client';
 
 import { orderStops, ROUTE_FROM_WALKER_MIN_M } from '@/lib/route-order';
+import { saveTour, loadTour, clearTour, clearArrivals } from '@/lib/tour-session';
 import { useEffect, useState, useMemo, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -296,13 +297,13 @@ export default function TenantCreateYourTourPage() {
       newSet.has(siteId) ? newSet.delete(siteId) : newSet.add(siteId);
       return newSet;
     });
-    if (tourCreated) { setTourCreated(false); setCreatedRoute([]); }
+    if (tourCreated) { setTourCreated(false); clearTour(tourKey); setCreatedRoute([]); }
   };
 
   const selectAll = () => setSelectedIds(new Set(sites.map((s) => s.id)));
   const clearAll = () => {
     setSelectedIds(new Set());
-    setTourCreated(false);
+    setTourCreated(false); clearTour(tourKey);
     setCreatedRoute([]);
     setMapboxRoute(null);
     setNavSteps([]);
@@ -357,6 +358,7 @@ export default function TenantCreateYourTourPage() {
   }, [tourCreated, createdRoute, travelMode, savedLocation]);
 
   const createTour = (ids: Set<string> = selectedIds) => {
+    clearArrivals();
     warmUpSpeech(); // Unlock iOS audio session on user gesture before GPS starts
     track('tour_created', { stops: ids.size, site_ids: Array.from(ids) });
     // Create tour immediately — GPS tracking starts in the background
@@ -379,6 +381,37 @@ export default function TenantCreateYourTourPage() {
 
   // Sites picked with "Add to Tour" on All Sites arrive here already chosen —
   // select them and build the route straight away.
+  // Keep the built tour for the rest of the visit, so opening a stop's Full
+  // Details (or any other page) and coming back doesn't lose it
+  const tourKey = `wt-tour:${orgSlug}`;
+  const restoredRef = useRef(false);
+  useEffect(() => {
+    if (restoredRef.current || sites.length === 0) return;
+    restoredRef.current = true;
+    if (pendingIds.length > 0) return; // a fresh "Add to Tour" pick wins
+    const saved = loadTour(tourKey);
+    if (!saved) return;
+    const byId = new globalThis.Map(sites.map((s) => [s.id, s] as const));
+    const route = saved.routeIds.map((id) => byId.get(id)).filter(Boolean) as SiteItem[];
+    if (route.length === 0) return;
+    setSelectedIds(new Set(saved.selectedIds.filter((id) => byId.has(id))));
+    setCreatedRoute(route);
+    setTravelMode(saved.travelMode);
+    setNotificationsEnabled(true);
+    setFollowMode(true);
+    setTourCreated(true);
+    savedLocationRef.current = true; // keep the walker's route order as it was
+    startTracking();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sites]);
+  useEffect(() => {
+    if (!restoredRef.current) return;
+    if (tourCreated && createdRoute.length > 0) {
+      saveTour(tourKey, { routeIds: createdRoute.map((s) => s.id), selectedIds: Array.from(selectedIds), travelMode });
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tourCreated, createdRoute, selectedIds, travelMode]);
+
   useEffect(() => {
     if (sites.length === 0 || pendingIds.length === 0) return;
     const valid = new Set(pendingIds.filter((id) => sites.some((s) => s.id === id)));
@@ -557,7 +590,7 @@ export default function TenantCreateYourTourPage() {
                       <Navigation className="w-5 h-5" style={{ color: primaryColor }} />
                       Your Optimized Route
                     </h3>
-                    <Button variant="outline" size="sm" onClick={() => { setTourCreated(false); setCreatedRoute([]); setMapboxRoute(null); setNavSteps([]); }}>
+                    <Button variant="outline" size="sm" onClick={() => { setTourCreated(false); clearTour(tourKey); setCreatedRoute([]); setMapboxRoute(null); setNavSteps([]); }}>
                       Edit Selection
                     </Button>
                   </div>

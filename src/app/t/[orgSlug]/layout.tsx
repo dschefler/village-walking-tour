@@ -7,6 +7,7 @@ import { ContentVersionChecker } from '@/components/pwa/ContentVersionChecker';
 import { InstallPrompt } from '@/components/pwa/InstallPrompt';
 import { UpdatePrompt } from '@/components/pwa/UpdatePrompt';
 import { AnalyticsTracker } from '@/components/analytics/AnalyticsTracker';
+import { InAppNavTracker } from '@/components/InAppNavTracker';
 import { LocaleProvider } from '@/lib/i18n/client';
 import { getLocale } from '@/lib/i18n/server';
 import { offersSpanish } from '@/lib/i18n';
@@ -242,6 +243,7 @@ export default async function TenantLayout({
       <script dangerouslySetInnerHTML={{ __html: A11Y_INIT_SCRIPT }} />
       {termsInitScript(params.orgSlug) && <script dangerouslySetInnerHTML={{ __html: termsInitScript(params.orgSlug)! }} />}
       <AnalyticsTracker orgSlug={params.orgSlug} />
+      <InAppNavTracker />
       <div
         className={`tenant-theme ${isDark ? 'dark' : ''}`}
         style={{

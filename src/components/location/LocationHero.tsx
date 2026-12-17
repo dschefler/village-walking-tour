@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { MapPin, ArrowLeft } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { hasInAppHistory } from '@/lib/tour-session';
 import type { Media } from '@/types';
 import { getStorageMediaUrl } from '@/lib/utils';
 import { AreaBadge } from './AreaBadge';
@@ -33,12 +34,12 @@ export function LocationHero({ name, primaryImage, address, isArea, category, ca
   // Coming from inside the app (map, list, filter), go back so the list keeps its place;
   // arriving from Google or a shared link, go to the locations page
   const goBack = (e: React.MouseEvent) => {
-    try {
-      if (document.referrer && new URL(document.referrer).origin === window.location.origin && window.history.length > 1) {
-        e.preventDefault();
-        router.back();
-      }
-    } catch { /* fall through to the link */ }
+    // Came here from another page of the app (a tour, the map, a list): go
+    // back to it as it was. Arrived from Google or a shared link: the link.
+    if (hasInAppHistory() && window.history.length > 1) {
+      e.preventDefault();
+      router.back();
+    }
   };
   return (
     // The text sits in normal flow at the bottom of the box, so a long title grows the header
