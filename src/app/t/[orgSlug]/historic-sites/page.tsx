@@ -178,6 +178,9 @@ export default function TenantHistoricSitesPage() {
                 ? t('Explore 1 historic location in {place}', { place: orgName })
                 : t('Explore {n} historic locations in {place}', { n: visibleSites.length, place: orgName })}
           </p>
+          <p className="mt-1 text-sm font-semibold opacity-95">
+            {t('Build your tour here: tap “+ Add to Tour” on the stops you want, then tap Build Tour.')}
+          </p>
         </div>
       </header>
 

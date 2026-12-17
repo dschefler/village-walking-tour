@@ -59,6 +59,7 @@ export default async function StartYourTourPage({ params }: { params: { orgSlug:
             <span className="flex-1 min-w-0">
               <span className="block text-xl font-bold">{t('All Sites')}</span>
               <span className="block text-sm opacity-90">{t('Everything on one map · {count}', { count: countLabel(total) })}</span>
+              <span className="block text-sm font-semibold mt-0.5">{t('Build your own tour here')}</span>
             </span>
             <ChevronRight className="w-6 h-6 flex-shrink-0" aria-hidden="true" />
           </Link>
