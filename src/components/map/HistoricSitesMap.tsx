@@ -2,7 +2,10 @@
 
 import { useRef, useCallback, useEffect, useState } from 'react';
 import Map, { Marker, NavigationControl, type MapRef } from 'react-map-gl';
-import { Check } from 'lucide-react';
+import { Check, LocateFixed } from 'lucide-react';
+import { useGeolocation } from '@/hooks/use-geolocation';
+import { useLocale } from '@/lib/i18n/client';
+import { calculateDistance, formatDistance } from '@/lib/utils';
 import { MAPBOX_CONFIG } from '@/lib/mapbox/config';
 import { AreaCircles } from './AreaCircles';
 import { AmenityMarkers } from './AmenityMarkers';
@@ -44,6 +47,13 @@ export function HistoricSitesMap({
   const [mapLoaded, setMapLoaded] = useState(false);
   const orgSlug = useTenantOptional()?.organization.slug;
   const amenities = getOrgAmenities(orgSlug);
+  const { t } = useLocale();
+
+  // Show visitors where they are before they pick a tour
+  const { userLocation, startTracking } = useGeolocation({ maximumAge: 60000 });
+  useEffect(() => { startTracking(); }, [startTracking]);
+  const [farAway, setFarAway] = useState<number | null>(null);
+  const placedUserRef = useRef(false);
 
   // Calculate map bounds from sites
   const getBounds = useCallback(() => {
@@ -96,6 +106,34 @@ export function HistoricSitesMap({
     }
   }, [mapLoaded, hoveredSiteId]);
 
+  // Fit the stops plus the visitor
+  const showMeAndStops = useCallback(() => {
+    const b = latest.current.getBounds();
+    if (!mapRef.current || !b || !userLocation) return;
+    mapRef.current.fitBounds(
+      [
+        [Math.min(b.minLng, userLocation.longitude), Math.min(b.minLat, userLocation.latitude)],
+        [Math.max(b.maxLng, userLocation.longitude), Math.max(b.maxLat, userLocation.latitude)],
+      ],
+      { padding: 60, duration: 1000 }
+    );
+  }, [userLocation]);
+
+  // First GPS fix: nearby visitors see themselves with the stops; farther
+  // away, say how far and offer to show both (the map stays on the tour)
+  useEffect(() => {
+    if (!mapLoaded || !userLocation || placedUserRef.current || latest.current.sites.length === 0) return;
+    placedUserRef.current = true;
+    const nearest = Math.min(...latest.current.sites.map((s) =>
+      calculateDistance(userLocation.latitude, userLocation.longitude, s.latitude, s.longitude)));
+    if (nearest <= 1600) {
+      // Let the fit-to-stops animation finish first
+      setTimeout(showMeAndStops, 1100);
+    } else {
+      setFarAway(nearest);
+    }
+  }, [mapLoaded, userLocation, showMeAndStops]);
+
   const bounds = getBounds();
   const initialViewState = bounds
     ? {
@@ -120,6 +158,36 @@ export function HistoricSitesMap({
       reuseMaps
     >
       <NavigationControl position="top-right" />
+
+      {/* Where the visitor is */}
+      {userLocation && (
+        <Marker longitude={userLocation.longitude} latitude={userLocation.latitude} anchor="center" style={{ zIndex: 4 }}>
+          <div className="relative" title={t('You are here')}>
+            <span className="absolute inset-0 -m-2 rounded-full bg-blue-500/25 animate-ping" aria-hidden="true" />
+            <span className="relative block w-4 h-4 rounded-full bg-blue-600 border-2 border-white shadow" />
+          </div>
+        </Marker>
+      )}
+      {userLocation && (
+        <button
+          type="button"
+          onClick={showMeAndStops}
+          aria-label={t('Show where I am')}
+          title={t('Show where I am')}
+          className="absolute bottom-10 right-2.5 z-10 flex h-[29px] w-[29px] items-center justify-center rounded bg-white shadow ring-1 ring-black/10"
+        >
+          <LocateFixed className="h-4 w-4 text-blue-600" />
+        </button>
+      )}
+      {farAway !== null && (
+        <div className="absolute bottom-2 left-2 right-12 z-10 flex items-center gap-2 rounded-lg bg-white/95 px-3 py-2 text-xs text-gray-800 shadow">
+          <span className="flex-1">{t("You're {distance} from the nearest stop", { distance: formatDistance(farAway) })}</span>
+          <button type="button" onClick={() => { showMeAndStops(); setFarAway(null); }} className="shrink-0 font-semibold text-blue-700">
+            {t('Show me')}
+          </button>
+          <button type="button" onClick={() => setFarAway(null)} aria-label={t('Close')} className="shrink-0 text-gray-400">×</button>
+        </div>
+      )}
 
       <AreaCircles
         sites={sites}
