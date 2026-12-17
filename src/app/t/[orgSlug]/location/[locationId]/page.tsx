@@ -212,8 +212,8 @@ export default async function TenantLocationPage({
       />
 
       <main className="container mx-auto px-4 py-8">
-        <div className="grid gap-8 lg:grid-cols-3">
-          <div className="lg:col-span-2 space-y-8">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+          <div className="lg:col-span-2 space-y-8 min-w-0">
             <Card>
               <CardContent className="py-4">
                 <WalkingTimeEstimate
@@ -278,7 +278,7 @@ export default async function TenantLocationPage({
             )}
           </div>
 
-          <div className="space-y-6">
+          <div className="space-y-6 min-w-0">
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">

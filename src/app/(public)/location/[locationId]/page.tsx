@@ -128,9 +128,9 @@ export default async function LocationPage({ params }: { params: { locationId: s
 
       {/* Main Content */}
       <main className="container mx-auto px-4 py-8">
-        <div className="grid gap-8 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
           {/* Left Column - Main Content */}
-          <div className="lg:col-span-2 space-y-8">
+          <div className="lg:col-span-2 space-y-8 min-w-0">
             {/* Walking Time Estimate */}
             <Card>
               <CardContent className="py-4">
@@ -172,7 +172,7 @@ export default async function LocationPage({ params }: { params: { locationId: s
                       </div>
 
           {/* Right Column - Map & Actions */}
-          <div className="space-y-6">
+          <div className="space-y-6 min-w-0">
             {/* Map */}
             <Card>
               <CardHeader>

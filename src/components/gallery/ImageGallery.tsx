@@ -55,7 +55,7 @@ export function ImageGallery({ images, className }: ImageGalleryProps) {
   return (
     <div className={cn('', className)}>
       {/* Photos at the shape they were uploaded (no square crop), in flowing columns */}
-      <div className="columns-2 sm:columns-3 gap-2">
+      <div className="columns-2 sm:columns-3 gap-2 w-full min-w-0">
         {sortedImages.map((image, index) => (
           <button
             key={image.id}
@@ -67,7 +67,7 @@ export function ImageGallery({ images, className }: ImageGalleryProps) {
               src={getImageUrl(image)}
               alt={image.alt_text || image.filename}
               loading="lazy"
-              className="block w-full h-auto transition-transform duration-200 group-hover:scale-105"
+              className="block w-full max-w-full h-auto transition-transform duration-200 group-hover:scale-105"
             />
           </button>
         ))}

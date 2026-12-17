@@ -62,10 +62,13 @@ export function WalkingTimeEstimate({
         <MapPin className="w-4 h-4 text-primary" />
         <span className="text-sm font-medium">{formatDistance(distance)}</span>
       </div>
-      <div className="flex items-center gap-2">
-        <Footprints className="w-4 h-4 text-primary" />
-        <span className="text-sm font-medium">{formatWalkingTime(walkingTime, t)}</span>
-      </div>
+      {/* Past ~10 miles nobody is walking there; a walk time like "809h" is noise */}
+      {distance <= 16000 && (
+        <div className="flex items-center gap-2">
+          <Footprints className="w-4 h-4 text-primary" />
+          <span className="text-sm font-medium">{formatWalkingTime(walkingTime, t)}</span>
+        </div>
+      )}
     </div>
   );
 }
