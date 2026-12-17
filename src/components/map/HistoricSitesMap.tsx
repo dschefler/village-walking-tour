@@ -163,8 +163,11 @@ export function HistoricSitesMap({
       {userLocation && (
         <Marker longitude={userLocation.longitude} latitude={userLocation.latitude} anchor="center" style={{ zIndex: 4 }}>
           <div className="relative" title={t('You are here')}>
-            <span className="absolute inset-0 -m-2 rounded-full bg-blue-500/25 animate-ping" aria-hidden="true" />
-            <span className="relative block w-4 h-4 rounded-full bg-blue-600 border-2 border-white shadow" />
+            {/* Two staggered rings so the pulse is easy to spot */}
+            <span className="absolute inset-0 -m-4 rounded-full bg-blue-500/45 animate-ping [animation-duration:1.6s]" aria-hidden="true" />
+            <span className="absolute inset-0 -m-4 rounded-full bg-blue-500/30 animate-ping [animation-duration:1.6s] [animation-delay:0.8s]" aria-hidden="true" />
+            <span className="absolute inset-0 -m-1.5 rounded-full bg-blue-500/20" aria-hidden="true" />
+            <span className="relative block w-5 h-5 rounded-full bg-blue-600 border-[3px] border-white shadow-md" />
           </div>
         </Marker>
       )}
