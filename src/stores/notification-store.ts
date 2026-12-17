@@ -38,9 +38,7 @@ export const useNotificationStore = create<NotificationState>()(
     (set, get) => ({
       // Settings
       enabled: true,
-      // ~65 ft: phone GPS on a city street is often off by 15–50 ft, and a stop's
-      // pin sits on the building, not the sidewalk in front of it
-      radiusMeters: 20,
+      radiusMeters: 9, // ~30 ft
 
       // State
       recentAlerts: [],
@@ -115,11 +113,11 @@ export const useNotificationStore = create<NotificationState>()(
     }),
     {
       name: 'notification-preferences',
-      version: 7,
+      version: 8,
       migrate: (persistedState, version) => {
         const state = persistedState as Record<string, unknown>;
-        if (version < 7) {
-          state.radiusMeters = 20; // ~65 feet
+        if (version < 8) {
+          state.radiusMeters = 9; // ~30 feet
         }
         return state;
       },

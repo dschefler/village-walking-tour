@@ -203,7 +203,8 @@ function TourNotificationContainer({
     nextSite && userLocation
       ? calculateDistance(userLocation.latitude, userLocation.longitude, nextSite.latitude, nextSite.longitude)
       : null;
-  const isFinalStop = !!finalSiteId && currentAlert.siteId === finalSiteId;
+  // The hook decides whether this arrival finishes the tour (last stop, after most of the others)
+  const isFinalStop = !!finalSiteId && currentAlert.siteId === finalSiteId && currentAlert.isFinal !== false;
 
   const handleDismiss = () => {
     setCurrentAlert(null);

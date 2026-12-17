@@ -580,7 +580,7 @@ export default function TenantTourPage() {
                           <p className="text-xs text-muted-foreground">
                             {site.is_area && distance <= arrivalRadius(site)
                               ? "You're in this neighborhood"
-                              : !site.is_area && distance <= 20 // ~65 ft: as close as phone GPS can tell
+                              : !site.is_area && distance <= 9 // ~30 ft
                                 ? "You're here"
                                 : `${formatDistance(distance)} away`}
                           </p>

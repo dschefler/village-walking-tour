@@ -6,6 +6,7 @@ import { useNotificationStore } from '@/stores/notification-store';
 import { useTourStore } from '@/stores/tour-store';
 import { calculateDistance, getStorageMediaUrl } from '@/lib/utils';
 import { speakSequence } from '@/lib/speech';
+import { useAudioStore } from '@/stores/audio-store';
 import { useLocale } from '@/lib/i18n/client';
 import type { Site, ProximityAlert } from '@/types';
 import { siteThumbnail } from '@/lib/site-images';
@@ -46,6 +47,10 @@ export function useProximityNotifications({
   const { t } = useLocale();
 
   const lastCheckRef = useRef<number>(0);
+  /** Stops already announced on this walk (each is announced once) */
+  const alertedRef = useRef<Set<string>>(new Set());
+  /** The stop announced last, and when */
+  const lastArrivalRef = useRef<{ id: string; at: number } | null>(null);
   const sitesRef = useRef(sites);
   sitesRef.current = sites;
 
@@ -56,17 +61,30 @@ export function useProximityNotifications({
     if (now - lastCheckRef.current < checkIntervalMs) return;
     lastCheckRef.current = now;
 
-    for (const site of sitesRef.current) {
-      const distance = calculateDistance(
-        userLocation.latitude,
-        userLocation.longitude,
-        site.latitude,
-        site.longitude
-      );
+    // One arrival at a time. Stops on State Street can sit within a few dozen
+    // feet of each other, so without this one GPS reading announced several
+    // stops back to back (and could reach the last stop and end the tour).
+    const loc = userLocation;
+    const radiusFor = (s: Site) => (s.is_area ? Math.max(radiusMeters, s.area_radius_m || 150) : radiusMeters);
+    const distTo = (s: Site) => calculateDistance(loc.latitude, loc.longitude, s.latitude, s.longitude);
 
-      // Areas alert anywhere inside their circle, not just near the pin
-      const alertRadius = site.is_area ? Math.max(radiusMeters, site.area_radius_m || 150) : radiusMeters;
-      if (distance <= alertRadius && canAlertForSite(site.id)) {
+    // Still standing at the stop just announced: don't announce its neighbors
+    const last = lastArrivalRef.current;
+    if (last) {
+      const lastSite = sitesRef.current.find((s) => s.id === last.id);
+      const stillThere = lastSite && !lastSite.is_area && distTo(lastSite) <= Math.max(radiusMeters * 2, 30);
+      if (stillThere || now - last.at < 20000) return;
+    }
+
+    const candidates = sitesRef.current
+      .filter((s) => !alertedRef.current.has(s.id))
+      .map((s) => ({ site: s, distance: distTo(s) }))
+      .filter(({ site, distance }) => distance <= radiusFor(site) && canAlertForSite(site.id))
+      // Stops before neighborhoods; then the closest
+      .sort((a, b) => Number(!!a.site.is_area) - Number(!!b.site.is_area) || a.distance - b.distance);
+
+    for (const { site, distance } of candidates.slice(0, 1)) {
+      {
         // Extract primary image URL from site media if present (SiteItem passes media[])
         const siteWithMedia = site as Site & { media?: { storage_path: string; is_primary: boolean }[] };
         const primaryMedia = siteThumbnail(siteWithMedia);
@@ -74,7 +92,17 @@ export function useProximityNotifications({
           ? getStorageMediaUrl(primaryMedia.storage_path)
           : null;
 
+        alertedRef.current.add(site.id);
+        lastArrivalRef.current = { id: site.id, at: now };
+
+        // The last stop only finishes the tour once the walker has been to at
+        // least half of the others (it may simply be next door to an early stop)
+        const others = sitesRef.current.filter((s) => s.id !== site.id);
+        const visitedOthers = others.filter((s) => alertedRef.current.has(s.id)).length;
+        const isLastStop = !!(finalSiteId && site.id === finalSiteId) && visitedOthers >= Math.ceil(others.length / 2);
+
         const alert: ProximityAlert = {
+          isFinal: isLastStop,
           siteId: site.id,
           siteName: site.name,
           distance,
@@ -89,13 +117,13 @@ export function useProximityNotifications({
         onAlert?.(alert);
 
         // Verbal arrival announcement sequence
-        const isLastStop = !!(finalSiteId && site.id === finalSiteId);
         const speechParts: string[] = [t("You've arrived at {name}.", { name: site.name })];
         if (alert.audioUrl) speechParts.push(t('Tap to hear the audio guide.'));
         if (alert.transcript) speechParts.push(t('Tap to read details and fun facts.'));
         if (isLastStop) speechParts.push(t("You've completed your tour. Well done!"));
         else speechParts.push(t("Tap Next Stop when you're ready to continue."));
-        speakSequence(speechParts);
+        // Never talk over the stop audio the walker is listening to
+        if (!useAudioStore.getState().isPlaying) speakSequence(speechParts);
 
         // Auto-stamp the site as visited for the tour
         if (tourId) {
@@ -107,7 +135,7 @@ export function useProximityNotifications({
 
         // Tour-complete prompt is triggered by TourNotificationContainer when user
         // dismisses the arrival card for the final stop (not on a timer).
-        if (finalSiteId && site.id === finalSiteId) {
+        if (isLastStop) {
           onFinalDestinationReached?.(site.name);
         }
       }

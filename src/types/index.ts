@@ -195,6 +195,8 @@ export interface ProximityAlert {
   audioUrl?: string | null;
   transcript?: string | null;
   imageUrl?: string | null;
+  /** Arrival at the tour's last stop that finishes the tour (set by the proximity hook) */
+  isFinal?: boolean;
 }
 
 // Curated tour (org-specific, stored in DB)
