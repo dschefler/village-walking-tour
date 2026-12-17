@@ -232,6 +232,9 @@ export default function TenantCreateYourTourPage() {
     if (!tourCreated || !userLocation || savedLocationRef.current) return;
     savedLocationRef.current = true;
     setSavedLocation(userLocation);
+    // The route was laid out before GPS answered; now that we know where the
+    // walker is, start it at the stop nearest to them
+    setCreatedRoute((route) => (route.length > 1 ? optimizeRoute(route, userLocation) : route));
   }, [tourCreated, userLocation]);
 
   useEffect(() => {

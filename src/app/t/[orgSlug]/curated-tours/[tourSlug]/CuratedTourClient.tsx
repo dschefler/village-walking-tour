@@ -256,7 +256,18 @@ export function CuratedTourClient({ orgSlug, tour }: CuratedTourClientProps) {
       setCreatedRoute(optimizeRoute(sites.filter((s) => selectedIds.has(s.id)), location));
       setNotificationsEnabled(true);
     } catch {
-      setCreatedRoute(optimizeRoute(sites.filter((s) => selectedIds.has(s.id)), savedLocation));
+      // Precise GPS didn't answer in time: take a quicker, rougher fix so the
+      // route still starts at the stop nearest the walker
+      const rough = await new Promise<{ latitude: number; longitude: number } | null>((resolve) => {
+        if (!navigator.geolocation) return resolve(null);
+        navigator.geolocation.getCurrentPosition(
+          (p) => resolve({ latitude: p.coords.latitude, longitude: p.coords.longitude }),
+          () => resolve(null),
+          { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }
+        );
+      });
+      if (rough) setSavedLocation(rough);
+      setCreatedRoute(optimizeRoute(sites.filter((s) => selectedIds.has(s.id)), rough ?? savedLocation));
     } finally {
       setGettingLocation(false);
       setTourCreated(true);
