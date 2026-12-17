@@ -205,7 +205,7 @@ export default function TenantCreateYourTourPage() {
   const [followMode, setFollowMode] = useState(false);
 
   const { startTracking, userLocation, heading } = useGeolocation({ maximumAge: 0, enableHighAccuracy: true });
-  const { enabled: notificationsEnabled, setEnabled: setNotificationsEnabled } = useNotificationStore();
+  const { enabled: notificationsEnabled, setEnabled: setNotificationsEnabled, radiusMeters: notificationRadius } = useNotificationStore();
   const { pendingIds, clear: clearPending } = useTourBuilderStore();
 
   const prevStepRef = useRef(-1);
@@ -739,7 +739,10 @@ export default function TenantCreateYourTourPage() {
                     <div className="flex-1 min-w-0">
                       <p className="text-xs text-gray-400 uppercase tracking-wide">Nearest stop</p>
                       <p className="font-semibold text-sm leading-snug mt-0.5">{nextStop.site.name}</p>
-                      <p className="text-blue-400 text-sm mt-0.5">{formatDistanceImperial(nextStop.distanceMeters)} away</p>
+                      <p className="text-blue-400 text-sm mt-0.5">
+                        {/* Within arrival range GPS can't do better than this, so don't show a jittery "40 ft" */}
+                        {nextStop.distanceMeters <= notificationRadius ? "You're here" : `${formatDistanceImperial(nextStop.distanceMeters)} away`}
+                      </p>
                     </div>
                     <span className="text-xs text-gray-500 flex-shrink-0">{nextStop.index + 1}/{createdRoute.length}</span>
                   </div>

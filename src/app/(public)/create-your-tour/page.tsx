@@ -249,7 +249,7 @@ export default function CreateYourTourPage() {
 
   // GPS and proximity notifications
   const { startTracking, userLocation, heading } = useGeolocation({ maximumAge: 0, enableHighAccuracy: true });
-  const { enabled: notificationsEnabled, setEnabled: setNotificationsEnabled } = useNotificationStore();
+  const { enabled: notificationsEnabled, setEnabled: setNotificationsEnabled, radiusMeters: notificationRadius } = useNotificationStore();
 
   // Get the final site ID for tour completion detection
   const finalSiteId = createdRoute.length > 0 ? createdRoute[createdRoute.length - 1].id : undefined;
@@ -896,7 +896,10 @@ export default function CreateYourTourPage() {
                     <div className="flex-1 min-w-0">
                       <p className="text-xs text-gray-400 uppercase tracking-wide">Nearest stop</p>
                       <p className="font-semibold text-sm leading-snug mt-0.5">{nextStop.site.name}</p>
-                      <p className="text-blue-400 text-sm mt-0.5">{formatDistanceImperial(nextStop.distanceMeters)} away</p>
+                      <p className="text-blue-400 text-sm mt-0.5">
+                        {/* Within arrival range GPS can't do better than this, so don't show a jittery "40 ft" */}
+                        {nextStop.distanceMeters <= notificationRadius ? "You're here" : `${formatDistanceImperial(nextStop.distanceMeters)} away`}
+                      </p>
                     </div>
                     <span className="text-xs text-gray-500 flex-shrink-0">{nextStop.index + 1}/{createdRoute.length}</span>
                   </div>
