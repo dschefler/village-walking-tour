@@ -140,22 +140,21 @@ export default async function TenantHomePage({
           ))}
 
           {usesCategories ? (
-            <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-2 flex flex-wrap items-center justify-center gap-2.5">
+              {/* Both in the tour's accent (PASEO yellow) */}
               <Link
                 href={`/t/${params.orgSlug}/start`}
-                className={branding?.accentButton
-                  ? 'inline-flex items-center gap-3 pl-5 pr-7 py-1.5 bg-secondary hover:bg-secondary/90 text-secondary-foreground rounded-xl shadow-lg transition-colors'
-                  : 'inline-flex items-center gap-3 pl-5 pr-7 py-1.5 bg-primary hover:bg-primary/85 text-white rounded-xl shadow-lg border-2 border-white/30 hover:border-secondary transition-colors'}
+                className="inline-flex items-center gap-2 pl-3 pr-4 py-1 bg-secondary hover:bg-secondary/90 text-secondary-foreground rounded-lg shadow-lg transition-colors"
               >
-                <WalkingPerson className="h-9 w-auto" dark={branding?.accentButton} />
-                <span className="text-base md:text-lg font-bold tracking-wide">{t('Create Your Own Tour')}</span>
+                <WalkingPerson className="h-7 w-auto" dark />
+                <span className="text-sm md:text-base font-bold tracking-wide">{t('Create Your Own Tour')}</span>
               </Link>
               <Link
                 href={`/t/${params.orgSlug}/curated-tours`}
-                className="inline-flex items-center gap-3 pl-5 pr-7 py-3 bg-white/95 hover:bg-white text-gray-900 rounded-xl shadow-lg border-2 border-white transition-colors"
+                className="inline-flex items-center gap-2 pl-3 pr-4 py-2 bg-secondary hover:bg-secondary/90 text-secondary-foreground rounded-lg shadow-lg transition-colors"
               >
-                <Bookmark className="h-6 w-6 text-primary" />
-                <span className="text-base md:text-lg font-bold tracking-wide">{t('See Curated Tours')}</span>
+                <Bookmark className="h-5 w-5" />
+                <span className="text-sm md:text-base font-bold tracking-wide">{t('See Curated Tours')}</span>
               </Link>
             </div>
           ) : curatedToursEnabled ? (
