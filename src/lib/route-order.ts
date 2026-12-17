@@ -12,24 +12,43 @@ function pathLength(first: Point, rest: Point[]): number {
 }
 
 /**
- * Order a walk's stops: start at the stop nearest the walker (or the first
- * listed when their location is unknown), then visit the rest in the order
- * with the shortest total walk, so stops in a row are taken in a row rather
- * than zigzagging between whichever is closest next.
+ * Order a walk's stops for the shortest total walk. With the walker's location,
+ * that counts the walk from where they stand, so the tour starts at a stop
+ * beside them and never has to come back for one; without it, the first listed
+ * stop starts. Stops in a row are taken in a row.
  */
 export function orderStops<S extends Point>(sites: S[], userLocation?: Point | null): S[] {
-  if (sites.length <= 2 && !userLocation) return sites;
+  if (sites.length <= 1) return sites;
+  if (userLocation && sites.length <= 8) {
+    // Few stops: try every order, counting the walk from the walker
+    let bestLen = Infinity;
+    let best = sites;
+    const permute = (arr: S[], k: number) => {
+      if (k === arr.length) {
+        const len = pathLength(userLocation, arr);
+        if (len < bestLen) { bestLen = len; best = [...arr]; }
+        return;
+      }
+      for (let i = k; i < arr.length; i++) {
+        [arr[k], arr[i]] = [arr[i], arr[k]];
+        permute(arr, k + 1);
+        [arr[k], arr[i]] = [arr[i], arr[k]];
+      }
+    };
+    permute([...sites], 0);
+    return best;
+  }
+
   const remaining = [...sites];
   let firstIdx = 0;
   if (userLocation) {
-    let best = Infinity;
-    remaining.forEach((s, i) => { const dist = d(userLocation, s); if (dist < best) { best = dist; firstIdx = i; } });
+    let bestD = Infinity;
+    remaining.forEach((s, i) => { const dist = d(userLocation, s); if (dist < bestD) { bestD = dist; firstIdx = i; } });
   }
   const first = remaining.splice(firstIdx, 1)[0];
 
   let rest: S[];
   if (remaining.length <= 7) {
-    // Few stops: try every order
     let bestLen = Infinity;
     let bestOrder = remaining;
     const permute = (arr: S[], k: number) => {
@@ -47,7 +66,6 @@ export function orderStops<S extends Point>(sites: S[], userLocation?: Point | n
     permute([...remaining], 0);
     rest = bestOrder;
   } else {
-    // Many stops: nearest-next, then untangle with 2-opt
     rest = [];
     let prev: Point = first;
     const left = [...remaining];
@@ -71,3 +89,6 @@ export function orderStops<S extends Point>(sites: S[], userLocation?: Point | n
   }
   return [first, ...rest];
 }
+
+/** Walkers this close to the first stop are already there: the route line starts at that stop */
+export const ROUTE_FROM_WALKER_MIN_M = 75;

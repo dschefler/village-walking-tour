@@ -1,6 +1,6 @@
 'use client';
 
-import { orderStops } from '@/lib/route-order';
+import { orderStops, ROUTE_FROM_WALKER_MIN_M } from '@/lib/route-order';
 import { useEffect, useState, useMemo, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -326,7 +326,12 @@ export default function TenantCreateYourTourPage() {
       setMapboxFailed(false);
       try {
         const parts: string[] = [];
-        if (savedLocation) parts.push(`${savedLocation.longitude},${savedLocation.latitude}`);
+        // Start the line at the walker unless they're already at the first stop
+        // (a rough first GPS fix there can land across the street and loop the line)
+        const first = createdRoute[0];
+        const fromWalker = savedLocation && (createdRoute.length < 2 ||
+          calculateDistance(savedLocation.latitude, savedLocation.longitude, first.latitude, first.longitude) > ROUTE_FROM_WALKER_MIN_M);
+        if (savedLocation && fromWalker) parts.push(`${savedLocation.longitude},${savedLocation.latitude}`);
         parts.push(...createdRoute.map(s => `${s.longitude},${s.latitude}`));
         const mode = travelMode === 'driving' ? 'driving' : 'walking';
         const res = await fetch(
