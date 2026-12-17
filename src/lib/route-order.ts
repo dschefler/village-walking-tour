@@ -91,4 +91,4 @@ export function orderStops<S extends Point>(sites: S[], userLocation?: Point | n
 }
 
 /** Walkers this close to the first stop are already there: the route line starts at that stop */
-export const ROUTE_FROM_WALKER_MIN_M = 75;
+export const ROUTE_FROM_WALKER_MIN_M = 15; // ~50 ft: only when standing at the stop

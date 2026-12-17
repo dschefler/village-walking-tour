@@ -237,12 +237,12 @@ export default function CreateYourTourPage() {
   }, [tourCreated, userLocation]);
 
   // Until the first stop is reached, keep the way there drawn from where the
-  // walker is now (redrawn after they've moved a block or so)
+  // walker is now (redrawn every ~200 ft they move)
   useEffect(() => {
     if (!tourCreated || !userLocation || !savedLocation || createdRoute.length === 0) return;
     if (arrivedIds(createdRoute.map((s) => s.id)).size > 0) return;
     const moved = calculateDistance(userLocation.latitude, userLocation.longitude, savedLocation.latitude, savedLocation.longitude);
-    if (moved > 150) setSavedLocation(userLocation);
+    if (moved > 60) setSavedLocation(userLocation);
   }, [tourCreated, userLocation, savedLocation, createdRoute]);
 
   useEffect(() => {
