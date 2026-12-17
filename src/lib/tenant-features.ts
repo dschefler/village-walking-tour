@@ -23,3 +23,10 @@ const DONATE_URLS: Record<string, string> = {
 export function donateUrl(orgSlug?: string | null): string | undefined {
   return orgSlug ? DONATE_URLS[orgSlug] : undefined;
 }
+
+/** Tours with no "Did You Know?" fun facts yet: don't mention them */
+const FUN_FACTS_OFF = new Set(['state-street']);
+
+export function funFactsEnabled(orgSlug?: string | null): boolean {
+  return !orgSlug || !FUN_FACTS_OFF.has(orgSlug);
+}

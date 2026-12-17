@@ -8,6 +8,8 @@ import { calculateDistance, getStorageMediaUrl } from '@/lib/utils';
 import { speakSequence } from '@/lib/speech';
 import { useAudioStore } from '@/stores/audio-store';
 import { arrivalsGeneration } from '@/lib/tour-session';
+import { funFactsEnabled } from '@/lib/tenant-features';
+import { useTenantOptional } from '@/lib/context/tenant-context';
 import { useLocale } from '@/lib/i18n/client';
 import type { Site, ProximityAlert } from '@/types';
 import { siteThumbnail } from '@/lib/site-images';
@@ -46,6 +48,7 @@ export function useProximityNotifications({
   } = useNotificationStore();
   const { markSiteVisited } = useTourStore();
   const { t } = useLocale();
+  const orgSlug = useTenantOptional()?.organization.slug;
 
   const lastCheckRef = useRef<number>(0);
   /** Stops already announced on this walk (each is announced once), kept for
@@ -131,7 +134,7 @@ export function useProximityNotifications({
         // Verbal arrival announcement sequence
         const speechParts: string[] = [t("You've arrived at {name}.", { name: site.name })];
         if (alert.audioUrl) speechParts.push(t('Tap to hear the audio guide.'));
-        if (alert.transcript) speechParts.push(t('Tap to read details and fun facts.'));
+        if (alert.transcript) speechParts.push(funFactsEnabled(orgSlug) ? t('Tap to read details and fun facts.') : t('Tap Full Details to learn more.'));
         if (isLastStop) speechParts.push(t("You've completed your tour. Well done!"));
         else speechParts.push(t("Tap Next Stop when you're ready to continue."));
         // Never talk over the stop audio the walker is listening to

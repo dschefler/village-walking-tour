@@ -26,7 +26,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getT } from '@/lib/i18n/server';
 import { rich } from '@/lib/i18n/rich';
 import { tenantPageMetadata } from '@/lib/seo';
-import { stampsEnabled } from '@/lib/tenant-features';
+import { stampsEnabled, funFactsEnabled } from '@/lib/tenant-features';
 
 export async function generateMetadata({ params }: { params: { orgSlug: string } }) {
   return (await tenantPageMetadata(params.orgSlug, 'how-to-use')) ?? {};
@@ -358,7 +358,8 @@ export default async function TenantHowToUsePage({
               </Card>
             )}
 
-            {/* Fun Facts */}
+            {/* Fun Facts (tours that have them) */}
+            {funFactsEnabled(params.orgSlug) && (
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-3">
@@ -377,6 +378,7 @@ export default async function TenantHowToUsePage({
                 </ol>
               </CardContent>
             </Card>
+            )}
 
             {/* Offline */}
             <Card>
