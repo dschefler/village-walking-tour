@@ -89,6 +89,8 @@ export const ES: Record<string, string> = {
   "Help keep the tour free for everyone": "Ayuda a que el recorrido siga siendo gratis para todos",
   "Take another tour": "Haz otro recorrido",
   "Browse all the sites and pick your next stops": "Explora todos los sitios y elige tus próximas paradas",
+  "Create Your Own Tour": "Crea tu propio recorrido",
+  "See Curated Tours": "Ver recorridos temáticos",
   "Downtown parking info": "Información de estacionamiento en el centro",
   "Each location can have multiple facts — they rotate as you visit": "Cada lugar puede tener varios datos curiosos, que van cambiando en cada visita",
   "Each stop on the tour includes photos, descriptions, and audio guides to help you connect with the stories and people behind the places you visit.": "Cada parada del recorrido incluye fotos, descripciones y audioguías para que conectes con las historias y las personas detrás de los lugares que visitas.",
