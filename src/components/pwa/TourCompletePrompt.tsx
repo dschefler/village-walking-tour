@@ -6,6 +6,9 @@ import { X, MapPin, Route, PartyPopper } from 'lucide-react';
 import { useNotificationStore } from '@/stores/notification-store';
 import { useTenantOptional } from '@/lib/context/tenant-context';
 import { useLocale } from '@/lib/i18n/client';
+import { useRouter } from 'next/navigation';
+import { hasCompletionPage } from '@/lib/tenant-features';
+import { endActiveTour } from '@/lib/tour-session';
 
 interface TourCompletePromptProps {
   onDismiss?: () => void;
@@ -22,8 +25,19 @@ export function TourCompletePrompt({
   const orgSlug = useTenantOptional()?.organization.slug;
   const prefix = orgSlug ? `/t/${orgSlug}` : '';
 
+  const router = useRouter();
+  const toCompletionPage = hasCompletionPage(orgSlug);
+
+  // Tours with a Tour Complete page go there (feedback / support / another tour)
   useEffect(() => {
-    if (showTourCompletePrompt) {
+    if (!showTourCompletePrompt || !toCompletionPage) return;
+    dismissTourComplete();
+    endActiveTour();
+    router.push(`${prefix}/tour-complete`);
+  }, [showTourCompletePrompt, toCompletionPage, dismissTourComplete, prefix, router]);
+
+  useEffect(() => {
+    if (showTourCompletePrompt && !toCompletionPage) {
       // Small delay to let the arrival notification show first
       const showTimer = setTimeout(() => {
         setVisible(true);

@@ -122,7 +122,7 @@ export function CuratedTourClient({ orgSlug, tour }: CuratedTourClientProps) {
   const [mapboxFailed, setMapboxFailed] = useState(false);
 
   const { getCurrentPosition } = useGeolocation({ maximumAge: 30000 });
-  const { enabled: notificationsEnabled, setEnabled: setNotificationsEnabled } = useNotificationStore();
+  const { enabled: notificationsEnabled, setEnabled: setNotificationsEnabled, triggerTourComplete } = useNotificationStore();
 
   const finalSiteId = createdRoute.length > 0 ? createdRoute[createdRoute.length - 1].id : undefined;
 
@@ -130,7 +130,8 @@ export function CuratedTourClient({ orgSlug, tour }: CuratedTourClientProps) {
     sites: createdRoute as any[],
     onAlert: (alert) => { console.log('Arrived at:', alert.siteName); },
     finalSiteId,
-    onFinalDestinationReached: (siteName) => { console.log('Tour complete! Final destination:', siteName); },
+    // Give the arrival announcement a moment, then finish the tour
+    onFinalDestinationReached: (siteName) => { setTimeout(() => triggerTourComplete(siteName), 6000); },
   });
 
   useEffect(() => {

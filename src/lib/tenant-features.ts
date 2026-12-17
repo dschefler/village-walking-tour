@@ -30,3 +30,10 @@ const FUN_FACTS_OFF = new Set(['state-street']);
 export function funFactsEnabled(orgSlug?: string | null): boolean {
   return !orgSlug || !FUN_FACTS_OFF.has(orgSlug);
 }
+
+/** Tours that finish on the Tour Complete page (feedback / support / another tour) */
+const COMPLETION_PAGE = new Set(['state-street']);
+
+export function hasCompletionPage(orgSlug?: string | null): boolean {
+  return !!orgSlug && COMPLETION_PAGE.has(orgSlug);
+}

@@ -94,3 +94,13 @@ export function nextUnvisited<S extends { id: string }>(route: S[], arrived: Set
   }
   return null;
 }
+
+/** The tour is over: don't bring it back on a later visit to the tour page */
+export function endActiveTour() {
+  try {
+    const a = JSON.parse(sessionStorage.getItem(ACTIVE_KEY) || 'null');
+    if (a?.key) sessionStorage.removeItem(a.key);
+    sessionStorage.removeItem(ACTIVE_KEY);
+  } catch { /* ignore */ }
+  clearArrivals();
+}

@@ -24,7 +24,7 @@ import { ImageGallery } from '@/components/gallery/ImageGallery';
 import { SyncButton } from '@/components/pwa/OfflineIndicator';
 import { StampCard } from '@/components/tour/StampCard';
 import { StampEarnedOverlay } from '@/components/tour/StampEarnedOverlay';
-import { stampsEnabled } from '@/lib/tenant-features';
+import { stampsEnabled, hasCompletionPage } from '@/lib/tenant-features';
 import { TourCompleteOverlay } from '@/components/tour/TourCompleteOverlay';
 import { DidYouKnowPopup } from '@/components/tour/DidYouKnowPopup';
 import { FeedbackModal } from '@/components/tour/FeedbackModal';
@@ -65,6 +65,11 @@ export default function TenantTourPage() {
   const [showStampEarned, setShowStampEarned] = useState(false);
   const [stampedSiteOrder, setStampedSiteOrder] = useState(1);
   const [showTourComplete, setShowTourComplete] = useState(false);
+  // Tours with a Tour Complete page finish there (feedback / support / another tour)
+  useEffect(() => {
+    if (showTourComplete && hasCompletionPage(orgSlug)) router.push(`/t/${orgSlug}/tour-complete`);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showTourComplete, orgSlug]);
   const [showFeedback, setShowFeedback] = useState(false);
 
   const [showDidYouKnow, setShowDidYouKnow] = useState(false);
@@ -737,7 +742,7 @@ export default function TenantTourPage() {
         />
       )}
 
-      {showTourComplete && (
+      {showTourComplete && !hasCompletionPage(orgSlug) && (
         <TourCompleteOverlay
           showStamps={stamps}
           sites={tour.sites}
