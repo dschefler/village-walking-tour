@@ -1,5 +1,7 @@
 'use client';
 
+import { useLocale } from '@/lib/i18n/client';
+import { localized } from '@/lib/i18n';
 import { orderStops, ROUTE_FROM_WALKER_MIN_M } from '@/lib/route-order';
 import { saveTour, loadTour, clearTour, clearArrivals, arrivedIds, nextUnvisited } from '@/lib/tour-session';
 import { useEffect, useState, useMemo, useRef } from 'react';
@@ -165,6 +167,7 @@ function TourNotificationContainer({
 }
 
 export default function TenantCreateYourTourPage() {
+  const { t, locale } = useLocale();
   const params = useParams();
   const orgSlug = params.orgSlug as string;
   const tenant = useTenantOptional();
@@ -354,7 +357,7 @@ export default function TenantCreateYourTourPage() {
         parts.push(...createdRoute.map(s => `${s.longitude},${s.latitude}`));
         const mode = travelMode === 'driving' ? 'driving' : 'walking';
         const fetchRoute = async (coords: string[]) => (await fetch(
-          `https://api.mapbox.com/directions/v5/mapbox/${mode}/${coords.join(';')}?steps=true&geometries=geojson&overview=full&access_token=${process.env.NEXT_PUBLIC_MAPBOX_TOKEN}`
+          `https://api.mapbox.com/directions/v5/mapbox/${mode}/${coords.join(';')}?steps=true&geometries=geojson&overview=full&language=${locale === 'es' ? 'es' : 'en'}&access_token=${process.env.NEXT_PUBLIC_MAPBOX_TOKEN}`
         )).json();
         let data = await fetchRoute(parts);
         // Too far to route from where they are (another city): still draw the tour itself
@@ -375,7 +378,7 @@ export default function TenantCreateYourTourPage() {
     };
     load();
     return () => { cancelled = true; };
-  }, [tourCreated, createdRoute, travelMode, savedLocation]);
+  }, [tourCreated, createdRoute, travelMode, savedLocation, locale]);
 
   const createTour = (ids: Set<string> = selectedIds) => {
     clearArrivals();
@@ -466,10 +469,10 @@ export default function TenantCreateYourTourPage() {
         <div className="container mx-auto px-4">
           <h1 className="text-3xl md:text-4xl font-bold mb-2 flex items-center gap-3">
             <Route className="w-8 h-8" />
-            Create Your Tour
+            {t('Create Your Tour')}
           </h1>
           <p className="opacity-90">
-            Select the sites you want to visit. Choose Walk for nearby stops or Drive for sites further afield — we&apos;ll build an optimized route either way.
+            {t('Select the sites you want to visit. Choose Walk for nearby stops or Drive for sites further afield — we\'ll build an optimized route either way.')}
           </p>
         </div>
       </header>
@@ -482,21 +485,21 @@ export default function TenantCreateYourTourPage() {
             style={{ backgroundColor: primaryColor, borderColor: primaryColor }}
           >
             <List className="w-6 h-6" />
-            <span className="text-xs font-semibold">Select Sites</span>
+            <span className="text-xs font-semibold">{t('Select Sites')}</span>
           </div>
           <Link
             href={`/t/${orgSlug}/historic-sites`}
             className="flex flex-col items-center gap-2 p-4 bg-white rounded-xl border-2 border-transparent shadow-sm hover:shadow-md transition-all text-center"
           >
             <Map className="w-6 h-6" style={{ color: primaryColor }} />
-            <span className="text-xs font-semibold text-gray-700">View by Map</span>
+            <span className="text-xs font-semibold text-gray-700">{t('View by Map')}</span>
           </Link>
           <Link
             href={`/t/${orgSlug}/curated-tours`}
             className="flex flex-col items-center gap-2 p-4 bg-white rounded-xl border-2 border-transparent shadow-sm hover:shadow-md transition-all text-center"
           >
             <Bookmark className="w-6 h-6" style={{ color: primaryColor }} />
-            <span className="text-xs font-semibold text-gray-700">Curated Tours</span>
+            <span className="text-xs font-semibold text-gray-700">{t('Curated Tours')}</span>
           </Link>
         </div>
 
@@ -505,11 +508,11 @@ export default function TenantCreateYourTourPage() {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-semibold text-gray-900">
-                Select Sites ({selectedIds.size} of {sites.length} selected)
+                {t('Select Sites ({n} of {total} selected)', { n: selectedIds.size, total: sites.length })}
               </h2>
               <div className="flex gap-2">
-                <Button variant="outline" size="sm" onClick={selectAll}>Select All</Button>
-                <Button variant="outline" size="sm" onClick={clearAll}>Clear</Button>
+                <Button variant="outline" size="sm" onClick={selectAll}>{t('Select All')}</Button>
+                <Button variant="outline" size="sm" onClick={clearAll}>{t('Clear')}</Button>
               </div>
             </div>
 
@@ -578,21 +581,21 @@ export default function TenantCreateYourTourPage() {
             {selectedIds.size === 0 ? (
               <div className="bg-white rounded-lg shadow-lg p-8 h-full min-h-[400px] flex flex-col items-center justify-center text-center">
                 <Route className="w-16 h-16 text-gray-300 mb-4" />
-                <h3 className="text-xl font-semibold text-gray-700 mb-2">No Sites Selected</h3>
+                <h3 className="text-xl font-semibold text-gray-700 mb-2">{t('No Sites Selected')}</h3>
                 <p className="text-gray-500">
-                  Select sites from the list to create your personalized walking tour.
+                  {t('Select sites from the list to create your personalized walking tour.')}
                 </p>
               </div>
             ) : !tourCreated ? (
               <div className="bg-white rounded-lg shadow-lg p-8 h-full min-h-[400px] flex flex-col items-center justify-center text-center">
                 <Route className="w-16 h-16 mb-4" style={{ color: primaryColor }} />
                 <h3 className="text-xl font-semibold text-gray-700 mb-2">
-                  {selectedIds.size} Site{selectedIds.size !== 1 ? 's' : ''} Selected
+                  {selectedIds.size === 1 ? t('1 Site Selected') : t('{n} Sites Selected', { n: selectedIds.size })}
                 </h3>
-                <p className="text-gray-500 mb-4">Ready to create your optimized walking tour?</p>
+                <p className="text-gray-500 mb-4">{t('Ready to create your optimized walking tour?')}</p>
                 <p className="text-xs text-gray-400 mb-6 flex items-center gap-1">
                   <MapPinned className="w-4 h-4" />
-                  GPS will track your position as you walk
+                  {t('GPS will track your position as you walk')}
                 </p>
                 <Button
                   size="lg"
@@ -601,7 +604,7 @@ export default function TenantCreateYourTourPage() {
                   style={{ backgroundColor: primaryColor }}
                 >
                   <Navigation className="w-5 h-5" />
-                  Start Walking
+                  {t('Start Walking')}
                 </Button>
               </div>
             ) : (
@@ -611,22 +614,22 @@ export default function TenantCreateYourTourPage() {
                   <div className="flex items-center justify-between mb-3">
                     <h3 className="font-semibold text-gray-900 flex items-center gap-2">
                       <Navigation className="w-5 h-5" style={{ color: primaryColor }} />
-                      Your Optimized Route
+                      {t('Your Optimized Route')}
                     </h3>
                     <Button variant="outline" size="sm" onClick={() => { setTourCreated(false); clearTour(tourKey); setCreatedRoute([]); setMapboxRoute(null); setNavSteps([]); }}>
-                      Edit Selection
+                      {t('Edit Selection')}
                     </Button>
                   </div>
                   <div className="flex items-center gap-4 text-sm flex-wrap">
-                    <div><span className="text-blue-600 font-medium">Stops:</span> <span className="font-semibold">{createdRoute.length}</span></div>
-                    <div><span className="text-blue-600 font-medium">Distance:</span> <span className="font-semibold">{formatDistanceImperial(totalDistance)}</span></div>
+                    <div><span className="text-blue-600 font-medium">{t('Stops:')}</span> <span className="font-semibold">{createdRoute.length}</span></div>
+                    <div><span className="text-blue-600 font-medium">{t('Distance:')}</span> <span className="font-semibold">{formatDistanceImperial(totalDistance)}</span></div>
                     {travelMode === 'walking' ? (
                       <>
-                        <div><span className="text-blue-600 font-medium">Walk:</span> <span className="font-semibold">{estimateWalkingTime(totalDistance)}</span></div>
-                        <div><span className="text-blue-600 font-medium">Steps:</span> <span className="font-semibold">{estimateSteps(totalDistance)}</span></div>
+                        <div><span className="text-blue-600 font-medium">{t('Walk:')}</span> <span className="font-semibold">{estimateWalkingTime(totalDistance)}</span></div>
+                        <div><span className="text-blue-600 font-medium">{t('Steps:')}</span> <span className="font-semibold">{estimateSteps(totalDistance).replace('steps', t('steps'))}</span></div>
                       </>
                     ) : (
-                      <div><span className="text-blue-600 font-medium">Drive:</span> <span className="font-semibold">{estimateDrivingTime(totalDistance)}</span></div>
+                      <div><span className="text-blue-600 font-medium">{t('Drive:')}</span> <span className="font-semibold">{estimateDrivingTime(totalDistance).replace('Less than 1 min', t('Less than 1 min'))}</span></div>
                     )}
                   </div>
 
@@ -634,24 +637,24 @@ export default function TenantCreateYourTourPage() {
                   {approachMeters !== null ? (
                     approachCounted ? (
                       <p className="mt-1 text-xs text-gray-500">
-                        Includes {formatDistanceImperial(approachMeters)} from your location to the first stop.
+                        {t('Includes {distance} from your location to the first stop.', { distance: formatDistanceImperial(approachMeters) })}
                       </p>
                     ) : (
                       <p className="mt-1 text-xs text-gray-500">
-                        You&apos;re {formatDistanceImperial(approachMeters)} from the first stop. Totals are for the walk between stops.
+                        {t("You're {distance} from the first stop. Totals are for the walk between stops.", { distance: formatDistanceImperial(approachMeters) })}
                       </p>
                     )
                   ) : (
                     <p className="mt-1 text-xs text-gray-500">
                       {createdRoute.length === 1
-                        ? 'Finding your location to measure the walk to this stop…'
-                        : 'Walk between stops. The distance from you to the first stop is added once your location is found.'}
+                        ? t('Finding your location to measure the walk to this stop…')
+                        : t('Walk between stops. The distance from you to the first stop is added once your location is found.')}
                     </p>
                   )}
 
                   {/* Route Order */}
                   <div className="mt-4 space-y-2">
-                    <p className="text-xs text-blue-600 font-medium uppercase tracking-wide">Route Order</p>
+                    <p className="text-xs text-blue-600 font-medium uppercase tracking-wide">{t('Route Order')}</p>
                     <div className="flex flex-wrap gap-2">
                       {createdRoute.map((site, index) => (
                         <div key={site.id} className="inline-flex items-center gap-1 bg-gray-100 rounded-full px-3 py-1 text-sm">
@@ -668,12 +671,12 @@ export default function TenantCreateYourTourPage() {
                   {userLocation ? (
                     <p className="mt-3 text-xs text-green-600 flex items-center gap-1">
                       <MapPinned className="w-3 h-3" />
-                      GPS active — map is following you
+                      {t('GPS active — map is following you')}
                     </p>
                   ) : (
                     <p className="mt-3 text-xs text-amber-600 flex items-center gap-1">
                       <Loader2 className="w-3 h-3 animate-spin" />
-                      Locating you…
+                      {t('Locating you…')}
                     </p>
                   )}
 
@@ -687,10 +690,10 @@ export default function TenantCreateYourTourPage() {
                         ? <Bell className="w-4 h-4" style={{ color: primaryColor }} />
                         : <BellOff className="w-4 h-4 text-gray-400" />}
                       <span className={notificationsEnabled ? 'font-medium' : 'text-gray-500'} style={notificationsEnabled ? { color: primaryColor } : {}}>
-                        {notificationsEnabled ? 'Arrival alerts ON' : 'Arrival alerts OFF'}
+                        {notificationsEnabled ? t('Arrival alerts ON') : t('Arrival alerts OFF')}
                       </span>
                       <span className="text-xs text-gray-400 ml-auto">
-                        {notificationsEnabled ? 'Notifies when you reach each site' : 'Tap to enable'}
+                        {notificationsEnabled ? t('Notifies when you reach each site') : t('Tap to enable')}
                       </span>
                     </button>
                     <button
@@ -698,7 +701,7 @@ export default function TenantCreateYourTourPage() {
                         const next = !isMuted;
                         setSpeechMuted(next);
                         setMutedState(next);
-                        if (!next) speak('Voice is on. You will hear announcements as you walk.');
+                        if (!next) speak(t('Voice is on. You will hear announcements as you walk.'));
                       }}
                       className="flex items-center gap-2 text-sm w-full"
                     >
@@ -706,10 +709,10 @@ export default function TenantCreateYourTourPage() {
                         ? <VolumeX className="w-4 h-4 text-gray-400" />
                         : <Volume2 className="w-4 h-4" style={{ color: primaryColor }} />}
                       <span className={isMuted ? 'text-gray-500' : 'font-medium'} style={isMuted ? {} : { color: primaryColor }}>
-                        {isMuted ? 'Voice OFF' : 'Voice ON'}
+                        {isMuted ? t('Voice OFF') : t('Voice ON')}
                       </span>
                       <span className="text-xs text-gray-400 ml-auto">
-                        {isMuted ? 'Tap to enable voice' : 'Arrivals & directions spoken aloud'}
+                        {isMuted ? t('Tap to enable voice') : t('Arrivals & directions spoken aloud')}
                       </span>
                     </button>
                   </div>
@@ -717,7 +720,7 @@ export default function TenantCreateYourTourPage() {
                   {/* Travel mode + directions */}
                   <div className="mt-4 pt-4 border-t space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs text-blue-600 font-medium">Travel mode:</span>
+                      <span className="text-xs text-blue-600 font-medium">{t('Travel mode:')}</span>
                       <div className="flex rounded-md border bg-gray-100 p-0.5 gap-0.5">
                         <button
                           onClick={() => setTravelMode('walking')}
@@ -726,7 +729,7 @@ export default function TenantCreateYourTourPage() {
                             travelMode === 'walking' ? 'bg-white shadow text-gray-900' : 'text-gray-500'
                           )}
                         >
-                          <Footprints className="w-3 h-3" /> Walk
+                          <Footprints className="w-3 h-3" /> {t('Walk')}
                         </button>
                         <button
                           onClick={() => setTravelMode('driving')}
@@ -735,14 +738,14 @@ export default function TenantCreateYourTourPage() {
                             travelMode === 'driving' ? 'bg-white shadow text-gray-900' : 'text-gray-500'
                           )}
                         >
-                          <Car className="w-3 h-3" /> Drive
+                          <Car className="w-3 h-3" /> {t('Drive')}
                         </button>
                       </div>
                     </div>
                     {navLoading && (
                       <div className="flex items-center gap-2 text-xs text-gray-500">
                         <Loader2 className="w-3 h-3 animate-spin" />
-                        Loading route…
+                        {t('Loading route…')}
                       </div>
                     )}
                     {travelMode !== 'driving' && (
@@ -750,7 +753,7 @@ export default function TenantCreateYourTourPage() {
                         {mapboxRoute && !navLoading && (
                           <p className="text-xs text-green-600 flex items-center gap-1">
                             <Navigation className="w-3 h-3" />
-                            {userLocation ? 'GPS active — map is following you' : 'Route loaded — see map below'}
+                            {userLocation ? t('GPS active — map is following you') : t('Route loaded — see map below')}
                           </p>
                         )}
                       </>
@@ -778,11 +781,11 @@ export default function TenantCreateYourTourPage() {
                       {nextStop.index + 1}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs text-gray-400 uppercase tracking-wide">Next stop</p>
+                      <p className="text-xs text-gray-400 uppercase tracking-wide">{t('Next stop')}</p>
                       <p className="font-semibold text-sm leading-snug mt-0.5">{nextStop.site.name}</p>
                       <p className="text-blue-400 text-sm mt-0.5">
                         {/* Within arrival range GPS can't do better than this, so don't show a jittery "40 ft" */}
-                        {nextStop.distanceMeters <= notificationRadius ? "You're here" : `${formatDistanceImperial(nextStop.distanceMeters)} away`}
+                        {nextStop.distanceMeters <= notificationRadius ? t("You're here") : t('{distance} away', { distance: formatDistanceImperial(nextStop.distanceMeters) })}
                       </p>
                     </div>
                     <span className="text-xs text-gray-500 flex-shrink-0">{nextStop.index + 1}/{createdRoute.length}</span>
@@ -816,7 +819,7 @@ export default function TenantCreateYourTourPage() {
                 {travelMode === 'walking' && navSteps.length > 0 && (
                   <details className="bg-white rounded-lg shadow-lg overflow-hidden">
                     <summary className="px-4 py-3 flex items-center justify-between cursor-pointer select-none">
-                      <span className="text-sm font-semibold text-gray-700">All directions ({navSteps.length} steps)</span>
+                      <span className="text-sm font-semibold text-gray-700">{t('All directions ({n} steps)', { n: navSteps.length })}</span>
                     </summary>
                     <div className="max-h-52 overflow-y-auto divide-y divide-border text-sm border-t">
                       {navSteps.map((step, i) => (

@@ -1,5 +1,7 @@
 'use client';
 
+import { useLocale } from '@/lib/i18n/client';
+import { localized } from '@/lib/i18n';
 import { orderStops, ROUTE_FROM_WALKER_MIN_M } from '@/lib/route-order';
 import { clearArrivals, saveTour, loadTour, clearTour } from '@/lib/tour-session';
 import { useEffect, useState, useMemo, useRef } from 'react';
@@ -103,6 +105,7 @@ interface CuratedTourClientProps {
 }
 
 export function CuratedTourClient({ orgSlug, tour }: CuratedTourClientProps) {
+  const { t, locale } = useLocale();
   const tenant = useTenantOptional();
   const primaryColor = tenant?.organization.primary_color ?? '#0B6E69';
 
@@ -214,7 +217,7 @@ export function CuratedTourClient({ orgSlug, tour }: CuratedTourClientProps) {
         parts.push(...createdRoute.map(s => `${s.longitude},${s.latitude}`));
         const mode = travelMode === 'driving' ? 'driving' : 'walking';
         const fetchRoute = async (coords: string[]) => (await fetch(
-          `https://api.mapbox.com/directions/v5/mapbox/${mode}/${coords.join(';')}?steps=true&geometries=geojson&overview=full&access_token=${process.env.NEXT_PUBLIC_MAPBOX_TOKEN}`
+          `https://api.mapbox.com/directions/v5/mapbox/${mode}/${coords.join(';')}?steps=true&geometries=geojson&overview=full&language=${locale === 'es' ? 'es' : 'en'}&access_token=${process.env.NEXT_PUBLIC_MAPBOX_TOKEN}`
         )).json();
         let data = await fetchRoute(parts);
         // Too far to route from where they are (another city): still draw the tour itself
@@ -235,7 +238,7 @@ export function CuratedTourClient({ orgSlug, tour }: CuratedTourClientProps) {
     };
     load();
     return () => { cancelled = true; };
-  }, [tourCreated, createdRoute, travelMode, savedLocation]);
+  }, [tourCreated, createdRoute, travelMode, savedLocation, locale]);
 
   const totalDistance = useMemo(() => calculateTotalDistance(createdRoute), [createdRoute]);
 
@@ -317,10 +320,10 @@ export function CuratedTourClient({ orgSlug, tour }: CuratedTourClientProps) {
             className="inline-flex items-center gap-1 text-sm opacity-80 hover:opacity-100 mb-3"
           >
             <ArrowLeft className="w-4 h-4" />
-            All Curated Tours
+            {t('All Curated Tours')}
           </Link>
-          <h1 className="text-3xl md:text-4xl font-bold mb-2">{tour.name}</h1>
-          <p className="opacity-90 max-w-2xl">{tour.description}</p>
+          <h1 className="text-3xl md:text-4xl font-bold mb-2">{localized(tour, 'name', locale)}</h1>
+          <p className="opacity-90 max-w-2xl">{localized(tour, 'description', locale) || localized(tour, 'tagline', locale)}</p>
         </div>
       </header>
 
@@ -330,11 +333,11 @@ export function CuratedTourClient({ orgSlug, tour }: CuratedTourClientProps) {
           <div className="space-y-4">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <h2 className="text-xl font-semibold text-gray-900">
-                Select Locations ({selectedIds.size} of {curatedSites.length} selected)
+                {t('Select Locations ({n} of {total} selected)', { n: selectedIds.size, total: curatedSites.length })}
               </h2>
               <div className="flex gap-2 flex-wrap">
-                <Button variant="outline" size="sm" onClick={selectAll}>Select All</Button>
-                <Button variant="outline" size="sm" onClick={clearAll}>Clear</Button>
+                <Button variant="outline" size="sm" onClick={selectAll}>{t('Select All')}</Button>
+                <Button variant="outline" size="sm" onClick={clearAll}>{t('Clear')}</Button>
               </div>
             </div>
 
@@ -403,19 +406,19 @@ export function CuratedTourClient({ orgSlug, tour }: CuratedTourClientProps) {
             {selectedIds.size === 0 ? (
               <div className="bg-white rounded-lg shadow-lg p-8 h-full min-h-[400px] flex flex-col items-center justify-center text-center">
                 <Route className="w-16 h-16 text-gray-300 mb-4" />
-                <h3 className="text-xl font-semibold text-gray-700 mb-2">No Sites Selected</h3>
-                <p className="text-gray-500">Select sites from the list to build your route.</p>
+                <h3 className="text-xl font-semibold text-gray-700 mb-2">{t('No Sites Selected')}</h3>
+                <p className="text-gray-500">{t('Select sites from the list to build your route.')}</p>
               </div>
             ) : !tourCreated ? (
               <div className="bg-white rounded-lg shadow-lg p-8 h-full min-h-[400px] flex flex-col items-center justify-center text-center">
                 <Route className="w-16 h-16 mb-4" style={{ color: primaryColor }} />
                 <h3 className="text-xl font-semibold text-gray-700 mb-2">
-                  {selectedIds.size} Site{selectedIds.size !== 1 ? 's' : ''} Selected
+                  {selectedIds.size === 1 ? t('1 Site Selected') : t('{n} Sites Selected', { n: selectedIds.size })}
                 </h3>
-                <p className="text-gray-500 mb-4">Ready to create your optimized route?</p>
+                <p className="text-gray-500 mb-4">{t('Ready to create your optimized route?')}</p>
                 <p className="text-xs text-gray-400 mb-6 flex items-center gap-1">
                   <MapPinned className="w-4 h-4" />
-                  Uses your GPS to find the best starting point
+                  {t('Uses your GPS to find the best starting point')}
                 </p>
                 <Button
                   size="lg"
@@ -425,9 +428,9 @@ export function CuratedTourClient({ orgSlug, tour }: CuratedTourClientProps) {
                   style={{ backgroundColor: primaryColor }}
                 >
                   {gettingLocation ? (
-                    <><Loader2 className="w-5 h-5 animate-spin" />Getting your location...</>
+                    <><Loader2 className="w-5 h-5 animate-spin" />{t('Getting your location...')}</>
                   ) : (
-                    <><Navigation className="w-5 h-5" />Create Tour</>
+                    <><Navigation className="w-5 h-5" />{t('Create Tour')}</>
                   )}
                 </Button>
               </div>
@@ -438,28 +441,28 @@ export function CuratedTourClient({ orgSlug, tour }: CuratedTourClientProps) {
                   <div className="flex items-center justify-between mb-3">
                     <h3 className="font-semibold text-gray-900 flex items-center gap-2">
                       <Navigation className="w-5 h-5" style={{ color: primaryColor }} />
-                      Your Optimized Route
+                      {t('Your Optimized Route')}
                     </h3>
                     <Button variant="outline" size="sm" onClick={() => { setTourCreated(false); clearTour(tourKey); setCreatedRoute([]); setMapboxRoute(null); setNavSteps([]); }}>
-                      Edit Selection
+                      {t('Edit Selection')}
                     </Button>
                   </div>
                   <div className="flex items-center gap-4 text-sm flex-wrap">
-                    <div><span className="text-blue-600 font-medium">Stops:</span> <span className="font-semibold">{createdRoute.length}</span></div>
-                    <div><span className="text-blue-600 font-medium">Distance:</span> <span className="font-semibold">{formatDistanceImperial(totalDistance)}</span></div>
+                    <div><span className="text-blue-600 font-medium">{t('Stops:')}</span> <span className="font-semibold">{createdRoute.length}</span></div>
+                    <div><span className="text-blue-600 font-medium">{t('Distance:')}</span> <span className="font-semibold">{formatDistanceImperial(totalDistance)}</span></div>
                     {travelMode === 'walking' ? (
                       <>
-                        <div><span className="text-blue-600 font-medium">Walk:</span> <span className="font-semibold">{estimateWalkingTime(totalDistance)}</span></div>
-                        <div><span className="text-blue-600 font-medium">Steps:</span> <span className="font-semibold">{estimateSteps(totalDistance)}</span></div>
+                        <div><span className="text-blue-600 font-medium">{t('Walk:')}</span> <span className="font-semibold">{estimateWalkingTime(totalDistance)}</span></div>
+                        <div><span className="text-blue-600 font-medium">{t('Steps:')}</span> <span className="font-semibold">{estimateSteps(totalDistance).replace('steps', t('steps'))}</span></div>
                       </>
                     ) : (
-                      <div><span className="text-blue-600 font-medium">Drive:</span> <span className="font-semibold">{estimateDrivingTime(totalDistance)}</span></div>
+                      <div><span className="text-blue-600 font-medium">{t('Drive:')}</span> <span className="font-semibold">{estimateDrivingTime(totalDistance).replace('Less than 1 min', t('Less than 1 min'))}</span></div>
                     )}
                   </div>
 
                   {/* Route Order */}
                   <div className="mt-4 space-y-2">
-                    <p className="text-xs text-blue-600 font-medium uppercase tracking-wide">Route Order</p>
+                    <p className="text-xs text-blue-600 font-medium uppercase tracking-wide">{t('Route Order')}</p>
                     <div className="flex flex-wrap gap-2">
                       {createdRoute.map((site, index) => (
                         <div key={site.id} className="inline-flex items-center gap-1 bg-gray-100 rounded-full px-3 py-1 text-sm">
@@ -482,10 +485,10 @@ export function CuratedTourClient({ orgSlug, tour }: CuratedTourClientProps) {
                         ? <Bell className="w-4 h-4" style={{ color: primaryColor }} />
                         : <BellOff className="w-4 h-4 text-gray-400" />}
                       <span className={notificationsEnabled ? 'font-medium' : 'text-gray-500'} style={notificationsEnabled ? { color: primaryColor } : {}}>
-                        {notificationsEnabled ? 'Arrival alerts ON' : 'Arrival alerts OFF'}
+                        {notificationsEnabled ? t('Arrival alerts ON') : t('Arrival alerts OFF')}
                       </span>
                       <span className="text-xs text-gray-400 ml-auto">
-                        {notificationsEnabled ? 'Notifies when you reach each site' : 'Tap to enable'}
+                        {notificationsEnabled ? t('Notifies when you reach each site') : t('Tap to enable')}
                       </span>
                     </button>
                   </div>
@@ -493,7 +496,7 @@ export function CuratedTourClient({ orgSlug, tour }: CuratedTourClientProps) {
                   {/* Start Navigation */}
                   <div className="mt-4 pt-4 border-t space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs text-blue-600 font-medium">Travel mode:</span>
+                      <span className="text-xs text-blue-600 font-medium">{t('Travel mode:')}</span>
                       <div className="flex rounded-md border bg-gray-100 p-0.5 gap-0.5">
                         <button
                           onClick={() => setTravelMode('walking')}
@@ -502,7 +505,7 @@ export function CuratedTourClient({ orgSlug, tour }: CuratedTourClientProps) {
                             travelMode === 'walking' ? 'bg-white shadow text-gray-900' : 'text-gray-500'
                           )}
                         >
-                          <Footprints className="w-3 h-3" /> Walk
+                          <Footprints className="w-3 h-3" /> {t('Walk')}
                         </button>
                         <button
                           onClick={() => setTravelMode('driving')}
@@ -511,18 +514,18 @@ export function CuratedTourClient({ orgSlug, tour }: CuratedTourClientProps) {
                             travelMode === 'driving' ? 'bg-white shadow text-gray-900' : 'text-gray-500'
                           )}
                         >
-                          <Car className="w-3 h-3" /> Drive
+                          <Car className="w-3 h-3" /> {t('Drive')}
                         </button>
                       </div>
                     </div>
                     {navLoading && (
                       <div className="flex items-center gap-2 text-xs text-gray-500">
                         <Loader2 className="w-3 h-3 animate-spin" />
-                        Loading route on map…
+                        {t('Loading route on map…')}
                       </div>
                     )}
                     {mapboxRoute && !navLoading && (
-                      <p className="text-xs font-medium" style={{ color: primaryColor }}>Route loaded — see map below</p>
+                      <p className="text-xs font-medium" style={{ color: primaryColor }}>{t('Route loaded — see map below')}</p>
                     )}
                   </div>
                 </div>
@@ -544,7 +547,7 @@ export function CuratedTourClient({ orgSlug, tour }: CuratedTourClientProps) {
                 {navSteps.length > 0 && (
                   <div className="bg-white rounded-lg shadow-lg overflow-hidden">
                     <div className="px-4 py-2 border-b flex items-center justify-between">
-                      <span className="text-sm font-semibold text-gray-700">Turn-by-turn directions</span>
+                      <span className="text-sm font-semibold text-gray-700">{t('Turn-by-turn directions')}</span>
                     </div>
                     <div className="max-h-52 overflow-y-auto divide-y divide-border text-sm">
                       {navSteps.map((step, i) => (
