@@ -140,22 +140,24 @@ export default async function TenantHomePage({
           ))}
 
           {usesCategories ? (
-            <div className="mt-2 flex flex-wrap items-center justify-center gap-2.5">
-              {/* Both in the tour's accent (PASEO yellow) */}
-              <Link
-                href={`/t/${params.orgSlug}/start`}
-                className="inline-flex items-center gap-2 pl-3 pr-4 py-1 bg-secondary hover:bg-secondary/90 text-secondary-foreground rounded-lg shadow-lg transition-colors"
-              >
-                <WalkingPerson className="h-7 w-auto" dark />
-                <span className="text-sm md:text-base font-bold tracking-wide">{t('Create Your Own Tour')}</span>
-              </Link>
-              <Link
-                href={`/t/${params.orgSlug}/curated-tours`}
-                className="inline-flex items-center gap-2 pl-3 pr-4 py-2 bg-secondary hover:bg-secondary/90 text-secondary-foreground rounded-lg shadow-lg transition-colors"
-              >
-                <Bookmark className="h-5 w-5" />
-                <span className="text-sm md:text-base font-bold tracking-wide">{t('See Curated Tours')}</span>
-              </Link>
+            <div className="mt-2 flex flex-col items-center">
+              {/* The walking figure sits above the two choices */}
+              <WalkingPerson className="h-12 w-auto mb-2" />
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
+                {/* Both in the tour's accent (PASEO yellow) */}
+                <Link
+                  href={`/t/${params.orgSlug}/start`}
+                  className="inline-flex items-center px-4 py-2 bg-secondary hover:bg-secondary/90 text-secondary-foreground rounded-lg shadow-lg transition-colors"
+                >
+                  <span className="text-sm md:text-base font-bold tracking-wide">{t('Create Your Own Tour')}</span>
+                </Link>
+                <Link
+                  href={`/t/${params.orgSlug}/curated-tours`}
+                  className="inline-flex items-center px-4 py-2 bg-secondary hover:bg-secondary/90 text-secondary-foreground rounded-lg shadow-lg transition-colors"
+                >
+                  <span className="text-sm md:text-base font-bold tracking-wide">{t('See Curated Tours')}</span>
+                </Link>
+              </div>
             </div>
           ) : curatedToursEnabled ? (
             /* 4 cards: 2×2 grid */
