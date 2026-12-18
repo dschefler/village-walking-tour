@@ -22,6 +22,7 @@ import { WebsiteLink } from '@/components/location/WebsiteLink';
 import { TrackLocationView } from '@/components/analytics/AnalyticsTracker';
 import { siteCategoryKeys } from '@/lib/site-categories';
 import type { Media, SiteHours } from '@/types';
+import { funFactsEnabled } from '@/lib/tenant-features';
 import { tenantSeo, tenantPath, tenantSiteUrl, getSeoOrg } from '@/lib/seo';
 
 interface LocationWithMedia {
@@ -245,7 +246,7 @@ export default async function TenantLocationPage({
               <WebsiteLink url={location.website_url} t={t} />
             )}
 
-            {funFacts.length > 0 && (
+            {funFacts.length > 0 && funFactsEnabled(params.orgSlug) && (
               <Card className="border-amber-200 bg-amber-50/50 dark:border-amber-900/40 dark:bg-amber-900/10">
                 <CardHeader className="pb-3">
                   <CardTitle className="flex items-center gap-2 text-amber-700 dark:text-amber-400">

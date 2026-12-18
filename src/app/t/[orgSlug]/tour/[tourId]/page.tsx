@@ -24,7 +24,7 @@ import { ImageGallery } from '@/components/gallery/ImageGallery';
 import { SyncButton } from '@/components/pwa/OfflineIndicator';
 import { StampCard } from '@/components/tour/StampCard';
 import { StampEarnedOverlay } from '@/components/tour/StampEarnedOverlay';
-import { stampsEnabled, hasCompletionPage } from '@/lib/tenant-features';
+import { stampsEnabled, hasCompletionPage, funFactsEnabled } from '@/lib/tenant-features';
 import { TourCompleteOverlay } from '@/components/tour/TourCompleteOverlay';
 import { DidYouKnowPopup } from '@/components/tour/DidYouKnowPopup';
 import { FeedbackModal } from '@/components/tour/FeedbackModal';
@@ -121,6 +121,7 @@ export default function TenantTourPage() {
   }, [tourId]);
 
   const showFactForSite = useCallback((siteId: string) => {
+    if (!funFactsEnabled(orgSlug)) return; // off for tours without fun facts yet
     const facts = factsBySite[siteId] || [];
     if (facts.length === 0) return;
     const shown = shownFactIndices[siteId] || [];
@@ -134,7 +135,7 @@ export default function TenantTourPage() {
     setCurrentFact(facts[pick].text);
     setCurrentFactAudioUrl(facts[pick].audioUrl);
     setShowDidYouKnow(true);
-  }, [factsBySite, shownFactIndices]);
+  }, [factsBySite, shownFactIndices, orgSlug]);
 
   // Fetch tour data
   useEffect(() => {
