@@ -142,7 +142,7 @@ export default async function TenantHomePage({
           {usesCategories ? (
             <div className="mt-2 flex flex-col items-center">
               {/* The walking figure sits above the two choices */}
-              <WalkingPerson className="h-12 w-auto mb-2" />
+              <WalkingPerson transparent className="h-16 w-auto mb-4 drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]" />
               <div className="flex flex-wrap items-center justify-center gap-2.5">
                 {/* Both in the tour's accent (PASEO yellow) */}
                 <Link
