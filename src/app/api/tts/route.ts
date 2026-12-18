@@ -1,3 +1,4 @@
+import { plainText } from '@/lib/rich-text';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { elevenLabsKeyFor, lockedVoiceFor, usesOwnElevenLabsAccount } from '@/lib/elevenlabs';
@@ -27,7 +28,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  const { text, voice_id, org_id, language } = await request.json();
+  const { text: rawText, voice_id, org_id, language } = await request.json();
+  // *Title* markup isn't spoken
+  const text = plainText(rawText);
   const narrationLanguage = language === 'es' ? 'es' : 'en';
 
   if (!text?.trim() || !voice_id) {

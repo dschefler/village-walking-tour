@@ -1,3 +1,4 @@
+import { plainText } from '@/lib/rich-text';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 
@@ -74,8 +75,14 @@ export async function GET(request: NextRequest) {
     display_order: number;
   }
 
+  // *Title* markup is for the stop's own page; everywhere else gets plain text
+  const plainTranslations = (tr: Record<string, Record<string, unknown>> | null) =>
+    tr && Object.fromEntries(Object.entries(tr).map(([lang, v]) => [lang, { ...v, ...(typeof v?.description === 'string' ? { description: plainText(v.description) } : {}) }]));
+
   const locations = data?.map((site) => ({
     ...site,
+    description: plainText(site.description),
+    translations: plainTranslations(site.translations),
     tour_name: site.tour?.name,
     tour_slug: site.tour?.slug,
     media: site.site_media

@@ -23,6 +23,7 @@ import { TrackLocationView } from '@/components/analytics/AnalyticsTracker';
 import { siteCategoryKeys } from '@/lib/site-categories';
 import type { Media, SiteHours } from '@/types';
 import { funFactsEnabled } from '@/lib/tenant-features';
+import { RichText, plainText } from '@/lib/rich-text';
 import { tenantSeo, tenantPath, tenantSiteUrl, getSeoOrg } from '@/lib/seo';
 
 interface LocationWithMedia {
@@ -133,7 +134,7 @@ export async function generateMetadata({
   const seo = tenantSeo(params.orgSlug);
 
   const slug = location.slug || location.id;
-  const desc = (location.description || `Visit ${location.name} on a self-guided walking tour.`)
+  const desc = (plainText(location.description) || `Visit ${location.name} on a self-guided walking tour.`)
     .replace(/\s+/g, ' ')
     .slice(0, 200);
 
@@ -187,7 +188,7 @@ export default async function TenantLocationPage({
     '@context': 'https://schema.org',
     '@type': 'TouristAttraction',
     name: original.name,
-    description: (original.description || '').replace(/\s+/g, ' ').slice(0, 500) || undefined,
+    description: (plainText(original.description) || '').replace(/\s+/g, ' ').slice(0, 500) || undefined,
     url: tenantSiteUrl(params.orgSlug, seoOrg?.custom_domain) + tenantPath(params.orgSlug, `/location/${original.slug || original.id}`, seoOrg?.custom_domain),
     image: primaryImage?.storage_path ? getStorageMediaUrl(primaryImage.storage_path) : undefined,
     geo: { '@type': 'GeoCoordinates', latitude: original.latitude, longitude: original.longitude },
@@ -231,7 +232,7 @@ export default async function TenantLocationPage({
                 </CardHeader>
                 <CardContent>
                   <div className="prose prose-sm max-w-none">
-                    <p className="whitespace-pre-wrap">{location.description}</p>
+                    <p className="whitespace-pre-wrap"><RichText text={location.description} /></p>
                   </div>
                   {location.website_url && (
                     <div className="mt-4">

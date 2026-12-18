@@ -24,6 +24,7 @@ import { ImageGallery } from '@/components/gallery/ImageGallery';
 import { SyncButton } from '@/components/pwa/OfflineIndicator';
 import { StampCard } from '@/components/tour/StampCard';
 import { StampEarnedOverlay } from '@/components/tour/StampEarnedOverlay';
+import { plainText } from '@/lib/rich-text';
 import { stampsEnabled, hasCompletionPage, funFactsEnabled } from '@/lib/tenant-features';
 import { TourCompleteOverlay } from '@/components/tour/TourCompleteOverlay';
 import { DidYouKnowPopup } from '@/components/tour/DidYouKnowPopup';
@@ -579,7 +580,7 @@ export default function TenantTourPage() {
                       <CardContent className="p-4 pt-0">
                         {site.description && (
                           <CardDescription className="line-clamp-2 mb-2">
-                            {site.description}
+                            {plainText(site.description)}
                           </CardDescription>
                         )}
                         {distance !== null && (
@@ -631,7 +632,7 @@ export default function TenantTourPage() {
 
               {selectedSiteWithMedia.description && (
                 <p className="text-sm text-muted-foreground mb-4">
-                  {selectedSiteWithMedia.description}
+                  {plainText(selectedSiteWithMedia.description)}
                 </p>
               )}
 
