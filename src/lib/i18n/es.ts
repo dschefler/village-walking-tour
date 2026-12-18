@@ -151,6 +151,7 @@ export const ES: Record<string, string> = {
   "steps": "pasos",
   "Select Sites": "Seleccionar sitios",
   "Voice is on. You will hear announcements as you walk.": "La voz está activada. Escucharás los avisos mientras caminas.",
+  "Explore themed tours curated around local architecture, culture or history, charming plazas, and family activities. Locations are pre-selected — customize your route before you go!": "Explora recorridos temáticos organizados en torno a la arquitectura, la cultura o la historia locales, encantadoras plazas y actividades para la familia. Los lugares ya vienen seleccionados: ¡personaliza tu ruta antes de salir!",
   "Downtown parking info": "Información de estacionamiento en el centro",
   "Each location can have multiple facts — they rotate as you visit": "Cada lugar puede tener varios datos curiosos, que van cambiando en cada visita",
   "Each stop on the tour includes photos, descriptions, and audio guides to help you connect with the stories and people behind the places you visit.": "Cada parada del recorrido incluye fotos, descripciones y audioguías para que conectes con las historias y las personas detrás de los lugares que visitas.",

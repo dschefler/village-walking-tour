@@ -9,6 +9,7 @@ import { withCategorySites } from '@/lib/curated-category';
 import type { OrgCuratedTour } from '@/types';
 import { tenantPageMetadata } from '@/lib/seo';
 import { getT } from '@/lib/i18n/server';
+import { curatedToursIntro } from '@/lib/tenant-features';
 import { localized } from '@/lib/i18n';
 
 export async function generateMetadata({ params }: { params: { orgSlug: string } }) {
@@ -57,7 +58,7 @@ export default async function CuratedToursListPage({
             {t('Curated Tours')}
           </h1>
           <p className="text-lg opacity-90 max-w-2xl">
-            {t('Explore themed tours curated around specific topics, eras, or aspects of local history and culture. Locations are pre-selected — customize your route before you go.')}
+            {t(curatedToursIntro(params.orgSlug) ?? 'Explore themed tours curated around specific topics, eras, or aspects of local history and culture. Locations are pre-selected — customize your route before you go.')}
           </p>
         </div>
       </header>

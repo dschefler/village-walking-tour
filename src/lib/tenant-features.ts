@@ -37,3 +37,12 @@ const COMPLETION_PAGE = new Set(['state-street']);
 export function hasCompletionPage(orgSlug?: string | null): boolean {
   return !!orgSlug && COMPLETION_PAGE.has(orgSlug);
 }
+
+/** Intro under the Curated Tours heading, for tours that word it their own way */
+const CURATED_INTRO: Record<string, string> = {
+  'state-street': 'Explore themed tours curated around local architecture, culture or history, charming plazas, and family activities. Locations are pre-selected — customize your route before you go!',
+};
+
+export function curatedToursIntro(orgSlug?: string | null): string | undefined {
+  return orgSlug ? CURATED_INTRO[orgSlug] : undefined;
+}
